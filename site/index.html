@@ -19,11 +19,14 @@ layout: default
   <div class="rotator" aria-roledescription="carousel" aria-label="The themes">
     <div class="slides">
       {%- for t in site.data.themes %}
-      <img class="slide{% if forloop.first %} on{% endif %}" src="{{ '/assets/img/rotate-' | append: t.plugin | append: '.png' | relative_url }}" alt="The {{ t.name }} theme's welcome card" data-name="{{ t.name }}" data-accent="{{ t.accent }}" data-link="#{{ t.plugin }}">
+      {%- assign tid = t.id | default: t.plugin -%}
+      {%- assign slide = 'rotate-' | append: tid | append: '.png' -%}
+      {%- if t.slide %}{% assign slide = t.slide %}{% endif %}
+      <img class="slide{% if forloop.first %} on{% endif %}" src="{{ '/assets/img/' | append: slide | relative_url }}" alt="The {{ t.name }} theme's welcome card" data-name="{{ t.name }}" data-accent="{{ t.accent }}" data-link="#{{ tid }}">
       {%- endfor %}
     </div>
     <div class="rotator-bar">
-      <a class="slide-name" href="#{{ site.data.themes[0].plugin }}" style="color: {{ site.data.themes[0].accent }}">{{ site.data.themes[0].name }}</a>
+      <a class="slide-name" href="#{{ site.data.themes[0].id | default: site.data.themes[0].plugin }}" style="color: {{ site.data.themes[0].accent }}">{{ site.data.themes[0].name }}</a>
       <div class="dots">
         {%- for t in site.data.themes %}
         <button class="dot{% if forloop.first %} on{% endif %}" aria-label="Show {{ t.name }}"></button>
@@ -36,7 +39,8 @@ layout: default
 <main>
   <section id="themes" class="themes">
     {%- for t in site.data.themes %}
-    <article class="theme" id="{{ t.plugin }}" style="--accent: {{ t.accent }}">
+    {%- assign tid = t.id | default: t.plugin %}
+    <article class="theme" id="{{ tid }}" style="--accent: {{ t.accent }}">
       <div class="theme-head">
         <h2>{{ t.name }}</h2>
         <p class="tagline">{{ t.tagline }}</p>
@@ -58,7 +62,11 @@ layout: default
           <code>/plugin install {{ t.plugin }}@{{ market }}</code>
           <button class="copy" data-copy="/plugin install {{ t.plugin }}@{{ market }}">copy</button>
         </div>
+        {%- if t.city %}
+        <p class="then">Set <code>city</code> to <code>{{ t.city }}</code> with <code>/plugin configure {{ t.plugin }}@{{ market }}</code>, then pick <strong>{{ t.color }}</strong> in <code>/theme</code>.</p>
+        {%- else %}
         <p class="then">Then pick <strong>{{ t.color }}</strong> in <code>/theme</code>.</p>
+        {%- endif %}
       </div>
       <img class="theme-shot" src="{{ '/assets/img/' | append: t.shot | relative_url }}" alt="{{ t.shot_alt }}" loading="lazy">
     </article>
@@ -68,7 +76,8 @@ layout: default
   <section class="all">
     <h2>Want them all?</h2>
     <p>Install every theme, then switch between them with <code>/theme</code>.</p>
-    {%- capture all -%}claude plugin marketplace add {{ repo }} && for t in{% for t in site.data.themes %} {{ t.plugin }}{% endfor %}; do claude plugin install $t@{{ market }}; done{%- endcapture -%}
+    {%- assign plugins = site.data.themes | map: 'plugin' | uniq -%}
+    {%- capture all -%}claude plugin marketplace add {{ repo }} && for t in{% for p in plugins %} {{ p }}{% endfor %}; do claude plugin install $t@{{ market }}; done{%- endcapture -%}
     <div class="cmd">
       <span class="cmd-label">Every theme, in your shell</span>
       <code>{{ all | xml_escape }}</code>

@@ -1,5 +1,8 @@
 # Every theme on the site, in the order shown. `plugin` is what you install; `color` is the
-# color theme to pick in /theme.
+# color theme to pick in /theme. A city of the city theme also sets `city` (its key in
+# plugins/city-window/hooks/cities/index.ts) and `id` (the section's anchor, since several
+# cities share one plugin), and can set `slide` (an image in assets/img/) for the rotating
+# hero; without one it shows rotate-<id>.png.
 
 - name: Cabin
   plugin: cabin-window

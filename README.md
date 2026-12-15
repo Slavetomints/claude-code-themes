@@ -53,6 +53,7 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 - [Privacy](#privacy)
 - [Roadmap](#roadmap)
 - [Development](#development)
+- [Contributing](CONTRIBUTING.md)
 - [License](#license)
 
 ## The themes
@@ -358,7 +359,7 @@ What does leave your machine, host by host:
 - **Lighthouse** on a rocky coast, its beam sweeping the night, surf building with the real wind.
 - **Japanese garden**: sakura in spring, maples in autumn, a koi pond, snow on a stone lantern.
 - **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
-- **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`.
+- **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`; [CONTRIBUTING](CONTRIBUTING.md#add-your-city) walks through adding one.
 
 ## Development
 
