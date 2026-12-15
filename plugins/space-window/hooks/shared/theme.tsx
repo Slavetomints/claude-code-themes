@@ -125,6 +125,34 @@ const COLOR_THEMES: Record<string, readonly string[]> = {
 }
 const MARKETPLACE = '@slavetomints-themes'
 
+/** Options a theme takes from its siblings when its own isn't set, so they're set once. */
+const SHARED_OPTIONS = ['weatherLocation', 'title', 'temperatureUnit'] as const
+type SharedOption = (typeof SHARED_OPTIONS)[number]
+
+/**
+ * An option as the user set it: this theme's own stored value if there is one, otherwise the
+ * first value set on another theme of this collection (in plugin order). Undefined when no
+ * theme has it set. Reads the stored settings, since the options a theme is handed have
+ * their defaults filled in and can't tell a choice from a default.
+ */
+export const sharedOption = (settings: Record<string, unknown>, plugin: string, key: SharedOption): string | undefined => {
+  const configs = (settings.pluginConfigs ?? {}) as Record<string, { options?: Record<string, unknown> } | undefined>
+  const valueOf = (id: string) => {
+    const v = configs[id]?.options?.[key]
+    return typeof v === 'string' && v.trim() ? v.trim() : undefined
+  }
+  const own = valueOf(`${plugin}${MARKETPLACE}`)
+  if (own !== undefined) return own
+  const siblings = Object.keys(configs)
+    .filter(id => id.endsWith(MARKETPLACE) && id !== `${plugin}${MARKETPLACE}`)
+    .sort()
+  for (const id of siblings) {
+    const v = valueOf(id)
+    if (v !== undefined) return v
+  }
+  return undefined
+}
+
 /**
  * Whether `spec`'s theme should show. Its own color theme picked: yes. Another enabled
  * theme's: no. A color theme from anywhere else (or from a theme that isn't enabled): the
@@ -313,6 +341,11 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     st.info.model = model
     st.info.cwd = tildePath(e.cwd, home)
     st.info.effort = typeof settings.effortLevel === 'string' ? settings.effortLevel : ''
+    // Set once, in any theme: a location, title or unit set on another theme of this
+    // collection applies here too, unless this theme sets its own.
+    st.place = sharedOption(settings, spec.plugin, 'weatherLocation') ?? st.place
+    st.title = sharedOption(settings, spec.plugin, 'title') ?? st.title
+    st.isCelsius = (sharedOption(settings, spec.plugin, 'temperatureUnit') ?? options.temperatureUnit) === 'C'
     await readClock($, st.info)
     // The clock alone fixes day from night; redraw now, then again once the weather is in.
     if (updateConditions(st)) $.ui.invalidate('ui.render')
