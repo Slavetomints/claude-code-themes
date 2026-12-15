@@ -1,7 +1,7 @@
 name: Theme idea
 description: Suggest a new theme
 title: "Theme idea: "
-labels: ["theme idea"]
+labels: ["type: theme idea"]
 body:
   - type: input
     id: place

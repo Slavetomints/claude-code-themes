@@ -1,34 +1,35 @@
 # Labels for pull requests, by the files they touch (used by .github/workflows/labeler.yml).
-cabin:
+# Label names follow the repo's convention; see CLAUDE.md.
+'theme: cabin':
   - changed-files:
       - any-glob-to-any-file: [plugins/cabin-window/**, docs/cabin-window.md, assets/cabin-window/**]
-city:
+'theme: city':
   - changed-files:
       - any-glob-to-any-file: [plugins/city-window/**, docs/city-window.md, assets/city-window/**]
-space:
+'theme: space':
   - changed-files:
       - any-glob-to-any-file: [plugins/space-window/**, docs/space-window.md, assets/space-window/**]
-neon:
+'theme: neon':
   - changed-files:
       - any-glob-to-any-file: [plugins/neon-window/**, docs/neon-window.md, assets/neon-window/**]
-train:
+'theme: train':
   - changed-files:
       - any-glob-to-any-file: [plugins/train-window/**, docs/train-window.md, assets/train-window/**]
-campfire:
+'theme: campfire':
   - changed-files:
       - any-glob-to-any-file: [plugins/campfire-window/**, docs/campfire-window.md, assets/campfire-window/**]
-shared engine:
+'area: shared engine':
   - changed-files:
       - any-glob-to-any-file: shared/**
-site:
+'area: site':
   - changed-files:
       - any-glob-to-any-file: site/**
-docs:
+'type: docs':
   - changed-files:
       - any-glob-to-any-file: ['*.md', docs/**, 'plugins/*/README.md']
-tools:
+'area: tools':
   - changed-files:
       - any-glob-to-any-file: tools/**
-ci:
+'area: ci':
   - changed-files:
       - any-glob-to-any-file: .github/**

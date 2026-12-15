@@ -1,7 +1,7 @@
 name: City request
 description: Ask for a city's skyline in the city theme
 title: "City: "
-labels: ["city request"]
+labels: ["type: city request", "theme: city"]
 body:
   - type: input
     id: city

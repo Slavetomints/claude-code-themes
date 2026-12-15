@@ -69,6 +69,12 @@ Every theme shares one version. On each release, bump all six `plugin.json` vers
 
 Commit subjects are plain sentences, not Conventional Commits: start with a capital, at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit).
 
+## Labels and tags
+
+Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, question, dependencies, city request, theme idea, terminal report), `theme:` (one per built theme: cabin, city, space, neon, train, campfire), `area:` (shared engine, site, tools, ci, accessibility) and `status:` (duplicate, invalid, wontfix, in progress, blocked). `good first issue` and `help wanted` keep GitHub's names. A new theme gets a `theme:` label in its accent color and a rule in `.github/labeler.yml`.
+
+Git tags: `v<version>` for a release (it triggers `release.yml`), and `<plugin>--v<version>` for each plugin, which the release workflow adds with `claude plugin tag`. No other tags.
+
 ## Privacy
 
 No keys, accounts, analytics or tracking. Any new network request gets named in the root README's Privacy table, that plugin's README Network line, and its `network.hosts`. User-Agent: `claude-code-themes (a Claude Code plugin)`.
