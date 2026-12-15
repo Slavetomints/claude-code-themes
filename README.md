@@ -217,7 +217,7 @@ So the weather, the sun (and the campfire's stars) are yours:
 /plugin configure campfire-window@slavetomints-themes
 ```
 
-Set **weatherLocation** to your town, like `Bozeman, Montana`, or to coordinates like `45.68,-111.04`. The part after the comma picks among towns with the same name. You can set the other [options](#options) here too. Each theme keeps its own settings, so set it for each theme you install.
+Set **weatherLocation** to your town, like `Bozeman, Montana`, or to coordinates like `45.68,-111.04`. The part after the comma picks among towns with the same name. You can set the other [options](#options) here too. Set `weatherLocation`, `title` and `temperatureUnit` once, on any theme: the other themes in the collection use them too, unless one sets its own (so one theme can keep a different title).
 
 The same settings live in `~/.claude/settings.json`, if you'd rather edit them there:
 
@@ -356,7 +356,7 @@ What does leave your machine, host by host:
 | `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
 | `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
 
-- With no location set, the five themes other than the Space Station send nothing at all.
+- With no location set on any theme, the five themes other than the Space Station send nothing at all. A location set on one theme applies to every installed theme.
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
 - Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 

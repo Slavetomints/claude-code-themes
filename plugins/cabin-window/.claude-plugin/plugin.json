@@ -20,13 +20,13 @@
     "weatherLocation": {
       "type": "string",
       "title": "Weather location",
-      "description": "Town for the welcome card's weather, like \"Bozeman, Montana\", or \"lat,lon\". Looked up with Open-Meteo's geocoder, then the weather comes from the National Weather Service (Open-Meteo outside the US); no account, no key. Empty hides the weather.",
+      "description": "Town for the welcome card's weather, like \"Bozeman, Montana\", or \"lat,lon\". Looked up with Open-Meteo's geocoder, then the weather comes from the National Weather Service (Open-Meteo outside the US); no account, no key. Empty hides the weather. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
       "default": ""
     },
     "temperatureUnit": {
       "type": "string",
       "title": "Temperature unit",
-      "description": "F or C",
+      "description": "F or C. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
       "options": [
         "F",
         "C"
@@ -49,7 +49,7 @@
     "title": {
       "type": "string",
       "title": "Title",
-      "description": "Drawn in big pixel letters across the welcome card's sky. A to Z, spaces and hyphens.",
+      "description": "Drawn in big pixel letters across the welcome card's sky. A to Z, spaces and hyphens. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
       "default": "CABIN"
     },
     "weather": {
