@@ -62,12 +62,13 @@ Follow CONTRIBUTING.md "Add your city": data file in `plugins/city-window/hooks/
 - README: the themes gallery, the install table, the install-them-all loops (bash and PowerShell), the Privacy table if it makes new requests.
 - `site/_data/themes.yml`; remove it from `site/_data/coming.yml` and the README roadmap if it was there.
 - A CHANGELOG entry.
+- Its scope in `scope-enum` in `commitlint.config.mjs`.
 
 ## Versions and commits
 
 Every theme shares one version. On each release, bump all six `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so.
 
-Commit subjects are plain sentences, not Conventional Commits: start with a capital, at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit).
+Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, like `feat(campfire): draw meteors from their shower's radiant`. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional; when given it's a theme (cabin, city, space, neon, train, campfire) or shared, site, tools, ci, deps, release. Subject lowercase and imperative, header at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit). Rules in `commitlint.config.mjs`; commits before 2026-12-15 predate the convention.
 
 ## Labels and tags
 
