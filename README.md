@@ -59,6 +59,7 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 - [Roadmap](#roadmap)
 - [Development](#development)
 - [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
 - [License](#license)
 
 ## The themes

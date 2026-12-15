@@ -1,0 +1,25 @@
+# Thanks people for their first issue or pull request here, and points them at the guides.
+# Runs on pull_request_target so it can comment on pull requests from forks; it never checks
+# out or runs their code.
+name: Welcome
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
+        with:
+          issue_message: |
+            Thanks for opening your first issue here. If it's about how a theme looks in your terminal, a screenshot and your OS, terminal and `claude --version` help a lot. If you'd like to build a city yourself, [CONTRIBUTING](https://github.com/Slavetomints/claude-code-themes/blob/main/CONTRIBUTING.md#add-your-city) walks through it.
+          pr_message: |
+            Thanks for your first pull request here. The checks run on their own; the template's checklist and [CONTRIBUTING](https://github.com/Slavetomints/claude-code-themes/blob/main/CONTRIBUTING.md) cover the rest. A preview image in the description makes review quicker for anything you can see.

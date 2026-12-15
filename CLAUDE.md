@@ -35,7 +35,17 @@ tools/site-heroes.sh                                   # showcase, gallery, icon
 cd site && bundle install && bundle exec jekyll serve --port 4000
 ```
 
-The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`: `test.yml` (sync check, strict validation, tests for all six), `codeql.yml`, `links.yml` (lychee over the Markdown), `labeler.yml` (labels from `.github/labeler.yml`), `site.yml` (builds on PRs, deploys from main). Dependabot (`.github/dependabot.yml`) updates the pinned actions and the site's gems weekly. Actions are pinned to commit SHAs.
+The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, every action pinned to a commit SHA:
+
+- `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all six.
+- `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
+- `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`).
+- `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
+- `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
+- `previews.yml`: renders every theme's previews on PRs that touch them, as a run artifact.
+- `labeler.yml` (rules in `.github/labeler.yml`), `welcome.yml` (first issue or PR).
+- `release.yml`: on a `v1.2.3` tag, checks versions, publishes the release from CHANGELOG.md, tags each plugin.
+- Dependabot (`.github/dependabot.yml`) updates the actions and the site's gems weekly.
 
 ## Adding a city
 
@@ -53,9 +63,11 @@ Follow CONTRIBUTING.md "Add your city": data file in `plugins/city-window/hooks/
 - `site/_data/themes.yml`; remove it from `site/_data/coming.yml` and the README roadmap if it was there.
 - A CHANGELOG entry.
 
-## Versions
+## Versions and commits
 
-Every theme shares one version. On each release, bump all six `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise.
+Every theme shares one version. On each release, bump all six `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so.
+
+Commit subjects are plain sentences, not Conventional Commits: start with a capital, at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit).
 
 ## Privacy
 
