@@ -1,6 +1,6 @@
 {
   "name": "train-window",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A train window above the prompt with the country sliding past, and a train crossing a viaduct on the welcome card, that follow the season, the hour and the weather outside",
   "author": {
     "name": "Slavetomints"

@@ -1,0 +1,15 @@
+# Changelog
+
+Every theme shares one version. Each release lists what changed in each theme.
+
+## 1.0.0
+
+The first release: six themes on one shared engine.
+
+- **Cabin** (`cabin-window`): a window onto a lake in the woods, and a log cabin on the welcome card, through the seasons.
+- **Chicago** (`city-window`): the skyline from a high-rise, with the L, Lake Michigan and Navy Pier, on an engine that more cities can join.
+- **Space Station** (`space-window`): the Earth from the cupola, wherever the real ISS is right now, with the aurora following the K index.
+- **Halcyon** (`neon-window`): an invented neon megacity from a high floor, and its whole skyline on the welcome card.
+- **Train** (`train-window`): rolling country from a steam train's carriage window, and a locomotive crossing a viaduct on the welcome card.
+- **Campfire** (`campfire-window`): a camp under the real night sky, with the stars, planets and Moon where they stand right now, and meteor showers.
+- **Shared engine**: the real season for your hemisphere, the sun's real position, live weather from the National Weather Service (Open-Meteo outside the US) with 24 weathers that each look their own, a welcome card with your own title, a seasonal terminal color theme per place, and `/theme` to switch between installed themes.

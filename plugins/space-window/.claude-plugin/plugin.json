@@ -1,6 +1,6 @@
 {
   "name": "space-window",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A space station's cupola above the prompt, looking down at the Earth wherever the real ISS is right now, and the station on the welcome card",
   "author": {
     "name": "Slavetomints"
