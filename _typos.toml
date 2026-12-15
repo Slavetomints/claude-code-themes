@@ -1,0 +1,10 @@
+# The spell check (.github/workflows/lint.yml). Generated data and binary files are skipped.
+[files]
+extend-exclude = [
+  "plugins/*/hooks/stars.ts",
+  "plugins/*/hooks/land.ts",
+  "site/Gemfile.lock",
+  "*.png",
+  "*.gif",
+  "*.woff2",
+]
