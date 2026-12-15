@@ -53,15 +53,21 @@ test('rain makes the fire sputter and a downpour beats it down', async () => {
   expect(moodOf({ ...CLEAR, ...PRESETS['thunderstorm'], phase: 'night' })).toBe('smoldering')
 })
 
-test('every weather, hour and season paints, on the strip and on the card', async () => {
-  const at = Date.parse('2026-12-15T05:30:00Z')
-  for (const season of ['winter', 'spring', 'summer', 'autumn'] as const) {
+const AT = Date.parse('2026-12-15T05:30:00Z')
+
+// One test per season, so each stays well inside the test runner's time limit.
+for (const season of ['winter', 'spring', 'summer', 'autumn'] as const) {
+  test(`every weather paints in ${season}, on the strip`, async () => {
     for (const name of Object.keys(PRESETS)) {
-      const c = makeCamp('view', 80, 10, season, { ...CLEAR, ...PRESETS[name], phase: 'night' }, { where: BOZEMAN, now: () => at })
+      const c = makeCamp('view', 80, 10, season, { ...CLEAR, ...PRESETS[name], phase: 'night' }, { where: BOZEMAN, now: () => AT })
       stepCamp(c)
       expect(paintCamp(c).length).toBe(c.w * c.h)
     }
-  }
+  })
+}
+
+test('the card paints by day, at dusk and at night', async () => {
+  const at = AT
   for (const phase of ['day', 'dusk', 'night'] as const) {
     const card = makeCamp('card', 120, 17, 'autumn', { ...CLEAR, ...PRESETS['rain'], phase }, { title: 'CAMPFIRE', where: BOZEMAN, now: () => at })
     for (let i = 0; i < 5; i++) stepCamp(card)
