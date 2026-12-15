@@ -82,7 +82,7 @@ To see it live, install the theme from your clone (see [From a local clone](READ
 
 ### 8. Open a pull request
 
-Include the welcome card preview (`assets/city-window/<key>/hero.png`) in the description, and tick the boxes in the template.
+Title it like `feat(city): add <key>`. Include the welcome card preview (`assets/city-window/<key>/hero.png`) in the description, and tick the boxes in the template.
 
 ## Changing the shared engine
 
@@ -94,6 +94,10 @@ tools/sync-shared.sh --check
 ```
 
 The check must pass before you commit.
+
+## Commit messages
+
+Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, with a lowercase subject. For a new city that's `feat(city): add seattle`. The scope, when you give one, is a theme (`cabin`, `city`, `space`, `neon`, `train`, `campfire`) or `shared`, `site`, `tools`, `ci`, `deps` or `release`. A check on every pull request says exactly what to fix if one doesn't fit.
 
 ## Checking and testing
 

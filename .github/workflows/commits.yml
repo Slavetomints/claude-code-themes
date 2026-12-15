@@ -1,6 +1,7 @@
 # Lints every commit in a pull request, and its title (a squash merge turns the title into
-# the commit on main), against commitlint.config.mjs: plain sentences, not Conventional
-# Commits. Dependabot's own messages are skipped.
+# the commit on main), against commitlint.config.mjs: Conventional Commits. Dependabot's
+# messages are skipped (their bodies carry long release notes); .github/dependabot.yml gives
+# them conventional subjects.
 name: Commits
 
 on:
@@ -22,7 +23,7 @@ jobs:
         with:
           node-version: 22
       - name: Install commitlint
-        run: npm install --no-save --no-package-lock @commitlint/cli@21.3.0
+        run: npm install --no-save --no-package-lock @commitlint/cli@21.3.0 @commitlint/config-conventional@21.3.0
       - name: Each commit
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
