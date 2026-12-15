@@ -29,6 +29,7 @@ Rename the export (`CHICAGO` to, say, `SEATTLE`) and fill in the fields. The typ
 
   In a part, `x` and `w` are in pixels from the landmark's middle, and `h`, `from`, `len` and `at` are shares of the view's height measured up from the bottom of the window. Chicago's file shows each in use.
 - **`movers`**: what moves through the city: an elevated `train` (with its `colors`), a Ferris `wheel` on a pier, `sailboats` in summer, `planes`, and summer `fireworks` on the weekdays you list (0 is Sunday).
+- **`home`**: where the city is, `{ lat, lon, timeZone, country }`, like Chicago's `{ lat: 41.8781, lon: -87.6298, timeZone: 'America/Chicago', country: 'US' }`. The city's weather, sun and local time come from here. `timeZone` is an IANA name (`Europe/London`, `Asia/Tokyo`), and `country` a two-letter code.
 - **`sky`** (optional): the city's own sky colors, if it isn't the usual blue.
 - Leave out **`neon`**: that's for the invented neon city.
 

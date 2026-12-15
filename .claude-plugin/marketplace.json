@@ -14,7 +14,7 @@
     {
       "name": "city-window",
       "source": "./plugins/city-window",
-      "description": "A high-rise window onto a city skyline (Chicago first) above your Claude Code prompt in the terminal, and the skyline on the welcome card, following the season, the sun and the weather"
+      "description": "A high-rise window onto a city skyline (Chicago first) above your Claude Code prompt in the terminal, and the skyline on the welcome card, following the season and the city's own sun, time and weather"
     },
     {
       "name": "space-window",

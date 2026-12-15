@@ -69,6 +69,11 @@ export type Neon = {
 
 export type City = {
   name: string
+  /**
+   * Where a real city is: its own weather and local time come from there (the welcome card
+   * says so). Invented cities leave it out and show the weather where you are.
+   */
+  home?: { lat: number; lon: number; timeZone: string; country: string }
   /** Big pixel letters on the welcome card when no title is set. */
   title: string
   /** Water filling the view from `from` (a share of the width) to the right edge. */

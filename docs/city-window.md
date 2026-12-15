@@ -11,7 +11,7 @@ A high-rise window above the [Claude Code](https://claude.com/claude-code) promp
 - **The L** coming through on its elevated track every so often, and water tanks on the near rooftops.
 - **At night** the windows light up (a few switching on and off as the night goes), red beacons blink on the masts, and the wheel turns in color.
 - **In summer** sailboats on the lake by day, and Navy Pier's fireworks on Wednesday and Saturday nights.
-- **The weather**, the same as every theme, plus low cloud that swallows the tops of the tallest towers on gloomy days.
+- **The city's own weather and time**: the weather is the city's, from the National Weather Service, with low cloud that swallows the tops of the tallest towers on gloomy days, and the welcome card's clock shows the city's local time.
 - **The welcome card**: the skyline as a panorama with the city's name across the sky.
 - **The Chicago color theme** for the terminal, whose colors change with the season by themselves.
 
@@ -31,7 +31,7 @@ A high-rise window above the [Claude Code](https://claude.com/claude-code) promp
 /plugin configure city-window@slavetomints-themes
 ```
 
-Set `weatherLocation` to your own town to see the skyline under your sky, or to `Chicago, Illinois` to see Chicago's. Then pick **Chicago** in `/theme`.
+Then pick **Chicago** in `/theme`. The city shows its own weather, sun and local time, so there's no location to set; set `clock` to `mine` to see it on your hours instead.
 
 ## Options
 
@@ -40,6 +40,7 @@ Everything in the [repository README's options](../README.md#options), plus:
 | Option | What it does | Default |
 | --- | --- | --- |
 | `city` | Which city's skyline to look out on. | `chicago` |
+| `clock` | `place` shows the city's own local time on the welcome card (labeled "local time") and its own sun; `mine` shows your clock, with the city's sky on your hours. | `place` |
 | `title` | The big letters across the welcome card. Empty uses the city's name. | empty |
 
 ## Adding a city
