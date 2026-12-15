@@ -20,7 +20,7 @@ itself from that list. Upcoming themes are in `_data/coming.yml`.
 
 ## Publish it
 
-To put it on a subdomain with GitHub Pages: add a `CNAME` file here with the domain (for
-example `themes.slavetomints.com`), point a `CNAME` DNS record for that subdomain at
-`slavetomints.github.io`, and publish the `site/` folder with a GitHub Actions workflow
-(GitHub Pages only builds from the repository root or `docs/` on its own).
+It is live at <https://claude-themes.slavetomints.com>. `.github/workflows/site.yml` builds
+this folder and publishes it with GitHub Pages on every push to `main` that touches it; the
+repository's Pages source is set to GitHub Actions. The domain is in `CNAME` here, with a
+`CNAME` DNS record for `claude-themes` pointing at `slavetomints.github.io`.

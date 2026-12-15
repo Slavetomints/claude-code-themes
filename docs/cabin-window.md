@@ -522,7 +522,7 @@ The sun's position is worked out on your machine.
 
 ## Development
 
-The plugin lives in `plugins/cabin-window`. Its hooks module is `hooks/register.tsx`; the window is drawn in `hooks/scene.ts`, the welcome card in `hooks/card.ts`, the weather and the sun in `hooks/conditions.ts`, and the seasons in `hooks/season.ts`.
+The plugin lives in `plugins/cabin-window`. Its hooks module is `hooks/register.tsx`; the window is drawn in `hooks/scene.ts`, the welcome card in `hooks/card.ts`, the weather and the sun in `hooks/shared/conditions.ts`, and the seasons in `hooks/shared/season.ts` (both copied from the repo's `shared/`; edit them there and run `tools/sync-shared.sh`).
 
 ```
 claude plugin validate plugins/cabin-window
