@@ -2,6 +2,10 @@
 
 <a href="https://claude-themes.slavetomints.com"><img src="assets/showcase/showcase.gif" alt="Every theme's welcome card in turn: a snowy cabin, Chicago at night, the space station at sunrise, the neon city Halcyon in the rain, a steam train on a viaduct, and a campfire under the Milky Way" width="100%"></a>
 
+<!-- The demo: Claude Code running with a theme above the prompt. Record it with tools/demo.tape, then uncomment.
+<img src="assets/demo.gif" alt="Claude Code in a terminal with the campfire theme's view animating above the prompt" width="100%">
+-->
+
 # claude-code-themes
 
 **Pixel-art themes for [Claude Code](https://claude.com/claude-code) in your terminal that follow the real world:**<br>
