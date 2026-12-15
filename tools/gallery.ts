@@ -8,10 +8,11 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { cardCells, makeCard, paintCard, stepCard, strikeCard } from './.build/card.ts'
-import { CLEAR, PRESETS } from './.build/conditions.ts'
-import type { Phase } from './.build/conditions.ts'
-import { makeScene, paint, rng, sceneCells, step, strike } from './.build/scene.ts'
-import type { Season } from './.build/season.ts'
+import { CLEAR, PRESETS } from './.build/shared/conditions.ts'
+import type { Phase } from './.build/shared/conditions.ts'
+import { makeScene, paint, sceneCells, step, strike } from './.build/scene.ts'
+import { rng } from './.build/shared/pixels.ts'
+import type { Season } from './.build/shared/season.ts'
 
 const OUT = join(import.meta.dirname, '..', 'assets', 'cabin-window', 'gallery')
 const TMP = join(import.meta.dirname, '.build', 'gallery')

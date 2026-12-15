@@ -9,6 +9,11 @@
       "name": "cabin-window",
       "source": "./plugins/cabin-window",
       "description": "A pixel-art view out a cabin window above the prompt, and a welcome card, that follow the season, the sun and the weather outside"
+    },
+    {
+      "name": "city-window",
+      "source": "./plugins/city-window",
+      "description": "A high-rise window looking out at a city skyline (Chicago first), and a skyline welcome card, that follow the season, the sun and the weather outside"
     }
   ]
 }

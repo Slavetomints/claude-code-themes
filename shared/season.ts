@@ -1,5 +1,5 @@
-// The season the window looks out on, and what drifts past it in each one.
-// The band and the card share this, so both always show the same season.
+// The season a theme shows, and what drifts past in each one.
+// Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn'
 export const SEASONS: readonly Season[] = ['winter', 'spring', 'summer', 'autumn']
@@ -10,26 +10,9 @@ export const seasonOf = (date: Date): Season => {
   return m === 11 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'
 }
 
-/**
- * The seasonal terminal themes: this plugin ships them as `custom:cabin-window:<season>`, and
- * a copy in ~/.claude/themes/<season>.json is `custom:<season>`. Either one counts.
- */
-export const THEME_PREFIXES = ['custom:cabin-window:', 'custom:'] as const
-
-/** The season a theme setting stands for, when it is one of the seasonal themes. */
-export const seasonOfTheme = (theme: unknown): Season | undefined =>
-  typeof theme === 'string' ? SEASONS.find(season => THEME_PREFIXES.some(prefix => theme === `${prefix}${season}`)) : undefined
-
-/** The same kind of seasonal theme as `theme` (the plugin's or the copy), for `season`. */
-export const themeFor = (theme: string, season: Season) =>
-  `${THEME_PREFIXES.find(prefix => theme.startsWith(prefix) && seasonOfTheme(theme)) ?? 'custom:cabin-window:'}${season}`
-
-/**
- * What the window shows: a season pinned in the options wins, then the seasonal theme
- * picked in /theme, then the calendar.
- */
-export const resolveSeason = (option: unknown, theme: unknown, date: Date = new Date()): Season =>
-  typeof option === 'string' && (SEASONS as readonly string[]).includes(option) ? (option as Season) : (seasonOfTheme(theme) ?? seasonOf(date))
+/** The season shown: a season pinned in the options wins, then the calendar. */
+export const resolveSeason = (option: unknown, date: Date = new Date()): Season =>
+  typeof option === 'string' && (SEASONS as readonly string[]).includes(option) ? (option as Season) : seasonOf(date)
 
 /** How the specks in the air move: snow falls, rain streaks, petals and leaves tumble, fireflies wander. */
 export type Drift = 'snow' | 'rain' | 'drizzle' | 'sleet' | 'hail' | 'mix' | 'dust' | 'drift' | 'ash' | 'petal' | 'leaf' | 'firefly' | 'butterfly' | 'none'

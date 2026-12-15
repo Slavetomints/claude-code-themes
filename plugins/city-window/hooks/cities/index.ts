@@ -1,0 +1,12 @@
+// Every city the theme knows, by the name the `city` option uses.
+
+import type { City } from '../city'
+import { CHICAGO } from './chicago'
+
+export const CITIES: Record<string, City> = {
+  chicago: CHICAGO,
+}
+
+export const DEFAULT_CITY = 'chicago'
+
+export const cityNamed = (name: unknown): City => (typeof name === 'string' && CITIES[name.toLowerCase()]) || CITIES[DEFAULT_CITY]!

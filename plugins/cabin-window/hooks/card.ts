@@ -5,13 +5,14 @@
 // tulips, a sunflower or jack-o'-lanterns, and the snow for petals, fireflies or leaves.
 // It sizes itself to the terminal: wider and taller terminals get bigger letters.
 
-import { mix, rng, SCALE, toCells, toCellsFine } from './scene'
-import { applyLighting, atmosphere, CLEAR, mixColor, windPush } from './conditions'
-import type { Conditions, Lighting } from './conditions'
-import { drawCloudDeck, drawThunderhead, isRainy, isSnowy, makeBolt, makeGusts, moveGusts, paintBolt, paintDebris, paintGusts } from './weather-fx'
-import type { Bolt, Gust } from './weather-fx'
-import { driftFor, isFast, makeClouds, moveClouds, moveSpeck, newSpeck, paintButterfly, paintClouds, speckDensity, speckGlow } from './season'
-import type { Cloud, Drift, Season, Speck } from './season'
+import { glyph } from './shared/font'
+import { mix, rng, SCALE, toCells, toCellsFine } from './shared/pixels'
+import { applyLighting, atmosphere, CLEAR, mixColor, windPush } from './shared/conditions'
+import type { Conditions, Lighting } from './shared/conditions'
+import { drawCloudDeck, drawThunderhead, isRainy, isSnowy, makeBolt, makeGusts, moveGusts, paintBolt, paintDebris, paintGusts } from './shared/weather-fx'
+import type { Bolt, Gust } from './shared/weather-fx'
+import { driftFor, isFast, makeClouds, moveClouds, moveSpeck, newSpeck, paintButterfly, paintClouds, speckDensity, speckGlow } from './shared/season'
+import type { Cloud, Drift, Season, Speck } from './shared/season'
 
 const WINTER = {
   skyTop: 0x0a0f24,
@@ -254,38 +255,6 @@ const PALETTES: Record<Season, Palette> = {
   },
 }
 
-// 5x7 capitals, '#' lit. Anything missing draws as a space.
-const FONT: Record<string, string[]> = {
-  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
-  C: ['.####', '#....', '#....', '#....', '#....', '#....', '.####'],
-  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
-  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
-  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
-  G: ['.####', '#....', '#....', '#.###', '#...#', '#...#', '.###.'],
-  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-  I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'],
-  J: ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
-  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
-  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
-  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
-  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
-  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
-  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
-  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
-  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
-  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
-  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-  V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
-  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'],
-  X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
-  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
-  Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
-  '-': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
-  ' ': ['...', '...', '...', '...', '...', '...', '...'],
-}
-const glyph = (ch: string) => FONT[ch] ?? FONT[' ']!
 
 type Puff = { x: number; y: number; age: number; life: number }
 type Flake = Speck

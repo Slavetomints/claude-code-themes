@@ -35,7 +35,7 @@
     "season": {
       "type": "string",
       "title": "Season",
-      "description": "auto: the window follows the seasonal theme you pick in /theme (Mints is winter), or the calendar on any other theme, and the theme switches itself when the calendar moves into a new season. Pick a season to pin the window to it.",
+      "description": "auto follows the calendar (Dec to Feb winter, Mar to May spring, Jun to Aug summer, Sep to Nov autumn). Pick a season to pin the view and its color theme to it.",
       "options": [
         "auto",
         "winter",

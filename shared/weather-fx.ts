@@ -2,6 +2,7 @@
 // a cloud deck, a thunderhead on the horizon, lightning bolts, drops and trickles on the
 // glass, icicles, snow and hail piled in the pane corners, wind lines, and a tornado's
 // debris. Pure pixel work on a `w * h` buffer; the scenes decide where and when.
+// Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
 import { mixColor as mix } from './conditions'
 import type { Conditions } from './conditions'

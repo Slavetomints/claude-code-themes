@@ -1,6 +1,7 @@
 // What the welcome card says under the art: time, weather, where you are, effort,
 // what the session has cost and how much of each rate-limit window is used.
 // Each refresh reads one thing and writes it into `Info`; the card draws from that.
+// Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
 import type { EngineInterface } from 'claude-code'
 

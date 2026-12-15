@@ -5,15 +5,18 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-hooks="$here/../plugins/cabin-window/hooks"
 build="$here/.build"
 
 # Node wants file extensions on imports; the plugin's modules leave them off.
 copy() {
+  # $1: the plugin to copy (default cabin-window). Every .ts under its hooks/, with
+  # extensions added to relative imports.
+  local src="$here/../plugins/${1:-cabin-window}/hooks"
   rm -rf "$build"
   mkdir -p "$build"
-  for f in "$hooks"/*.ts; do
-    sed -E "s#from '\./([a-z-]+)'#from './\1.ts'#" "$f" > "$build/$(basename "$f")"
+  (cd "$src" && find . -name '*.ts' -print) | while read -r f; do
+    mkdir -p "$build/$(dirname "$f")"
+    sed -E "s#from '(\.\.?/[a-zA-Z/-]+)'#from '\1.ts'#" "$src/$f" > "$build/$f"
   done
 }
 
@@ -23,4 +26,6 @@ if [ "${1:-}" = "--gallery" ]; then
   copy
   node "$here/gallery.ts"
 fi
+copy city-window
+node "$here/city.ts"
 rm -rf "$build"

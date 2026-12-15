@@ -2,6 +2,7 @@
 // The window and the card both draw from one `Conditions`, built from the latest NWS
 // observation (or Open-Meteo's, outside the US) and the sun's height at your coordinates.
 // Nothing is guessed: a storm shows only when a storm is reported.
+// Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
 import type { Season } from './season'
 

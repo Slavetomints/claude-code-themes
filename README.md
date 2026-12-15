@@ -23,6 +23,7 @@ Pixel-art themes for [Claude Code](https://claude.com/claude-code) that follow t
 | Theme | What you see | Docs |
 | --- | --- | --- |
 | **Cabin** (`cabin-window`) | A window above the prompt looking out on a lake in the woods, and a log cabin on the welcome card. Ducks in spring, a rowboat in summer, falling leaves in autumn, a frozen lake in winter. | [docs/cabin-window.md](docs/cabin-window.md) |
+| **City** (`city-window`) | A high-rise window looking out at a city skyline, Chicago first: Willis Tower and the Hancock, the L, Lake Michigan and the Navy Pier wheel. Windows light up after dark, beacons blink, and low cloud swallows the towers on gloomy days. | [docs/city-window.md](docs/city-window.md) |
 
 More are on the way; see the [roadmap](#roadmap).
 
@@ -32,10 +33,10 @@ More are on the way; see the [roadmap](#roadmap).
 
 - **A view above the prompt** that stays with you while you work: a window onto the theme's world, drawn in true-color pixel art.
 - **A welcome card** at the top of each session, with the time, the weather, your repo and branch, the model and effort, what the session has cost and your rate limits. Bring it back any time with `/welcome`.
-- **The four seasons**, from the calendar or from the seasonal color theme you pick in `/theme`.
+- **The four seasons**, from the calendar (or pinned with the `season` option).
 - **The time of day** from the sun's real position at your location: dawn, day, dusk and night. At night the stars come out and the lights come on.
 - **Live weather** from the National Weather Service (Open-Meteo outside the US), checked every 15 minutes. Every condition NWS reports has a look of its own: rain on the glass, snow piling in the pane corners, lightning bolts, fog that swallows the distance, smoke that turns the sun red, a funnel cloud on the horizon. Nothing is made up: it only storms on screen when it is storming outside.
-- **Seasonal terminal color themes** to go with it, which switch on their own when the season turns.
+- **A terminal color theme for the place** (**Cabin**, **Chicago**) whose colors change with the season by themselves.
 
 ![Every weather on one sheet](assets/cabin-window/weather.png)
 
@@ -56,6 +57,8 @@ In Claude Code, add this repository as a plugin marketplace, then install the th
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install cabin-window@claude-code-themes
 ```
+
+For the city instead, install `city-window@claude-code-themes`. Install one theme at a time: each draws its own view above the prompt.
 
 Or from your shell:
 
@@ -106,13 +109,9 @@ The same settings live in `~/.claude/settings.json`, if you'd rather edit them t
 }
 ```
 
-### 2. Pick a seasonal color theme (optional)
+### 2. Pick the color theme (optional)
 
-Each theme ships four terminal color themes, one per season. For the cabin they are **Cabin Winter**, **Cabin Spring**, **Cabin Summer** and **Cabin Autumn**. Open `/theme` and pick the one for the current season. From then on:
-
-- the view follows the seasonal theme you have on, so picking **Cabin Autumn** in December shows you autumn;
-- when the calendar turns to a new season (December, March, June and September), the plugin moves you to the next seasonal theme by itself;
-- any other theme you pick is left alone, and the view follows the calendar instead.
+Each theme comes with a terminal color theme named for its place: **Cabin** for the cabin, **Chicago** for the city. Open `/theme` and pick it once. Its colors follow the season by themselves: the plugin rewrites it at the start of a session when the season has turned (December, March, June and September), so there is nothing to switch. The file lives in `~/.claude/themes/` (`cabin.json`, `chicago.json`); a theme only appears in `/theme` after its plugin has started once.
 
 ### 3. Make it yours (optional)
 
@@ -137,7 +136,7 @@ Set **title** to put your own name in big pixel letters across the welcome card.
 | `weatherLocation` | Your town, like `Bozeman, Montana`, or `lat,lon`. Empty turns the weather off, and the time of day falls back to your clock. | empty |
 | `temperatureUnit` | `F` or `C` | `F` |
 | `title` | The big pixel letters on the welcome card. A to Z, spaces and hyphens. | `CABIN` |
-| `season` | `auto` follows your seasonal color theme, then the calendar. Pick `winter`, `spring`, `summer` or `autumn` to pin one. | `auto` |
+| `season` | `auto` follows the calendar. Pick `winter`, `spring`, `summer` or `autumn` to pin the view and its color theme to one. | `auto` |
 | `weather` | `auto` shows the real weather. Pick any condition to preview it: `clear`, `partly`, `overcast`, `drizzle`, `rain`, `heavy-rain`, `freezing-rain`, `sleet`, `hail`, `snow`, `heavy-snow`, `blizzard`, `blowing-snow`, `mix`, `thunderstorm`, `distant-storm`, `fog`, `mist`, `haze`, `smoke`, `dust`, `ash`, `windy`, `tornado`. | `auto` |
 | `timeOfDay` | `auto` follows the sun. Pick `dawn`, `day`, `dusk` or `night` to preview it. | `auto` |
 
@@ -157,7 +156,7 @@ claude plugin uninstall cabin-window@claude-code-themes
 claude plugin marketplace remove claude-code-themes
 ```
 
-If you were using one of its seasonal color themes, pick another in `/theme` first.
+If you were using its color theme, pick another in `/theme` first; you can then delete its file from `~/.claude/themes/`.
 
 ## Troubleshooting
 
@@ -191,7 +190,8 @@ The sun's position is worked out on your machine.
 
 ## Roadmap
 
-- **City**, starting with **Chicago**: the skyline from a high-rise window, with Willis Tower and the Hancock, the L on its tracks, Lake Michigan, the Navy Pier wheel at night and the river dyed green in March. Built so New York, Los Angeles, Seattle and more can follow.
+- **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`.
+- **Space station**: a window looking down at Earth from orbit, following the real ISS, with your weather in the clouds below.
 - **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
 - **Lighthouse** on a rocky coast, its beam sweeping the night.
 - **Japanese garden**: sakura in spring, maples in autumn, a koi pond, snow on a stone lantern.
@@ -204,11 +204,14 @@ The sun's position is worked out on your machine.
 
 ```
 .claude-plugin/marketplace.json   the list of themes
+shared/                           the engine every theme shares (seasons, sun, weather, the welcome card)
 plugins/<theme>/                  each theme, a Claude Code plugin
 docs/<theme>.md                   each theme's docs
 assets/<theme>/                   each theme's preview images and gallery
 tools/                            preview and gallery renderers
 ```
+
+Plugins can't load code from outside their own folder, so each carries a copy of `shared/` in `hooks/shared/`. Edit `shared/` at the root, never a copy, then run `tools/sync-shared.sh`; `tools/sync-shared.sh --check` fails if any copy has drifted.
 
 Check and test a theme:
 

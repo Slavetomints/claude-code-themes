@@ -8,10 +8,10 @@ A cozy pixel-art cabin for [Claude Code](https://claude.com/claude-code), part o
 
 - **A window above the prompt**: pine forest, a lake with a beach, a candle and a mug on the sill. Ducks paddle on the lake in spring, a rowboat drifts in summer, leaves float in autumn, and the lake freezes in winter.
 - **A welcome card** at the top of each session (and again any time with `/welcome`): a log cabin with a stone chimney, glowing windows and a lantern by the door, your title in big pixel letters, and a box with the time, the weather, your repo and branch, the model and effort, what the session has cost, and your rate limits.
-- **Four seasons**, picked by the calendar or by which seasonal theme you choose in `/theme`. Winter has snow on the roof, icicles, a wreath and a snowman. Spring brings cherry blossoms and tulips, summer a sunflower and butterflies, autumn falling leaves and jack-o'-lanterns.
+- **Four seasons**, from the calendar. Winter has snow on the roof, icicles, a wreath and a snowman. Spring brings cherry blossoms and tulips, summer a sunflower and butterflies, autumn falling leaves and jack-o'-lanterns.
 - **The time of day** from the sun's real position at your location: dawn, day, dusk and night. At night the stars come out and the lamps are lit.
 - **Live weather** from the National Weather Service (Open-Meteo outside the US), checked every 15 minutes. Nothing is made up: it only storms in the window when it is storming outside.
-- **Four seasonal color themes** for the terminal, which switch on their own when the season turns.
+- **A Cabin color theme** for the terminal, whose colors change with the season by themselves.
 
 ![The window through the seasons](../assets/cabin-window/seasons-window.png)
 
@@ -488,9 +488,9 @@ Then set your location so the weather and the sun are yours:
 /plugin configure cabin-window@claude-code-themes
 ```
 
-### Seasonal color themes
+### The Cabin color theme
 
-The plugin ships four terminal color themes: **Cabin Winter**, **Cabin Spring**, **Cabin Summer** and **Cabin Autumn**. Pick one in `/theme`. The window follows the theme you pick, and once you are on one, the plugin moves you to the next when the calendar turns to a new season (December, March, June and September). Any other theme you pick is left alone.
+The plugin writes a terminal color theme called **Cabin** to `~/.claude/themes/cabin.json`. Pick it once in `/theme`. Its colors follow the season: the plugin rewrites it at the start of a session when the season has turned.
 
 ## Options
 
@@ -499,7 +499,7 @@ The plugin ships four terminal color themes: **Cabin Winter**, **Cabin Spring**,
 | `weatherLocation` | Your town, like `Bozeman, Montana`, or `lat,lon`. Empty turns the weather off and the time of day falls back to the clock. | empty |
 | `temperatureUnit` | `F` or `C` | `F` |
 | `title` | The big pixel letters on the welcome card. A to Z, spaces and hyphens. | `CABIN` |
-| `season` | `auto` follows your seasonal theme, then the calendar. Pick a season to pin it. | `auto` |
+| `season` | `auto` follows the calendar. Pick a season to pin the view and its color theme to it. | `auto` |
 | `weather` | `auto` shows the real weather. Pick any condition (`thunderstorm`, `blizzard`, `fog`, `tornado` and more) to preview it. | `auto` |
 | `timeOfDay` | `auto` follows the sun. Pick `dawn`, `day`, `dusk` or `night` to preview it. | `auto` |
 

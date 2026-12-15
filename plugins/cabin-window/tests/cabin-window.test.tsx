@@ -35,7 +35,7 @@ test('draws the window above whatever sits below it', async ($, on) => {
   engine(on)
   const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...band(100) })
   const win = await ui.find({ type: 'Raster' })
-  expect(win?.props).toMatchObject({ key: 'cabin', columns: 100, rows: 10 })
+  expect(win?.props).toMatchObject({ key: 'view', columns: 100, rows: 10 })
   expect(atob(String(win?.props.cells)).length).toBe(100 * 10 * 12)
   expect(await ui.find({ type: 'Text', text: 'row from below' })).toBeDefined()
 })

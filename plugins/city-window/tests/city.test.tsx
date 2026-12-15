@@ -1,0 +1,53 @@
+import { expect, test } from 'claude-code/testing'
+import type { On } from 'claude-code'
+
+import { CHICAGO } from '../hooks/cities/chicago'
+import { CLEAR, PRESETS } from '../hooks/shared/conditions'
+import { makeSkyline, paintSkyline, stepSkyline } from '../hooks/skyline'
+
+const band = (bodyColumns: number, maxRows = 20) =>
+  ({
+    component: 'AbovePrompt',
+    props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows, bodyColumns, scroll: { offset: 0, bodyRows: maxRows }, view: {} },
+  }) as const
+
+// Stands in for the engine beneath the mod.
+const engine = (on: On) => {
+  on('settings.read', () => ({ value: { theme: 'dark' } }))
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return <Text>row from below</Text>
+  })
+  on('ui.blit', () => ({ value: {} }))
+}
+
+test('draws the skyline window above the prompt', async ($, on) => {
+  engine(on)
+  const ui = await $.ui.mount({ plugin: 'city-window', surface: 'terminal', ...band(100) })
+  const view = await ui.find({ type: 'Raster' })
+  expect(view?.props).toMatchObject({ key: 'view', columns: 100, rows: 10 })
+  expect(atob(String(view?.props.cells)).length).toBe(100 * 10 * 12)
+})
+
+test('every landmark and every weather draws without trouble', async () => {
+  for (const name of Object.keys(PRESETS)) {
+    for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
+      const s = makeSkyline(CHICAGO, 80, 10, 'winter', { ...CLEAR, ...PRESETS[name], phase })
+      for (let i = 0; i < 5; i++) stepSkyline(s)
+      expect(paintSkyline(s).length).toBe(s.w * s.h)
+    }
+  }
+})
+
+test('the welcome card carries the city name across its sky', async () => {
+  const s = makeSkyline(CHICAGO, 120, 17, 'summer', { ...CLEAR, phase: 'night' }, { title: 'CHICAGO' })
+  expect(s.hasTitle).toBe(true)
+})
+
+test('a storm shows only when one is reported', async () => {
+  const clear = makeSkyline(CHICAGO, 80, 10, 'summer', { ...CLEAR, phase: 'day' })
+  const storm = makeSkyline(CHICAGO, 80, 10, 'summer', { ...CLEAR, ...PRESETS['thunderstorm'], phase: 'day' })
+  expect(clear.cond.lightning).toBe('none')
+  expect(clear.drops.length).toBe(0)
+  expect(storm.drops.length).toBeGreaterThan(0)
+})

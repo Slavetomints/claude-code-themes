@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
-import { phaseAt, PRESETS, skyFromNws, skyFromWmo, skyFromWords } from '../hooks/conditions'
-import { driftFor } from '../hooks/season'
+import { phaseAt, PRESETS, skyFromNws, skyFromWmo, skyFromWords } from '../hooks/shared/conditions'
+import { driftFor } from '../hooks/shared/season'
 
 // Real NWS textDescription values, and what the window should make of each.
 const NWS: [string, Partial<ReturnType<typeof skyFromWords>>][] = [
