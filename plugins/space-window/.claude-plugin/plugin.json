@@ -1,11 +1,12 @@
 {
   "name": "space-window",
   "version": "1.0.0",
-  "description": "A space station's cupola above the prompt, looking down at the Earth wherever the real ISS is right now, and the station on the welcome card",
+  "displayName": "Space Station",
+  "description": "A space station's cupola above your Claude Code prompt in the terminal, looking down at the Earth wherever the real ISS is right now, with the aurora, city lights and the station on the welcome card",
   "author": {
     "name": "Slavetomints"
   },
-  "homepage": "https://github.com/Slavetomints/claude-code-themes",
+  "homepage": "https://claude-themes.slavetomints.com/#space-window",
   "repository": "https://github.com/Slavetomints/claude-code-themes",
   "license": "MIT",
   "keywords": [
@@ -73,5 +74,15 @@
       ],
       "default": "auto"
     }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.wheretheiss.at",
+      "services.swpc.noaa.gov",
+      "api.weather.gov",
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ]
   }
 }

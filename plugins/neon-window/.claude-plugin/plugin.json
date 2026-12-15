@@ -1,11 +1,12 @@
 {
   "name": "neon-window",
   "version": "1.0.0",
-  "description": "A neon megacity's skyline from a high floor above the prompt, and its main street on the welcome card, that follow the season, the hour and the weather outside",
+  "displayName": "Neon City",
+  "description": "An invented neon megacity's skyline above your Claude Code prompt in the terminal, and its whole panorama on the welcome card, following the season, the hour and your real weather",
   "author": {
     "name": "Slavetomints"
   },
-  "homepage": "https://github.com/Slavetomints/claude-code-themes",
+  "homepage": "https://claude-themes.slavetomints.com/#neon-window",
   "repository": "https://github.com/Slavetomints/claude-code-themes",
   "license": "MIT",
   "keywords": [
@@ -107,5 +108,13 @@
       ],
       "default": "auto"
     }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.weather.gov",
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ]
   }
 }

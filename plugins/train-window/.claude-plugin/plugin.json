@@ -1,11 +1,12 @@
 {
   "name": "train-window",
   "version": "1.0.0",
-  "description": "A train window above the prompt with the country sliding past, and a train crossing a viaduct on the welcome card, that follow the season, the hour and the weather outside",
+  "displayName": "Train Window",
+  "description": "A steam train's carriage window above your Claude Code prompt in the terminal with the country sliding past, and a locomotive crossing a viaduct on the welcome card, following the season, the hour and your real weather",
   "author": {
     "name": "Slavetomints"
   },
-  "homepage": "https://github.com/Slavetomints/claude-code-themes",
+  "homepage": "https://claude-themes.slavetomints.com/#train-window",
   "repository": "https://github.com/Slavetomints/claude-code-themes",
   "license": "MIT",
   "keywords": [
@@ -99,5 +100,13 @@
       ],
       "default": "auto"
     }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.weather.gov",
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ]
   }
 }
