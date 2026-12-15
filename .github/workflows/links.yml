@@ -18,10 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        env:
+          # Authenticated requests, so github.com links aren't rate-limited.
+          GITHUB_TOKEN: ${{ github.token }}
         with:
+          # Gently: GitHub Pages answers a burst of requests with 503s.
           args: >-
             --no-progress
-            --max-retries 3
+            --max-concurrency 4
+            --max-retries 4
+            --retry-wait-time 10
             --exclude-path site/_site
             README.md CONTRIBUTING.md CHANGELOG.md docs/*.md plugins/*/README.md
           fail: true
