@@ -1,0 +1,16 @@
+{
+  "theme": "custom:campfire",
+  "statusLine": {
+    "type": "command",
+    "command": "printf \"\""
+  },
+  "pluginConfigs": {
+    "campfire-window@slavetomints-themes": {
+      "options": {
+        "weatherLocation": "Bozeman, Montana",
+        "temperatureUnit": "F",
+        "title": "CAMPFIRE"
+      }
+    }
+  }
+}
