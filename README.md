@@ -23,6 +23,8 @@ Pixel-art themes for [Claude Code](https://claude.com/claude-code) that follow t
 | Theme | What you see | Docs |
 | --- | --- | --- |
 | **Cabin** (`cabin-window`) | A window above the prompt looking out on a lake in the woods, and a log cabin on the welcome card. Ducks in spring, a rowboat in summer, falling leaves in autumn, a frozen lake in winter. | [docs/cabin-window.md](docs/cabin-window.md) |
+| **Space Station** (`space-window`) | A space station's cupola looking down at the Earth wherever the real ISS is right now: the terminator sweeping by every 45 minutes, city lights and lightning on the night side, the aurora as bright as tonight's K index, and your own weather when the station passes over you. The station itself on the welcome card. | [docs/space-window.md](docs/space-window.md) |
+| **Neon City** (`neon-window`) | An invented neon megacity, Halcyon: its skyline from a high floor, glowing signs, holographic billboards, flying cars and searchlights in the smog, and the whole megacity on the welcome card: a megastructure, a holographic jellyfish, an airship, light trails and a channel mirroring it all. | [docs/neon-window.md](docs/neon-window.md) |
 | **City** (`city-window`) | A high-rise window looking out at a city skyline, Chicago first: Willis Tower and the Hancock, the L, Lake Michigan and the Navy Pier wheel. Windows light up after dark, beacons blink, and low cloud swallows the towers on gloomy days. | [docs/city-window.md](docs/city-window.md) |
 
 More are on the way; see the [roadmap](#roadmap).
@@ -33,7 +35,7 @@ More are on the way; see the [roadmap](#roadmap).
 
 - **A view above the prompt** that stays with you while you work: a window onto the theme's world, drawn in true-color pixel art.
 - **A welcome card** at the top of each session, with the time, the weather, your repo and branch, the model and effort, what the session has cost and your rate limits. Bring it back any time with `/welcome`.
-- **The four seasons**, from the calendar (or pinned with the `season` option).
+- **The four seasons**, from the calendar for your hemisphere: south of the equator, January is summer (or pin one with the `season` option).
 - **The time of day** from the sun's real position at your location: dawn, day, dusk and night. At night the stars come out and the lights come on.
 - **Live weather** from the National Weather Service (Open-Meteo outside the US), checked every 15 minutes. Every condition NWS reports has a look of its own: rain on the glass, snow piling in the pane corners, lightning bolts, fog that swallows the distance, smoke that turns the sun red, a funnel cloud on the horizon. Nothing is made up: it only storms on screen when it is storming outside.
 - **A terminal color theme for the place** (**Cabin**, **Chicago**) whose colors change with the season by themselves.
@@ -58,7 +60,7 @@ In Claude Code, add this repository as a plugin marketplace, then install the th
 /plugin install cabin-window@claude-code-themes
 ```
 
-For the city instead, install `city-window@claude-code-themes`. Install one theme at a time: each draws its own view above the prompt.
+For another theme, install `city-window`, `space-window` or `neon-window` (each `@claude-code-themes`) instead. Install one theme at a time: each draws its own view above the prompt.
 
 Or from your shell:
 
@@ -111,7 +113,7 @@ The same settings live in `~/.claude/settings.json`, if you'd rather edit them t
 
 ### 2. Pick the color theme (optional)
 
-Each theme comes with a terminal color theme named for its place: **Cabin** for the cabin, **Chicago** for the city. Open `/theme` and pick it once. Its colors follow the season by themselves: the plugin rewrites it at the start of a session when the season has turned (December, March, June and September), so there is nothing to switch. The file lives in `~/.claude/themes/` (`cabin.json`, `chicago.json`); a theme only appears in `/theme` after its plugin has started once.
+Each theme comes with a terminal color theme named for its place: **Cabin** for the cabin, **Chicago** for the city, **Space Station** for the station, **Halcyon** for the neon city. Open `/theme` and pick it once. Its colors follow the season by themselves: the plugin rewrites it at the start of a session when the season has turned (December, March, June and September), so there is nothing to switch. The file lives in `~/.claude/themes/` (`cabin.json`, `chicago.json`); a theme only appears in `/theme` after its plugin has started once.
 
 ### 3. Make it yours (optional)
 
@@ -191,13 +193,11 @@ The sun's position is worked out on your machine.
 ## Roadmap
 
 - **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`.
-- **Space station**: a window looking down at Earth from orbit, following the real ISS, with your weather in the clouds below.
 - **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
 - **Lighthouse** on a rocky coast, its beam sweeping the night.
 - **Japanese garden**: sakura in spring, maples in autumn, a koi pond, snow on a stone lantern.
 - **Campfire** under the real night sky for your location.
 - **Train window**, the country sliding past.
-- **Neon alley**, rain and signs reflected in the puddles.
 - **Space station window**, Earth turning below.
 
 ## Development

@@ -11,7 +11,7 @@ import { CLEAR, PRESETS } from './.build/shared/conditions.ts'
 import type { Phase } from './.build/shared/conditions.ts'
 import { rng } from './.build/shared/pixels.ts'
 import type { Season } from './.build/shared/season.ts'
-import { makeSkyline, paintSkyline, skylineCells, stepSkyline, strikeSkyline } from './.build/skyline.ts'
+import { makeSkyline, paintSkyline, skylineCells, stepSkyline, strikeSkyline } from './.build/shared/skyline.ts'
 
 const OUT = join(import.meta.dirname, '..', 'assets', 'city-window')
 const TMP = join(import.meta.dirname, '.build', 'frames')

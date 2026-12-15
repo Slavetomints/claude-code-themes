@@ -1,6 +1,7 @@
 // What a city is, as the skyline engine draws it: its landmark towers, built from a few
 // simple parts, the look of its ordinary buildings, its water and what moves through it.
 // A new city is a new file in cities/ and an entry in CITIES; the engine does the rest.
+// Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
 /**
  * One piece of a landmark. `x` is the piece's left edge and `w` its width, in old pixels
@@ -18,6 +19,14 @@ export type Part =
   | { kind: 'antenna'; x: number; from: number; len: number }
   /** A spire tapering to a point. */
   | { kind: 'spire'; x: number; w: number; from: number; len: number; color?: number }
+  /** A stepped pyramid, like an arcology: `steps` tiers, each narrower than the one below. */
+  | { kind: 'pyramid'; x: number; w: number; h: number; steps: number; color?: number }
+  /** A ring of light around a tower at height `at`, `w` old pixels wide. */
+  | { kind: 'ring'; x: number; w: number; at: number }
+  /** A sky-bridge between towers at height `at`, from `x` across `w` old pixels. */
+  | { kind: 'bridge'; x: number; w: number; at: number }
+  /** A holographic screen on a facade: `w` wide, from height `from` up `h`. */
+  | { kind: 'screen'; x: number; w: number; from: number; h: number }
 
 /** How a facade's windows are laid out: a grid, long horizontal bands, or vertical ribs. */
 export type Windows = 'grid' | 'bands' | 'ribs' | 'none'
@@ -44,6 +53,20 @@ export type Mover =
   /** Fireworks over the water on summer nights, on the weekdays given (0 is Sunday). */
   | { kind: 'fireworks'; at: number; days: readonly number[] }
 
+/** What makes a city neon: glowing trim, signs, screens, flying cars, searchlights, smog. */
+export type Neon = {
+  /** The colors of its signs and trim. */
+  colors: readonly number[]
+  /** Holographic billboards among the ordinary towers, per 100 columns. */
+  billboards: number
+  /** Lanes of flying cars. */
+  lanes: number
+  /** Searchlights sweeping the clouds at night. */
+  searchlights: number
+  /** How thick the smog lies low in the sky, 0 to 1. */
+  smog: number
+}
+
 export type City = {
   name: string
   /** Big pixel letters on the welcome card when no title is set. */
@@ -54,4 +77,8 @@ export type City = {
   facades: readonly number[]
   landmarks: readonly Landmark[]
   movers: readonly Mover[]
+  /** For a neon city: its glow. */
+  neon?: Neon
+  /** Its own sky, when it isn't the usual blue: by day, and low on the horizon at night. */
+  sky?: { dayTop: number; dayLow: number; nightTop: number; nightLow: number }
 }

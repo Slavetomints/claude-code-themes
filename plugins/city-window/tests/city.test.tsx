@@ -3,7 +3,7 @@ import type { On } from 'claude-code'
 
 import { CHICAGO } from '../hooks/cities/chicago'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
-import { makeSkyline, paintSkyline, stepSkyline } from '../hooks/skyline'
+import { makeSkyline, paintSkyline, stepSkyline } from '../hooks/shared/skyline'
 
 const band = (bodyColumns: number, maxRows = 20) =>
   ({

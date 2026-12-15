@@ -1,6 +1,6 @@
 // Every city the theme knows, by the name the `city` option uses.
 
-import type { City } from '../city'
+import type { City } from '../shared/city'
 import { CHICAGO } from './chicago'
 
 export const CITIES: Record<string, City> = {

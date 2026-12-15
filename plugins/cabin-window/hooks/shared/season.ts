@@ -4,15 +4,21 @@
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn'
 export const SEASONS: readonly Season[] = ['winter', 'spring', 'summer', 'autumn']
 
-/** Meteorological seasons, northern hemisphere: Dec to Feb is winter, and so on. */
-export const seasonOf = (date: Date): Season => {
+const OPPOSITE: Record<Season, Season> = { winter: 'summer', spring: 'autumn', summer: 'winter', autumn: 'spring' }
+
+/**
+ * Meteorological seasons: in the north Dec to Feb is winter, and so on; south of the
+ * equator (`lat` below zero) they run the other way, so January is summer in Sydney.
+ */
+export const seasonOf = (date: Date, lat?: number): Season => {
   const m = date.getMonth()
-  return m === 11 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'
+  const north: Season = m === 11 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'
+  return lat !== undefined && lat < 0 ? OPPOSITE[north] : north
 }
 
-/** The season shown: a season pinned in the options wins, then the calendar. */
-export const resolveSeason = (option: unknown, date: Date = new Date()): Season =>
-  typeof option === 'string' && (SEASONS as readonly string[]).includes(option) ? (option as Season) : seasonOf(date)
+/** The season shown: a season pinned in the options wins, then the calendar for your hemisphere. */
+export const resolveSeason = (option: unknown, lat?: number, date: Date = new Date()): Season =>
+  typeof option === 'string' && (SEASONS as readonly string[]).includes(option) ? (option as Season) : seasonOf(date, lat)
 
 /** How the specks in the air move: snow falls, rain streaks, petals and leaves tumble, fireflies wander. */
 export type Drift = 'snow' | 'rain' | 'drizzle' | 'sleet' | 'hail' | 'mix' | 'dust' | 'drift' | 'ash' | 'petal' | 'leaf' | 'firefly' | 'butterfly' | 'none'

@@ -14,6 +14,16 @@
       "name": "city-window",
       "source": "./plugins/city-window",
       "description": "A high-rise window looking out at a city skyline (Chicago first), and a skyline welcome card, that follow the season, the sun and the weather outside"
+    },
+    {
+      "name": "space-window",
+      "source": "./plugins/space-window",
+      "description": "A space station's cupola looking down at the Earth wherever the real ISS is right now, with aurora, city lights and your weather below"
+    },
+    {
+      "name": "neon-window",
+      "source": "./plugins/neon-window",
+      "description": "A neon megacity's skyline from a high floor, and its rain-slick main street on the welcome card, following your real weather and hour"
     }
   ]
 }

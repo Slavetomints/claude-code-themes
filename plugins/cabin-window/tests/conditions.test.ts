@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { phaseAt, PRESETS, skyFromNws, skyFromWmo, skyFromWords } from '../hooks/shared/conditions'
-import { driftFor } from '../hooks/shared/season'
+import { driftFor, seasonOf } from '../hooks/shared/season'
 
 // Real NWS textDescription values, and what the window should make of each.
 const NWS: [string, Partial<ReturnType<typeof skyFromWords>>][] = [
@@ -98,4 +98,12 @@ test('the sun: noon is day, midnight is night', async () => {
   // Bozeman, Montana, 2026-06-21: about 19:00 UTC is local noon, 07:00 UTC is local midnight.
   expect(phaseAt(45.68, -111.04, Date.UTC(2026, 5, 21, 19))).toBe('day')
   expect(phaseAt(45.68, -111.04, Date.UTC(2026, 5, 21, 7))).toBe('night')
+})
+
+test('the season follows your hemisphere', async () => {
+  const january = new Date(2026, 0, 15)
+  expect(seasonOf(january, 45)).toBe('winter')
+  expect(seasonOf(january, -33.9)).toBe('summer')
+  expect(seasonOf(new Date(2026, 3, 15), -33.9)).toBe('autumn')
+  expect(seasonOf(january)).toBe('winter')
 })

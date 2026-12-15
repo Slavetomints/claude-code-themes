@@ -5,14 +5,16 @@
 // Far buildings, then the water, then the city's ordinary towers and its landmarks, near
 // rooftops and the elevated train; at night windows light up, beacons blink and the wheel
 // on the pier turns in color. The pixel grid is `columns * S` by `rows * 2 * S`.
+//
+// Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
 import type { City, Part } from './city'
-import { applyLighting, atmosphere, CLEAR, mixColor, windPush } from './shared/conditions'
-import type { Conditions, Lighting, SkyPalette } from './shared/conditions'
-import { glyph } from './shared/font'
-import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
-import { driftFor, isFast, makeClouds, moveClouds, moveSpeck, newSpeck, paintClouds, speckDensity } from './shared/season'
-import type { Cloud, Drift, Season, Speck } from './shared/season'
+import { applyLighting, atmosphere, CLEAR, mixColor, windPush } from './conditions'
+import type { Conditions, Lighting, SkyPalette } from './conditions'
+import { glyph } from './font'
+import { mix, rng, SCALE, toCellsFine } from './pixels'
+import { driftFor, isFast, makeClouds, moveClouds, moveSpeck, newSpeck, paintClouds, speckDensity } from './season'
+import type { Cloud, Drift, Season, Speck } from './season'
 import {
   amountOf,
   drawCloudDeck,
@@ -31,8 +33,8 @@ import {
   paintDrops,
   paintGusts,
   paintRipples,
-} from './shared/weather-fx'
-import type { Bolt, Drop, Gust } from './shared/weather-fx'
+} from './weather-fx'
+import type { Bolt, Drop, Gust } from './weather-fx'
 
 type Palette = SkyPalette & {
   star: number
@@ -129,6 +131,13 @@ export type Skyline = {
   bolt: Bolt
   storm: { x: number; top: number; bottom: number } | undefined
   funnel: { x: number; y: number } | undefined
+  /** Neon: trim and sign pixels with their colors, screens, flying cars, searchlights. */
+  neon: {
+    glow: { i: number; color: number; flicker: boolean }[]
+    screens: { x0: number; y0: number; x1: number; y1: number; c0: number; c1: number; phase: number }[]
+    lanes: { y: number; cars: { x: number; speed: number }[] }[]
+    lights: { x: number; y: number; phase: number }[]
+  } | undefined
   /** Whether there's a window frame and a ledge (the view) or not (the card). */
   isFramed: boolean
   ledgeX: number
@@ -143,17 +152,22 @@ type Options = {
 }
 
 /** The city's palette for the season, the hour and the weather, and the land's darkening. */
-const cityPalette = (season: Season, c: Conditions) =>
-  atmosphere<Palette>(DAY[season], undefined, season, c, {
+export const cityPalette = (city: City, season: Season, c: Conditions) => {
+  const sky = city.sky
+  const day = sky ? { ...DAY[season], skyTop: sky.dayTop, skyLow: sky.dayLow } : DAY[season]
+  const result = atmosphere<Palette>(day, undefined, season, c, {
     // City nights glow orange-violet low in the sky, and the lake catches the city's light.
-    skyLow: season === 'summer' ? 0x3a3a62 : 0x3a3050,
+    skyLow: sky ? sky.nightLow : season === 'summer' ? 0x3a3a62 : 0x3a3050,
     lakeGlint: 0xffe0b0,
   })
+  if (sky && c.phase === 'night') result.pal = { ...result.pal, skyTop: c.cloud === 'overcast' ? result.pal.skyTop : sky.nightTop }
+  return result
+}
 
 export const makeSkyline = (city: City, columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'day' }, opts: Options = {}): Skyline => {
   const S = opts.S ?? SCALE
   const isCard = opts.title !== undefined
-  const { pal: PAL, lighting } = cityPalette(season, cond)
+  const { pal: PAL, lighting } = cityPalette(city, season, cond)
   const w = columns * S
   const h = rows * 2 * S
   const rand = rng((opts.seed ?? 11) * 7919 + columns)
@@ -237,6 +251,15 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
 
   const windows: number[] = []
   const beacons: number[] = []
+  const neon = city.neon
+  const glow: NonNullable<Skyline['neon']>['glow'] = []
+  const screens: NonNullable<Skyline['neon']>['screens'] = []
+  const pickNeon = () => neon!.colors[Math.floor(rand() * neon!.colors.length)]!
+  /** A holographic screen: drawn each frame, so here it's only placed. */
+  const addScreen = (x0: number, y0: number, x1: number, y1: number) => {
+    if (x1 - x0 < 2 || y1 - y0 < 2) return
+    screens.push({ x0, y0, x1, y1, c0: pickNeon(), c1: pickNeon(), phase: rand() * 10 })
+  }
 
   // A plain box of a building, with its windows and a roof (snowy when it has snowed).
   const box = (x0: number, x1: number, topY: number, color: number, style: 'grid' | 'bands' | 'ribs' | 'none', far: boolean) => {
@@ -259,6 +282,28 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
         }
         if (y === topY) c = snowCover ? roofSnow : mix(color, 0xffffff, 0.08)
         base[at(x, y)] = c
+      }
+    }
+    // A neon city trims its towers in light and hangs signs down their faces.
+    if (neon && !far && x1 - x0 > S) {
+      // About a third of the towers carry a glowing edge, down one side from the roof.
+      if (rand() < 0.35) {
+        const trim = pickNeon()
+        const flick = rand() < 0.15
+        const ex = rand() < 0.5 ? x0 : x1
+        const reach = topY + Math.round((bottom - topY) * (0.3 + rand() * 0.5))
+        for (let y = Math.max(0, topY); y <= reach; y++) if (isIn(ex, y)) glow.push({ i: at(ex, y), color: trim, flicker: flick })
+      }
+      if (rand() < 0.4) {
+        const sx = x0 + S + Math.floor(rand() * Math.max(1, x1 - x0 - 2 * S))
+        const sy = topY + 2 * S + Math.floor(rand() * 3 * S)
+        const len = (3 + Math.floor(rand() * 6)) * S
+        const sc = pickNeon()
+        const dead = rand() < 0.2 ? Math.floor(rand() * len) : -1
+        for (let k = 0; k < len; k++) {
+          if (k % (S + 1) === S) continue
+          for (let d = 0; d < S; d++) if (isIn(sx + d, sy + k) && sy + k <= bottom) glow.push({ i: at(sx + d, sy + k), color: sc, flicker: Math.abs(k - dead) < S })
+        }
       }
     }
   }
@@ -330,6 +375,37 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
         if (isIn(x, y1)) beacons.push(at(x, y1))
         break
       }
+      case 'pyramid': {
+        const c0 = part.color ?? color
+        const tierH = part.h / part.steps
+        for (let k = 0; k < part.steps; k++) {
+          const inset = (part.w * k) / (part.steps * 2.4)
+          box(px(part.x + inset), px(part.x + part.w - inset) - 1, yOf(tierH * (k + 1)), mix(c0, 0xffffff, k * 0.04), 'bands', false)
+        }
+        break
+      }
+      case 'ring': {
+        const y = yOf(part.at)
+        const c0 = neon ? pickNeon() : 0xffffff
+        for (let x = px(part.x); x < px(part.x + part.w); x++) {
+          put(x, y, mix(c0, 0x000000, 0.4))
+          if (isIn(x, y)) glow.push({ i: at(x, y), color: c0, flicker: false })
+          if (isIn(x, y - 1) && (x - px(part.x)) % 2 === 0) glow.push({ i: at(x, y - 1), color: c0, flicker: false })
+        }
+        break
+      }
+      case 'bridge': {
+        const y = yOf(part.at)
+        const c0 = neon ? pickNeon() : 0xc8ccd4
+        for (let x = px(part.x); x < px(part.x + part.w); x++) {
+          for (let k = 0; k < S + 1; k++) put(x, y + k, k === 0 ? 0x3a3a48 : 0x2a2a36)
+          if (isIn(x, y + S) && x % 2 === 0) glow.push({ i: at(x, y + S), color: c0, flicker: false })
+        }
+        break
+      }
+      case 'screen':
+        addScreen(px(part.x), yOf(part.from + part.h), px(part.x + part.w) - 1, yOf(part.from))
+        break
       case 'spire': {
         const y0 = yOf(part.from)
         const y1 = yOf(part.from + part.len)
@@ -390,6 +466,7 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
     const color = city.facades[Math.floor(rand() * city.facades.length)]!
     const style = (['grid', 'grid', 'bands', 'ribs'] as const)[Math.floor(rand() * 4)]!
     box(x, x + bw - 1, yOf(tall), color, style, false)
+    if (neon && rand() < neon.billboards / 25) addScreen(x + S, yOf(tall) + 2 * S, x + bw - 1 - S, yOf(tall) + 2 * S + (3 + Math.floor(rand() * 3)) * S)
     // Some step back near the top, some carry a mast.
     if (rand() < 0.35) box(x + S, x + bw - 1 - S, yOf(tall + 0.06), color, style, false)
     if (rand() < 0.2) {
@@ -475,6 +552,15 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
   // Open sky is whatever still has the plain gradient; clouds draw only there.
   const sky = new Uint8Array(w * h)
   for (let y = top; y <= bottom; y++) for (let x = 0; x < w; x++) if (base[at(x, y)] === skyAt(y)) sky[at(x, y)] = 1
+
+  // Smog lies low and colored over a neon city, day and night.
+  if (neon && neon.smog > 0) {
+    const smog = PAL.isDay ? 0xb8a890 : 0x6a2a6a
+    for (let y = top; y <= bottom; y++) {
+      const t = Math.max(0, (y - top) / span - 0.25) / 0.75
+      for (let x = 0; x < w; x++) if (sky[at(x, y)]) base[at(x, y)] = mix(base[at(x, y)]!, smog, neon.smog * t * 0.7)
+    }
+  }
 
   // The title across the card's sky, in the city's own lights.
   let hasTitle = false
@@ -604,6 +690,19 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
   const fireworks =
     fw && fw.kind === 'fireworks' && season === 'summer' && !PAL.isDay && cond.precip === 'none' && fw.days.includes(today) ? { x: Math.round(fw.at * w) } : undefined
 
+  // Flying cars in lanes at a few heights, and searchlights on the tallest roofs.
+  const lanes: NonNullable<Skyline['neon']>['lanes'] = []
+  const lights: NonNullable<Skyline['neon']>['lights'] = []
+  if (neon) {
+    for (let k = 0; k < neon.lanes; k++) {
+      const y = yOf(0.32 + (k / Math.max(1, neon.lanes)) * 0.42) + Math.round((rand() - 0.5) * 2 * S)
+      const dir = k % 2 === 0 ? 1 : -1
+      const cars = Array.from({ length: 2 + Math.floor((columns / 40) * (1 + rand())) }, () => ({ x: rand() * w, speed: dir * (0.25 + rand() * 0.35) * S }))
+      lanes.push({ y, cars })
+    }
+    for (let k = 0; k < neon.searchlights; k++) lights.push({ x: Math.round(w * (0.15 + 0.7 * ((k + 0.5) / neon.searchlights))), y: yOf(0.5 + rand() * 0.2), phase: rand() * 6 })
+  }
+
   // Lit or not, every light outside darkens with the land; lights are painted on afterwards.
   applyLighting(base, lighting, i => sky[i] === 1 || solid[i] === 1 || glowing[i] === 1 || letter[i] === 1)
 
@@ -646,6 +745,7 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
     bolt: [],
     storm,
     funnel,
+    neon: neon ? { glow, screens, lanes, lights } : undefined,
     isFramed: !isCard,
     ledgeX: Math.max(4, Math.floor(columns * 0.12)) * S,
     tick: 0,
@@ -680,6 +780,14 @@ export const stepSkyline = (s: Skyline, rand: () => number = Math.random) => {
   if (s.flash > 0) s.flash--
   else if (s.cond.lightning !== 'none' && rand() < (s.cond.lightning === 'near' ? 0.006 : 0.005)) strikeSkyline(s, rand)
 
+  // Flying cars stream along their lanes.
+  for (const lane of s.neon?.lanes ?? []) {
+    for (const car of lane.cars) {
+      car.x += car.speed
+      if (car.x > s.w + 2 * S) car.x = -2 * S
+      if (car.x < -2 * S) car.x = s.w + 2 * S
+    }
+  }
   // The L comes through every so often, one way or the other.
   const t = s.train
   if (t) {
@@ -767,6 +875,52 @@ export const paintSkyline = (s: Skyline): Uint32Array => {
     px[i] = PAL.isDay ? 0xffffff : BEACON
     if (!PAL.isDay) for (const d of [-1, 1, -w, w]) if (px[i + d] !== undefined) px[i + d] = mix(px[i + d]!, BEACON, 0.35)
   })
+  // Neon: searchlights sweeping the sky, trim and signs glowing (a few flickering, one
+  // letter dying), holographic screens rolling, flying cars in their lanes.
+  if (s.neon) {
+    const glowAmt = phase === 'night' ? 1 : phase === 'dusk' || phase === 'dawn' ? 0.7 : 0.25
+    if (!PAL.isDay || phase === 'dusk') {
+      for (const l of s.neon.lights) {
+        const ang = Math.sin(s.tick * 0.012 + l.phase) * 0.55
+        for (let y = l.y; y >= s.top; y--) {
+          const x = Math.round(l.x + Math.tan(ang) * (l.y - y))
+          for (let d = 0; d < S + 1; d++) {
+            if (!isGlass(x + d, y) || !s.sky[at(x + d, y)]) continue
+            px[at(x + d, y)] = mix(px[at(x + d, y)]!, 0xd8e0ff, 0.16 * (1 - (l.y - y) / (l.y - s.top + 1)) + 0.04)
+          }
+        }
+      }
+    }
+    for (const g of s.neon.glow) {
+      if (g.flicker && hash(g.i, Math.floor(s.tick / 3)) < 300) continue
+      px[g.i] = mix(px[g.i]!, g.color, glowAmt * 0.8)
+    }
+    for (const sc of s.neon.screens) {
+      for (let y = sc.y0; y <= sc.y1; y++) {
+        for (let x = sc.x0; x <= sc.x1; x++) {
+          if (!isGlass(x, y)) continue
+          const t = (Math.sin((y - sc.y0) * 0.5 + (x - sc.x0) * 0.15 - s.tick * 0.08 + sc.phase) + 1) / 2
+          let c = mix(sc.c0, sc.c1, t)
+          if ((y - sc.y0) % 2 === 1) c = mix(c, 0x000000, 0.35)
+          if (x === sc.x0 || x === sc.x1 || y === sc.y0 || y === sc.y1) c = mix(c, 0xffffff, 0.3)
+          px[at(x, y)] = mix(px[at(x, y)]!, c, PAL.isDay ? 0.7 : 0.95)
+        }
+      }
+    }
+    for (const lane of s.neon.lanes) {
+      for (const car of lane.cars) {
+        const x = Math.round(car.x)
+        const ahead = car.speed > 0 ? 1 : -1
+        if (PAL.isDay) {
+          for (let k = 0; k < 2; k++) if (isGlass(x + k, lane.y)) px[at(x + k, lane.y)] = 0x3a3a44
+        } else {
+          if (isGlass(x + ahead, lane.y)) px[at(x + ahead, lane.y)] = 0xf8f4e8
+          if (isGlass(x - ahead, lane.y)) px[at(x - ahead, lane.y)] = 0xff3a50
+          if (isGlass(x, lane.y)) px[at(x, lane.y)] = 0x5a5a70
+        }
+      }
+    }
+  }
   // The wheel lit in turning colors after dark.
   if (s.wheel && !PAL.isDay) {
     const { x: wx, y: wy, r } = s.wheel

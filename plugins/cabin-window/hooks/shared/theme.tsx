@@ -25,6 +25,12 @@ export type Drawing = {
   hasTitle?: boolean
 }
 
+/** Coordinates in degrees. */
+export type Where = { lat: number; lon: number }
+
+/** A source of live data: fetched now and then, its reply handed to the theme. */
+export type Live = { url: string; everyMs: number; take: (text: string) => void }
+
 /** The info box's colors. */
 export type Ink = { frame: string; label: string; gold: string; accent: string; text: string; path: string; branch: string; dim: string }
 
@@ -40,8 +46,13 @@ export type ThemeSpec = {
   /** The welcome card's title when the `title` option is empty. */
   defaultTitle: string
   ink: Ink
-  /** The view above the prompt. */
-  view: (columns: number, rows: number, season: Season, cond: Conditions) => Drawing
+  /** The view above the prompt. `where` is the weather location's coordinates, when set. */
+  view: (columns: number, rows: number, season: Season, cond: Conditions, where?: Where) => Drawing
+  /**
+   * Data the theme follows live, fetched at the start of a session and every `everyMs`
+   * after: each reply's text goes to `take`. Nothing about the person is sent.
+   */
+  live?: readonly Live[]
   card: {
     /** Terminal rows the card's art takes at a width. */
     rows: (columns: number) => number
@@ -185,6 +196,23 @@ async function wearSeason($: EngineInterface, home: string | undefined, spec: Th
   }
 }
 
+// Fetches each live source now, then on its own clock.
+async function startLive($: EngineInterface, st: State) {
+  for (const source of st.spec.live ?? []) {
+    await pull($, source)
+    $.clock.every(source.everyMs, () => pull($, source))
+  }
+}
+
+async function pull($: EngineInterface, source: Live) {
+  try {
+    const res = await $.http.fetch(source.url, { headers: { 'User-Agent': 'claude-code-themes (a Claude Code plugin)' } })
+    if (res.ok) source.take(res.text)
+  } catch {
+    // Offline or the service is down: the theme keeps what it had, or its own fallback.
+  }
+}
+
 const barColor = (percent: number) => (percent >= 80 ? 'error' : percent >= 50 ? 'warning' : 'success')
 
 /** Hooks up a theme: call it from the plugin's `register` with that theme's spec. */
@@ -232,15 +260,17 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     st.info.model = model
     st.info.cwd = tildePath(e.cwd, home)
     st.info.effort = typeof settings.effortLevel === 'string' ? settings.effortLevel : ''
-    st.season = resolveSeason(options.season)
-    await wearSeason($, home, spec, st.season)
     await readClock($, st.info)
     // The clock alone fixes day from night; redraw now, then again once the weather is in.
     if (updateConditions(st)) $.ui.invalidate('ui.render')
     await Promise.all([readRepo($, st.info), readUsage($, st.info), readWeather($, st.info, st.place)])
     if (updateConditions(st)) $.ui.invalidate('ui.render')
+    // The season needs the weather location's hemisphere; the color theme follows it.
+    st.season = resolveSeason(options.season, st.info.weather?.lat)
+    await wearSeason($, home, spec, st.season)
     await $.ui.place({ id: CARD_ID })
     startInfoClock($, st)
+    void startLive($, st)
     if (updateConditions(st)) $.ui.invalidate('ui.render')
 
     return result
@@ -251,7 +281,7 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
   on('command.run', { command: 'welcome' }, async $ => {
     shown++
     await $.ui.place({ id: `${CARD_ID}-${shown}` })
-    return { text: '' }
+    return { text: 'Welcome card below.' }
   })
 
   // The effort a main-loop request actually goes out with.
@@ -281,7 +311,7 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
 
     const settings = await $.settings.read()
     st.isStill = settings.prefersReducedMotion === true
-    st.season = resolveSeason(st.seasonOption)
+    st.season = resolveSeason(st.seasonOption, st.info.weather?.lat)
     // Null while scrolled out of view: the art stops animating there.
     st.isCardOnScreen = e.props.onScreen !== null
     st.cardRequestId = e.requestId
@@ -448,7 +478,7 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     // Read every draw, so turning reduced motion on mid-session takes effect.
     const settings = await $.settings.read()
     st.isStill = settings.prefersReducedMotion === true
-    st.season = resolveSeason(st.seasonOption)
+    st.season = resolveSeason(st.seasonOption, st.info.weather?.lat)
     st.isBandHidden = e.props.isCollapsed
 
     // Leave a row for whatever other mods draw beneath.
@@ -462,7 +492,8 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
 
     const key = `${st.season}/${conditionsKey(st.cond)}`
     if (st.view?.requestId !== e.requestId || st.view.columns !== columns || st.view.rows !== rows || st.view.key !== key) {
-      const drawing = spec.view(columns, rows, st.season, st.cond)
+      const w = st.info.weather
+      const drawing = spec.view(columns, rows, st.season, st.cond, w ? { lat: w.lat, lon: w.lon } : undefined)
       st.view = { requestId: e.requestId, columns, rows, key, drawing, cells: drawing.cells() }
     }
     startClock($, st)

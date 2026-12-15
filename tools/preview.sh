@@ -29,3 +29,8 @@ fi
 copy city-window
 node "$here/city.ts"
 rm -rf "$build"
+copy space-window
+node "$here/space.ts"
+copy neon-window
+node "$here/neon.ts"
+rm -rf "$build"

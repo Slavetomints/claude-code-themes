@@ -2,7 +2,7 @@
 // the Loop and River North across the middle, the Hancock up by the lake, and Lake
 // Michigan out to the horizon with Navy Pier's wheel turning on it.
 
-import type { City } from '../city'
+import type { City } from '../shared/city'
 
 export const CHICAGO: City = {
   name: 'Chicago',

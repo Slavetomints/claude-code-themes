@@ -7,7 +7,7 @@ import type { Register } from 'claude-code'
 import { cityNamed } from './cities'
 import { registerTheme } from './shared/theme'
 import type { ThemeSpec } from './shared/theme'
-import { makeSkyline, paintSkyline, skylineCells, stepSkyline } from './skyline'
+import { makeSkyline, paintSkyline, skylineCells, stepSkyline } from './shared/skyline'
 
 const citySpec = (name: unknown): ThemeSpec => {
   const city = cityNamed(name)
