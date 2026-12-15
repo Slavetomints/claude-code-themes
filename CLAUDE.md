@@ -20,7 +20,8 @@ A Claude Code plugin marketplace (`slavetomints-themes`) of pixel-art terminal t
   - `plugins/space-window/hooks/land.ts`: `python3 tools/build-land-mask.py ne_110m_land.geojson` (Natural Earth 1:110m land)
   - `assets/<theme>/*.png`: `tools/preview.sh` (`--gallery` for the cabin's full gallery)
   - `assets/showcase/*`, `site/assets/img/rotate-*.png`, `plugins/*/.claude-plugin/icon.png`: `tools/site-heroes.sh`
-- Never commit `plugins/*/.claude-plugin/types/`, `tools/.build/`, `tools/.heroes/`, `site/_site/` or `site/.jekyll-cache/` (all gitignored).
+  - `assets/social-preview.png`, `site/assets/img/og.png`: `node tools/social.ts` (after `tools/site-heroes.sh`)
+- Never commit `plugins/*/.claude-plugin/types/`, `tools/.build/`, `tools/.heroes/`, `tools/.social/`, `site/_site/` or `site/.jekyll-cache/` (all gitignored).
 
 ## Commands
 
