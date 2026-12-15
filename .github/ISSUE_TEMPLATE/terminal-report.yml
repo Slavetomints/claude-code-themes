@@ -1,0 +1,49 @@
+name: Terminal report
+description: Tell us whether the themes work in your OS and terminal
+title: "Terminal: "
+labels: ["terminal report"]
+body:
+  - type: markdown
+    attributes:
+      value: These reports fill in the README's Compatibility table. Working setups are just as useful as broken ones.
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: macOS 15.2, Windows 11 24H2, Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal and version
+      placeholder: iTerm2 3.5.10, Windows Terminal 1.21, the VS Code terminal
+    validations:
+      required: true
+  - type: input
+    id: claude
+    attributes:
+      label: claude --version
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options: [Cabin, Chicago, Space Station, Halcyon, Train, Campfire, Several]
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Does it work?
+      options: ["Works", "Works with problems", "Broken"]
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag one in. Note anything that looks off.
+    validations:
+      required: true

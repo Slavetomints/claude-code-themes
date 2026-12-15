@@ -1,0 +1,53 @@
+name: Bug
+description: Something's wrong
+labels: ["bug"]
+body:
+  - type: checkboxes
+    id: read
+    attributes:
+      label: Troubleshooting
+      options:
+        - label: I read the README's [Troubleshooting](https://github.com/Slavetomints/claude-code-themes#troubleshooting) section first.
+          required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme and version
+      description: The version is in `/plugin`.
+      placeholder: campfire-window 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal and version
+    validations:
+      required: true
+  - type: input
+    id: claude
+    attributes:
+      label: claude --version
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot

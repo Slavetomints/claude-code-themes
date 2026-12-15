@@ -1,0 +1,31 @@
+name: Theme idea
+description: Suggest a new theme
+title: "Theme idea: "
+labels: ["theme idea"]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: The place
+      description: Where the view looks out on, and what's on the welcome card.
+      placeholder: A lighthouse on a rocky coast
+    validations:
+      required: true
+  - type: textarea
+    id: seasons
+    attributes:
+      label: What changes with the season
+    validations:
+      required: true
+  - type: textarea
+    id: weather
+    attributes:
+      label: What changes with the weather
+    validations:
+      required: true
+  - type: textarea
+    id: time
+    attributes:
+      label: What changes with the time of day
+    validations:
+      required: true
