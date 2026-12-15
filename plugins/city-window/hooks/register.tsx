@@ -15,6 +15,8 @@ const citySpec = (name: unknown): ThemeSpec => {
     plugin: 'city-window',
     colorTheme: { name: city.name, slug: city.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') },
     defaultTitle: city.title,
+    // A real city shows its own weather and local time.
+    home: city.home ? { name: city.name, ...city.home } : undefined,
     // The info box's colors: steel, lake blue, window gold, the flag's red stars.
     ink: {
       frame: '#4a505c',

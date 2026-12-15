@@ -8,7 +8,7 @@ import type { EngineInterface, On, PluginOptions } from 'claude-code'
 
 import { CLEAR, conditionsKey, phaseAt, phaseByClock, PRESETS } from './conditions'
 import type { Conditions, Phase } from './conditions'
-import { clockText, dateText, emptyInfo, readClock, readRepo, readUsage, readWeather } from './info'
+import { clockText, dateText, emptyInfo, readClock, readRepo, readUsage, readWeather, zoneOffset } from './info'
 import type { Info } from './info'
 import { resolveSeason } from './season'
 import type { Season } from './season'
@@ -27,6 +27,7 @@ export type Drawing = {
 
 /** Coordinates in degrees. */
 export type Where = { lat: number; lon: number }
+export type Home = Where & { name: string; timeZone: string; country: string }
 
 /** A source of live data: fetched now and then, its reply handed to the theme. */
 export type Live = { url: string; everyMs: number; take: (text: string) => void }
@@ -45,6 +46,11 @@ export type ThemeSpec = {
   colorTheme: { name: string; slug: string }
   /** The welcome card's title when the `title` option is empty. */
   defaultTitle: string
+  /**
+   * A real place the theme shows, like a city: its own weather, sun and local time come from
+   * there instead of from `weatherLocation`. The `clock` option's `mine` puts it on your clock.
+   */
+  home?: Home
   ink: Ink
   /** The view above the prompt. `where` is the weather location's coordinates, when set. */
   view: (columns: number, rows: number, season: Season, cond: Conditions, where?: Where) => Drawing
@@ -104,6 +110,8 @@ type State = {
   cardKey: string | undefined
   weatherOption: unknown
   timeOption: unknown
+  /** `mine` shows a real place on your own clock; anything else, on its own. */
+  clockOption: unknown
   title: string
   spec: ThemeSpec
   /** Whether this theme is the one showing: its color theme is picked in /theme. */
@@ -202,6 +210,22 @@ function startClock($: EngineInterface, st: State) {
   })
 }
 
+/** A real place's offset from UTC in minutes, daylight saving included. */
+const placeOffset = (home: Home, ms: number) => zoneOffset(home.timeZone, ms) ?? Math.round(home.lon / 15) * 60
+
+/** Whether the card's clock shows a real place's own time (and says so). */
+const isPlaceClock = (st: State) => st.spec.home !== undefined && st.clockOption !== 'mine'
+
+/** Minutes east of UTC on the clock the card shows. */
+const shownOffset = (st: State, ms: number) => (isPlaceClock(st) ? placeOffset(st.spec.home!, ms) : st.info.utcOffset)
+
+/** Where the theme's sky is: its own place, or the weather location. */
+const whereOf = (st: State): Where | undefined => {
+  if (st.spec.home) return { lat: st.spec.home.lat, lon: st.spec.home.lon }
+  const w = st.info.weather
+  return w ? { lat: w.lat, lon: w.lon } : undefined
+}
+
 /**
  * What it's like outside: the weather NWS last reported (or the `weather` option's preset),
  * at the hour the sun says for your coordinates (or the clock, with no location set, or the
@@ -210,11 +234,16 @@ function startClock($: EngineInterface, st: State) {
 function readConditions(st: State): Conditions {
   const now = Date.now()
   const w = st.info.weather
+  const where = whereOf(st)
+  // On your clock, a real place keeps your hours: its sun as it stands when its own wall
+  // clock reads what yours does.
+  const home = st.spec.home
+  const at = home && st.clockOption === 'mine' ? now + (st.info.utcOffset - placeOffset(home, now)) * 60_000 : now
   const phase: Phase =
     typeof st.timeOption === 'string' && PHASES.includes(st.timeOption)
       ? (st.timeOption as Phase)
-      : w
-        ? phaseAt(w.lat, w.lon, now)
+      : where
+        ? phaseAt(where.lat, where.lon, at)
         : phaseByClock(now, st.info.utcOffset)
   const preset = typeof st.weatherOption === 'string' ? PRESETS[st.weatherOption] : undefined
   const sky = preset ? { ...CLEAR, ...preset } : (w?.sky ?? CLEAR)
@@ -239,12 +268,12 @@ function startInfoClock($: EngineInterface, st: State) {
     let isChanged = false
     if (sinceWeather >= WEATHER_MS) {
       sinceWeather = 0
-      await readWeather($, st.info, st.place, true)
+      await readWeather($, st.info, st.place, true, st.spec.home?.name)
       isChanged = true
     }
     // Dusk comes on its own time, between weather reports.
     if (updateConditions(st)) isChanged = true
-    const minute = clockText(Date.now(), st.info.utcOffset)
+    const minute = clockText(Date.now(), shownOffset(st, Date.now()))
     if (minute !== st.shownMinute) isChanged = true
     if (isChanged) $.ui.invalidate('ui.render')
   })
@@ -301,19 +330,20 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     cardRequestId: undefined,
     isCardOnScreen: false,
     info: emptyInfo(),
-    place: typeof options.weatherLocation === 'string' ? options.weatherLocation : '',
+    place: spec.home ? `${spec.home.lat},${spec.home.lon}` : typeof options.weatherLocation === 'string' ? options.weatherLocation : '',
     isCelsius: options.temperatureUnit === 'C',
     isAnimating: false,
     isInfoTicking: false,
     shownMinute: '',
     isStill: false,
     isBandHidden: false,
-    season: resolveSeason(options.season),
+    season: resolveSeason(options.season, spec.home?.lat),
     seasonOption: options.season,
     cond: { ...CLEAR, phase: 'day' },
     cardKey: undefined,
     weatherOption: options.weather,
     timeOption: options.timeOfDay,
+    clockOption: options.clock,
     title: typeof options.title === 'string' && options.title.trim() ? options.title.trim() : spec.defaultTitle,
     spec,
     isActive: true,
@@ -343,16 +373,17 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     st.info.effort = typeof settings.effortLevel === 'string' ? settings.effortLevel : ''
     // Set once, in any theme: a location, title or unit set on another theme of this
     // collection applies here too, unless this theme sets its own.
-    st.place = sharedOption(settings, spec.plugin, 'weatherLocation') ?? st.place
+    // A real place (a city) keeps its own location whatever the others set.
+    if (!spec.home) st.place = sharedOption(settings, spec.plugin, 'weatherLocation') ?? st.place
     st.title = sharedOption(settings, spec.plugin, 'title') ?? st.title
     st.isCelsius = (sharedOption(settings, spec.plugin, 'temperatureUnit') ?? options.temperatureUnit) === 'C'
     await readClock($, st.info)
     // The clock alone fixes day from night; redraw now, then again once the weather is in.
     if (updateConditions(st)) $.ui.invalidate('ui.render')
-    await Promise.all([readRepo($, st.info), readUsage($, st.info), readWeather($, st.info, st.place)])
+    await Promise.all([readRepo($, st.info), readUsage($, st.info), readWeather($, st.info, st.place, false, st.spec.home?.name)])
     if (updateConditions(st)) $.ui.invalidate('ui.render')
     // The season needs the weather location's hemisphere; the color theme follows it.
-    st.season = resolveSeason(options.season, st.info.weather?.lat)
+    st.season = resolveSeason(options.season, whereOf(st)?.lat)
     await wearSeason($, home, spec, st.season)
     st.isActive = isShowing(settings, spec)
     if (st.isActive) await $.ui.place({ id: CARD_ID })
@@ -403,14 +434,14 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     st.isActive = isShowing(settings, spec)
     if (!st.isActive) return next(e)
     st.isStill = settings.prefersReducedMotion === true
-    st.season = resolveSeason(st.seasonOption, st.info.weather?.lat)
+    st.season = resolveSeason(st.seasonOption, whereOf(st)?.lat)
     // Null while scrolled out of view: the art stops animating there.
     st.isCardOnScreen = e.props.onScreen !== null
     st.cardRequestId = e.requestId
 
     const columns = Math.min(512, (e.viewport?.columns ?? 120) - 1)
     const hasArt = columns >= spec.card.minColumns
-    const where = st.info.weather ? { lat: st.info.weather.lat, lon: st.info.weather.lon } : undefined
+    const where = whereOf(st)
     const cardKey = `${st.season}/${conditionsKey(st.cond)}/${where ? `${where.lat},${where.lon}` : ''}`
     if (hasArt && (st.card?.columns !== columns || st.cardKey !== cardKey)) {
       st.cardKey = cardKey
@@ -424,7 +455,7 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     const card = st.card
     const info = st.info
     const now = Date.now()
-    st.shownMinute = clockText(now, info.utcOffset)
+    st.shownMinute = clockText(now, shownOffset(st, now))
     const dot = <Text color={INK.frame}> · </Text>
     const label = (children: string) => (
       <Box width={LABEL_W}>
@@ -506,11 +537,12 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
 
           <Box flexDirection="row">
             {label('now')}
-            <Text color={INK.text}>{dateText(now, info.utcOffset)}</Text>
+            <Text color={INK.text}>{dateText(now, shownOffset(st, now))}</Text>
             {dot}
             <Text color="claude" bold>
               {st.shownMinute}
             </Text>
+            {isPlaceClock(st) ? <Text color={INK.dim}> local time</Text> : null}
           </Box>
 
           {weather || info.weatherNote ? (
@@ -576,7 +608,7 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
       return below
     }
     st.isStill = settings.prefersReducedMotion === true
-    st.season = resolveSeason(st.seasonOption, st.info.weather?.lat)
+    st.season = resolveSeason(st.seasonOption, whereOf(st)?.lat)
     st.isBandHidden = e.props.isCollapsed
 
     // Leave a row for whatever other mods draw beneath.
@@ -588,10 +620,10 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
       return below
     }
 
-    const w = st.info.weather
+    const w = whereOf(st)
     const key = `${st.season}/${conditionsKey(st.cond)}/${w ? `${w.lat},${w.lon}` : ''}`
     if (st.view?.requestId !== e.requestId || st.view.columns !== columns || st.view.rows !== rows || st.view.key !== key) {
-      const drawing = spec.view(columns, rows, st.season, st.cond, w ? { lat: w.lat, lon: w.lon } : undefined)
+      const drawing = spec.view(columns, rows, st.season, st.cond, w)
       st.view = { requestId: e.requestId, columns, rows, key, drawing, cells: drawing.cells() }
     }
     startClock($, st)

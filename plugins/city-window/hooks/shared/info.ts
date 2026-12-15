@@ -60,6 +60,23 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 /** The wall clock at the host's offset, read off a shifted UTC date. */
 const local = (ms: number, offset: number) => new Date(ms + offset * 60_000)
 
+/**
+ * A time zone's offset from UTC in minutes at a moment, daylight saving included, from the
+ * runtime's own zone data. Undefined if the runtime has none.
+ */
+export const zoneOffset = (timeZone: string, ms: number): number | undefined => {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' }).formatToParts(new Date(ms))
+    const name = parts.find(p => p.type === 'timeZoneName')?.value ?? ''
+    if (name === 'GMT' || name === 'UTC') return 0
+    const m = /([+-])(\d{1,2}):?(\d{2})?/.exec(name)
+    if (m) return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0))
+  } catch {
+    // No zone data: the caller falls back.
+  }
+  return undefined
+}
+
 export const clockText = (ms: number, offset: number) => {
   const d = local(ms, offset)
   const h = d.getUTCHours()
@@ -221,7 +238,11 @@ async function readNws($: EngineInterface, lat: number, lon: number) {
  * Current conditions from Open-Meteo (no account, no key). Only the place you
  * name leaves the machine; nothing guesses where you are. Cached across sessions.
  */
-export async function readWeather($: EngineInterface, info: Info, place: string, isForced = false) {
+/**
+ * Reads the weather at `place` (a town, or "lat,lon"). `label` names it on the card when
+ * `place` is coordinates, like a city theme's own city.
+ */
+export async function readWeather($: EngineInterface, info: Info, place: string, isForced = false, label?: string) {
   const wanted = place.trim()
   if (!wanted) {
     info.weather = undefined
@@ -242,7 +263,7 @@ export async function readWeather($: EngineInterface, info: Info, place: string,
     if (coords) {
       lat = Number(coords[1])
       lon = Number(coords[2])
-      name = wanted
+      name = label ?? wanted
     } else {
       // "Bozeman, Montana": the part after the comma picks among same-named towns.
       const [city = '', qualifier = ''] = wanted.split(',').map(s => s.trim())

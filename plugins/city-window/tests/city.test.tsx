@@ -3,6 +3,7 @@ import type { On } from 'claude-code'
 
 import { CHICAGO } from '../hooks/cities/chicago'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
+import { zoneOffset } from '../hooks/shared/info'
 import { makeSkyline, paintSkyline, stepSkyline } from '../hooks/shared/skyline'
 
 const band = (bodyColumns: number, maxRows = 20) =>
@@ -50,4 +51,11 @@ test('a storm shows only when one is reported', async () => {
   expect(clear.cond.lightning).toBe('none')
   expect(clear.drops.length).toBe(0)
   expect(storm.drops.length).toBeGreaterThan(0)
+})
+
+test('a real city keeps its own clock, daylight saving and all', async () => {
+  expect(CHICAGO.home?.timeZone).toBe('America/Chicago')
+  expect(zoneOffset('America/Chicago', Date.parse('2026-01-15T12:00:00Z'))).toBe(-360)
+  expect(zoneOffset('America/Chicago', Date.parse('2026-07-15T12:00:00Z'))).toBe(-300)
+  expect(zoneOffset('Asia/Tokyo', Date.parse('2026-07-15T12:00:00Z'))).toBe(540)
 })

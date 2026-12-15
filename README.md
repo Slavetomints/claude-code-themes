@@ -259,7 +259,7 @@ Set **title** to put your own name in big pixel letters across the welcome card.
 
 ## Options
 
-Every theme has these options, except that the Space Station has no `season` or `timeOfDay`: its light and its view come from the real station's orbit.
+Every theme has these options, with two exceptions: the Space Station has no `season` or `timeOfDay` (its light and its view come from the real station's orbit), and the city has no `weatherLocation` (it shows its own city's weather and sun).
 
 | Option | What it does | Default |
 | --- | --- | --- |
@@ -270,7 +270,7 @@ Every theme has these options, except that the Space Station has no `season` or 
 | `weather` | `auto` shows the real weather. Pick any condition to preview it: `clear`, `partly`, `overcast`, `drizzle`, `rain`, `heavy-rain`, `freezing-rain`, `sleet`, `hail`, `snow`, `heavy-snow`, `blizzard`, `blowing-snow`, `mix`, `thunderstorm`, `distant-storm`, `fog`, `mist`, `haze`, `smoke`, `dust`, `ash`, `windy`, `tornado`. | `auto` |
 | `timeOfDay` | `auto` follows the sun. Pick `dawn`, `day`, `dusk` or `night` to preview it. | `auto` |
 
-The city and neon themes also have `city`: `chicago` for the city (more to come), `halcyon` for the neon city.
+The city and neon themes also have `city`: `chicago` for the city (more to come), `halcyon` for the neon city. The city also has `clock`: `place` (the default) shows the city's own local time on the welcome card, labeled "local time", with its own sun in the sky; `mine` shows your clock, with the city's sky on your hours.
 
 ## Updating and uninstalling
 
@@ -351,12 +351,12 @@ What does leave your machine, host by host:
 | Host | Which themes | What is sent | When |
 | --- | --- | --- | --- |
 | `geocoding-api.open-meteo.com` | all, with a location set | the place name you typed | each time the weather refreshes (skipped if you give coordinates) |
-| `api.weather.gov` | all, with a location set | the place's coordinates, then the nearest station's id | the station lookup once per location (remembered across sessions), then the station's latest observation every 15 minutes |
-| `api.open-meteo.com` | all, with a location set | the place's coordinates | every 15 minutes outside the US, and in the US when the station didn't report a temperature |
+| `api.weather.gov` | all, with a location set; the city always | the place's coordinates (the city's own, for the city), then the nearest station's id | the station lookup once per location (remembered across sessions), then the station's latest observation every 15 minutes |
+| `api.open-meteo.com` | all, with a location set; the city always | the place's coordinates | every 15 minutes outside the US, and in the US when the station didn't report a temperature |
 | `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
 | `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
 
-- With no location set on any theme, the five themes other than the Space Station send nothing at all. A location set on one theme applies to every installed theme.
+- With no location set on any theme, the cabin, Halcyon, the train and the campfire send nothing at all. The Space Station and the city still do: the station asks where the ISS is, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
 - Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 

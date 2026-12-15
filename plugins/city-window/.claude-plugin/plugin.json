@@ -2,7 +2,7 @@
   "name": "city-window",
   "version": "1.0.0",
   "displayName": "City Skyline",
-  "description": "A high-rise window onto a city skyline (Chicago first) above your Claude Code prompt in the terminal, and the skyline on the welcome card, following the season, the sun and the weather",
+  "description": "A high-rise window onto a city skyline (Chicago first) above your Claude Code prompt in the terminal, and the skyline on the welcome card, following the season and the city's own sun, time and weather",
   "author": {
     "name": "Slavetomints"
   },
@@ -28,11 +28,15 @@
       ],
       "default": "chicago"
     },
-    "weatherLocation": {
+    "clock": {
       "type": "string",
-      "title": "Weather location",
-      "description": "Town for the welcome card's weather, like \"Bozeman, Montana\", or \"lat,lon\". Looked up with Open-Meteo's geocoder, then the weather comes from the National Weather Service (Open-Meteo outside the US); no account, no key. Empty hides the weather. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
-      "default": ""
+      "title": "Clock",
+      "description": "place shows the city's own local time on the welcome card (it says \"local time\") and the city's own sun in the sky. mine shows your clock instead, and the city's sky keeps your hours.",
+      "options": [
+        "place",
+        "mine"
+      ],
+      "default": "place"
     },
     "temperatureUnit": {
       "type": "string",
@@ -66,7 +70,7 @@
     "weather": {
       "type": "string",
       "title": "Weather",
-      "description": "auto shows the weather the National Weather Service last reported for your location (Open-Meteo outside the US). Pick one to preview it.",
+      "description": "auto shows the weather the National Weather Service last reported for the city (Open-Meteo outside the US). Pick one to preview it.",
       "options": [
         "auto",
         "clear",
@@ -99,7 +103,7 @@
     "timeOfDay": {
       "type": "string",
       "title": "Time of day",
-      "description": "auto follows the sun at your location (or the clock, with no location set). Pick one to preview it.",
+      "description": "auto follows the sun in the city (on your hours, with clock set to mine). Pick one to preview it.",
       "options": [
         "auto",
         "night",
@@ -114,8 +118,7 @@
   "network": {
     "hosts": [
       "api.weather.gov",
-      "api.open-meteo.com",
-      "geocoding-api.open-meteo.com"
+      "api.open-meteo.com"
     ]
   }
 }

@@ -7,6 +7,7 @@ import type { City } from '../shared/city'
 export const CHICAGO: City = {
   name: 'Chicago',
   title: 'CHICAGO',
+  home: { lat: 41.8781, lon: -87.6298, timeZone: 'America/Chicago', country: 'US' },
   water: { from: 0.68, freezes: true },
   facades: [0x3a3e46, 0x4a4f58, 0x5a5048, 0x6a6258, 0x2e323a, 0x8a8478, 0x4a5a6a, 0x7a6a5a],
   landmarks: [
