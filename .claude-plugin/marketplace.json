@@ -1,0 +1,14 @@
+{
+  "name": "claude-code-themes",
+  "description": "Pixel-art themes for Claude Code that follow the season, the time of day and your real weather",
+  "owner": {
+    "name": "Slavetomints"
+  },
+  "plugins": [
+    {
+      "name": "cabin-window",
+      "source": "./plugins/cabin-window",
+      "description": "A pixel-art view out a cabin window above the prompt, and a welcome card, that follow the season, the sun and the weather outside"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "name": "cabin-window",
+  "version": "1.0.0",
+  "description": "A pixel-art view out a cabin window above the prompt, and a welcome card, that follow the season, the sun and the weather outside",
+  "author": {
+    "name": "Slavetomints"
+  },
+  "homepage": "https://github.com/Slavetomints/claude-code-themes",
+  "repository": "https://github.com/Slavetomints/claude-code-themes",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "weather",
+    "seasons",
+    "pixel-art",
+    "terminal"
+  ],
+  "userConfig": {
+    "weatherLocation": {
+      "type": "string",
+      "title": "Weather location",
+      "description": "Town for the welcome card's weather, like \"Bozeman, Montana\", or \"lat,lon\". Looked up with Open-Meteo's geocoder, then the weather comes from the National Weather Service (Open-Meteo outside the US); no account, no key. Empty hides the weather.",
+      "default": ""
+    },
+    "temperatureUnit": {
+      "type": "string",
+      "title": "Temperature unit",
+      "description": "F or C",
+      "options": [
+        "F",
+        "C"
+      ],
+      "default": "F"
+    },
+    "season": {
+      "type": "string",
+      "title": "Season",
+      "description": "auto: the window follows the seasonal theme you pick in /theme (Mints is winter), or the calendar on any other theme, and the theme switches itself when the calendar moves into a new season. Pick a season to pin the window to it.",
+      "options": [
+        "auto",
+        "winter",
+        "spring",
+        "summer",
+        "autumn"
+      ],
+      "default": "auto"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Drawn in big pixel letters across the welcome card's sky. A to Z, spaces and hyphens.",
+      "default": "CABIN"
+    },
+    "weather": {
+      "type": "string",
+      "title": "Weather",
+      "description": "auto shows the weather the National Weather Service last reported for your location (Open-Meteo outside the US). Pick one to preview it.",
+      "options": [
+        "auto",
+        "clear",
+        "partly",
+        "overcast",
+        "drizzle",
+        "rain",
+        "heavy-rain",
+        "freezing-rain",
+        "sleet",
+        "hail",
+        "snow",
+        "heavy-snow",
+        "blizzard",
+        "blowing-snow",
+        "mix",
+        "thunderstorm",
+        "distant-storm",
+        "fog",
+        "mist",
+        "haze",
+        "smoke",
+        "dust",
+        "ash",
+        "windy",
+        "tornado"
+      ],
+      "default": "auto"
+    },
+    "timeOfDay": {
+      "type": "string",
+      "title": "Time of day",
+      "description": "auto follows the sun at your location (or the clock, with no location set). Pick one to preview it.",
+      "options": [
+        "auto",
+        "night",
+        "dawn",
+        "day",
+        "dusk"
+      ],
+      "default": "auto"
+    }
+  }
+}

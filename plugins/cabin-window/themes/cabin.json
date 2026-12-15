@@ -1,0 +1,56 @@
+{
+  "name": "Cabin",
+  "base": "dark",
+  "overrides": {
+    "claude": "#f0a35e",
+    "claudeShimmer": "#ffd2a1",
+    "clawd_body": "#f0a35e",
+    "briefLabelClaude": "#f0a35e",
+    "briefLabelYou": "#a9c7e8",
+
+    "text": "#f3e9dc",
+    "inverseText": "#1c1510",
+    "inactive": "#a8988a",
+    "inactiveShimmer": "#c8b9aa",
+    "subtle": "#4a3c33",
+
+    "promptBorder": "#7a5a40",
+    "promptBorderShimmer": "#a8825f",
+
+    "autoAccept": "#b5c99a",
+    "autoAcceptShimmer": "#d6e5c2",
+    "permission": "#a9c7e8",
+    "permissionShimmer": "#d2e3f5",
+    "suggestion": "#e8b98a",
+    "remember": "#d9c3a5",
+    "skill": "#c9a0dc",
+    "merged": "#c9a0dc",
+    "effortUltra": "#f0a35e",
+    "ide": "#8fb3d9",
+    "bashBorder": "#d98c5f",
+    "planMode": "#7fbfb0",
+    "background": "#9fd0d8",
+
+    "success": "#8fbf7f",
+    "error": "#e57a6e",
+    "warning": "#e9c46a",
+    "warningShimmer": "#f4dc9a",
+
+    "diffAdded": "#24402a",
+    "diffRemoved": "#552a26",
+    "diffAddedDimmed": "#35443a",
+    "diffRemovedDimmed": "#4a3633",
+    "diffAddedWord": "#4f8f5c",
+    "diffRemovedWord": "#b0574d",
+
+    "userMessageBackground": "#2a211b",
+    "userMessageBackgroundHover": "#352a22",
+    "composerSidebarBackground": "#211a15",
+    "selectionBg": "#4a3626",
+    "bashMessageBackgroundColor": "#33261d",
+    "memoryBackgroundColor": "#2a2a30",
+
+    "rate_limit_fill": "#f0a35e",
+    "rate_limit_empty": "#4a3c33"
+  }
+}

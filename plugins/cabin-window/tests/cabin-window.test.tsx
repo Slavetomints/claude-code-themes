@@ -1,0 +1,232 @@
+import { expect, mock, test } from 'claude-code/testing'
+import type { On } from 'claude-code'
+import type { Engine } from 'claude-code/testing'
+
+const band = (bodyColumns: number, maxRows = 20, isCollapsed = false) =>
+  ({
+    component: 'AbovePrompt',
+    props: {
+      hasSurvey: false,
+      isCollapsed,
+      isWorking: false,
+      maxRows,
+      bodyColumns,
+      scroll: { offset: 0, bodyRows: maxRows },
+      view: {},
+    },
+  }) as const
+
+// Stands in for the engine beneath the mod: settings, another mod's row, and blits.
+const engine = (on: On, settings: Record<string, unknown> = { theme: 'dark' }) => {
+  const blits: string[] = []
+  on('settings.read', () => ({ value: settings }))
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return <Text>row from below</Text>
+  })
+  on('ui.blit', ($, e) => {
+    if ('cells' in e && typeof e.cells === 'string') blits.push(e.cells)
+    return { value: {} }
+  })
+  return blits
+}
+
+test('draws the window above whatever sits below it', async ($, on) => {
+  engine(on)
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...band(100) })
+  const win = await ui.find({ type: 'Raster' })
+  expect(win?.props).toMatchObject({ key: 'cabin', columns: 100, rows: 10 })
+  expect(atob(String(win?.props.cells)).length).toBe(100 * 10 * 12)
+  expect(await ui.find({ type: 'Text', text: 'row from below' })).toBeDefined()
+})
+
+test('shrinks on a short terminal and steps aside on a tiny one', async ($, on) => {
+  engine(on)
+  const short = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...band(80, 8) })
+  expect((await short.find({ type: 'Raster' }))?.props).toMatchObject({ rows: 7 })
+  await short.unmount()
+
+  const tiny = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...band(80, 5) })
+  expect(await tiny.find({ type: 'Raster' })).toBeUndefined()
+  expect(await tiny.find({ type: 'Text', text: 'row from below' })).toBeDefined()
+})
+
+test('snow falls on a timer', { options: { weather: 'snow', timeOfDay: 'night' } }, async ($, on) => {
+  const clock = mock.clock(on)
+  const blits = engine(on)
+  await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...band(60) })
+  await clock.advance(120 * 3)
+  expect(blits.length).toBe(3)
+  expect(new Set(blits).size).toBeGreaterThan(1)
+})
+
+test('holds still for reduced motion', async ($, on) => {
+  const clock = mock.clock(on)
+  const blits = engine(on, { theme: 'dark', prefersReducedMotion: true })
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...band(60) })
+  await clock.advance(120 * 3)
+  expect(blits.length).toBe(0)
+  expect(await ui.find({ type: 'Raster' })).toBeDefined()
+})
+
+test('leaves the desktop app alone', async ($, on) => {
+  engine(on)
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'desktop', ...band(100) })
+  expect(await ui.find({ type: 'Raster' })).toBeUndefined()
+})
+
+const placed = (columns: number, onScreen: { first: number; last: number; of: number } | null = { first: 0, last: 15, of: 16 }) =>
+  ({
+    component: 'Placed',
+    viewport: { columns, rows: 40 },
+    props: { id: 'welcome', plugin: 'cabin-window', onScreen },
+  }) as const
+
+const fetched: string[] = []
+
+const startSession = async ($: Engine, on: On) => {
+  const places: string[] = []
+  fetched.length = 0
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.version', () => ({ value: { version: '2.1.329', base: '2.1.329' } }))
+  on('session.model', () => ({ value: 'Opus 5.5' }))
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  on('env.get', () => ({ value: '/home/mints' }))
+  on('process.run', (_, e) =>
+    e.argv[0] === 'date'
+      ? { value: { exitCode: 0, stdout: '-0600\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+      : { value: { exitCode: 0, stdout: '## main...origin/main [ahead 2]\n M hooks/x.ts\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } },
+  )
+  on('session.repo', () => ({ value: { root: '/home/mints/code/yarlint', remote: null, internal: false, name: 'yarlint' } }))
+  on('session.usage', () => ({
+    value: {
+      startedAt: 0,
+      context: { window: 200000 },
+      rateLimits: [
+        { kind: 'five_hour', percentUsed: 38, resetsAt: new Date(Date.now() + 3600_000).toISOString() },
+        { kind: 'seven_day', percentUsed: 85 },
+      ],
+      cost: { usd: 0.42 },
+    },
+  }))
+  on('http.fetch', (_, e) => {
+    fetched.push(e.url)
+    return {
+    value: {
+      status: 200,
+      ok: true,
+      headers: {},
+      text: e.url.includes('geocoding')
+        ? JSON.stringify({ results: [{ name: 'Bozeman', latitude: 45.68, longitude: -111.04, admin1: 'Montana', country_code: 'US' }] })
+        : e.url.includes('api.weather.gov/points')
+          ? JSON.stringify({ properties: { observationStations: 'https://api.weather.gov/gridpoints/TFX/100,50/stations' } })
+          : e.url.endsWith('/stations')
+            ? JSON.stringify({ features: [{ properties: { stationIdentifier: 'KBZN' } }] })
+            : e.url.includes('/observations/latest')
+              ? JSON.stringify({
+                  properties: {
+                    textDescription: 'Light Snow',
+                    temperature: { value: -11.1 },
+                    windSpeed: { value: 9 },
+                    presentWeather: [{ intensity: 'light', modifier: null, weather: 'snow' }],
+                    cloudLayers: [{ amount: 'OVC' }],
+                  },
+                })
+              : JSON.stringify({ current: { temperature_2m: 12.4, weather_code: 71 } }),
+    },
+  }
+  })
+  on('store.get', () => ({ value: undefined }))
+  on('store.set', () => ({ value: undefined }))
+  on('ui.place', (_, e) => {
+    places.push(e.id)
+    return { value: { isPlaced: true, requestId: 'card-1' } }
+  })
+  await $.session.start({ cwd: '/home/mints/code/yarlint', surface: 'terminal', isInteractive: true })
+  return places
+}
+
+test('places a welcome card with the art, title and session info', async ($, on) => {
+  mock.clock(on)
+  engine(on)
+  const places = await startSession($, on)
+  expect(places).toEqual(['welcome'])
+
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(120) })
+  // Full width, less one column; 15 rows at that width, the name drawn in the art.
+  expect((await ui.find({ type: 'Raster' }))?.props).toMatchObject({ key: 'card', columns: 119, rows: 17 })
+  expect(await ui.find({ type: 'Text', text: /CABIN/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: 'Claude Code' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: ' v2.1.329' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Opus 5.5' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '~/code/yarlint' })).toBeDefined()
+})
+
+test('a big terminal gets a taller card', async ($, on) => {
+  mock.clock(on)
+  engine(on)
+  await startSession($, on)
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(240) })
+  expect((await ui.find({ type: 'Raster' }))?.props).toMatchObject({ columns: 239, rows: 26 })
+})
+
+test('the name moves to the info line, then the art goes, as the terminal narrows', async ($, on) => {
+  mock.clock(on)
+  engine(on)
+  await startSession($, on)
+  const mid = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(70) })
+  expect(await mid.find({ type: 'Raster' })).toBeDefined()
+  expect(await mid.find({ type: 'Text', text: /CABIN/ })).toBeDefined()
+  await mid.unmount()
+
+  const narrow = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(50) })
+  expect(await narrow.find({ type: 'Raster' })).toBeUndefined()
+  expect(await narrow.find({ type: 'Text', text: /CABIN/ })).toBeDefined()
+})
+
+test('the card stops animating once scrolled away', async ($, on) => {
+  const clock = mock.clock(on)
+  const blits = engine(on)
+  await startSession($, on)
+  await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(120, null) })
+  await clock.advance(120 * 3)
+  expect(blits.length).toBe(0)
+})
+
+test('no card for a headless run', async ($, on) => {
+  engine(on)
+  const places: string[] = []
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.place', (_, e) => {
+    places.push(e.id)
+    return { value: { isPlaced: true, requestId: 'x' } }
+  })
+  await $.session.start({ cwd: '/', surface: null, isInteractive: false })
+  expect(places).toEqual([])
+})
+
+test('the info lines: effort, repo, time, weather, cost and limits', { options: { weatherLocation: 'Bozeman, Montana' } }, async ($, on) => {
+  mock.clock(on)
+  engine(on, { theme: 'dark', effortLevel: 'high' })
+  await startSession($, on)
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(160) })
+  expect(await ui.find({ type: 'Text', text: 'high' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'main' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: ' ↑2' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^(1[0-2]|[1-9]):\d\d(am|pm)$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '12°F' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: ' light snow' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: ' in Bozeman' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '$0.42' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: ' 38%' })).toBeDefined()
+  expect((await ui.find({ type: 'Text', text: '███████' }))?.props).toMatchObject({ color: 'error' })
+})
+
+test('no weather location: a hint, and nothing sent anywhere', async ($, on) => {
+  mock.clock(on)
+  engine(on)
+  await startSession($, on)
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(160) })
+  expect(await ui.find({ type: 'Text', text: /weather location/ })).toBeDefined()
+  expect(fetched).toEqual([])
+})

@@ -1,0 +1,4 @@
+# Written by Claude Code when it loads the plugin
+plugins/*/.claude-plugin/types/
+# tools/preview.sh scratch
+tools/.build/
