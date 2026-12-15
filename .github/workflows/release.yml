@@ -8,13 +8,13 @@ on:
     tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      CLAUDE_CODE_VERSION: 2.1.329
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,6 +22,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+      - name: Install the pinned CI tools (package-lock.json)
+        run: npm ci 
       - name: Check the versions
         run: tools/check-versions.sh "$GITHUB_REF_NAME"
       - name: Write the release notes
@@ -49,7 +52,6 @@ jobs:
         run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
       - name: Tag each plugin
         run: |
-          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in plugins/*/; do claude plugin tag "$p" --push; done
+          for p in plugins/*/; do npx --no-install claude plugin tag "$p" --push; done
