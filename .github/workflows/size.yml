@@ -1,0 +1,40 @@
+# Labels each pull request by how much hand-written change it has, size: xs to size: xl.
+# The six copies of shared/, generated data, images and lockfiles don't count, so a
+# change to the shared engine counts once. Runs on pull_request_target so it can label pull
+# requests from forks; it never checks out or runs their code.
+name: Size
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: codelytv/pr-size-labeler@19c335e7695ba922de938806dd129f0a9b992644 # v1.12.0
+        with:
+          xs_label: 'size: xs'
+          xs_max_size: '10'
+          s_label: 'size: s'
+          s_max_size: '100'
+          m_label: 'size: m'
+          m_max_size: '500'
+          l_label: 'size: l'
+          l_max_size: '1000'
+          xl_label: 'size: xl'
+          message_if_xl: >
+            This pull request is over 1,000 changed lines, not counting generated files and the
+            copies of shared/. If it does several things, splitting it makes review easier.
+          files_to_ignore: |
+            plugins/*/hooks/shared/*
+            plugins/*/hooks/stars.ts
+            plugins/*/hooks/land.ts
+            *.png
+            *.gif
+            *.woff2
+            site/Gemfile.lock

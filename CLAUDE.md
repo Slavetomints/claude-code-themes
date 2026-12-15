@@ -43,7 +43,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
 - `previews.yml`: renders every theme's previews on PRs that touch them, as a run artifact.
-- `labeler.yml` (rules in `.github/labeler.yml`), `welcome.yml` (first issue or PR).
+- `labeler.yml` (rules in `.github/labeler.yml`), `size.yml` (size labels, ignoring generated files and shared/ copies), `welcome.yml` (first issue or PR).
 - `release.yml`: on a `v1.2.3` tag, checks versions, publishes the release from CHANGELOG.md, tags each plugin.
 - Dependabot (`.github/dependabot.yml`) updates the actions and the site's gems weekly.
 
@@ -68,6 +68,12 @@ Follow CONTRIBUTING.md "Add your city": data file in `plugins/city-window/hooks/
 Every theme shares one version. On each release, bump all six `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so.
 
 Commit subjects are plain sentences, not Conventional Commits: start with a capital, at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit).
+
+## Labels and tags
+
+Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, question, dependencies, city request, theme idea, terminal report), `theme:` (one per built theme: cabin, city, space, neon, train, campfire), `area:` (shared engine, site, tools, ci, accessibility) and `status:` (duplicate, invalid, wontfix, in progress, blocked), and `size:` (xs, s, m, l, xl; set by `size.yml`). `good first issue` and `help wanted` keep GitHub's names. A new theme gets a `theme:` label in its accent color and a rule in `.github/labeler.yml`.
+
+Git tags: `v<version>` for a release (it triggers `release.yml`), and `<plugin>--v<version>` for each plugin, which the release workflow adds with `claude plugin tag`. No other tags.
 
 ## Privacy
 
