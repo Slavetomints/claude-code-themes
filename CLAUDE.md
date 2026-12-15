@@ -35,7 +35,7 @@ tools/site-heroes.sh                                   # showcase, gallery, icon
 cd site && bundle install && bundle exec jekyll serve --port 4000
 ```
 
-The renderers need Node 22.18+ and ImageMagick 7. CI (`.github/workflows/test.yml`) runs the sync check, strict validation and tests for all six on every PR.
+The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`: `test.yml` (sync check, strict validation, tests for all six), `codeql.yml`, `links.yml` (lychee over the Markdown), `labeler.yml` (labels from `.github/labeler.yml`), `site.yml` (builds on PRs, deploys from main). Dependabot (`.github/dependabot.yml`) updates the pinned actions and the site's gems weekly. Actions are pinned to commit SHAs.
 
 ## Adding a city
 
