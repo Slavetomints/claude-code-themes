@@ -35,6 +35,8 @@ jobs:
       - run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
+      - name: Check the built site's links and images
+        run: bundle exec htmlproofer _site --disable-external --checks Links,Images,Scripts
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/_site

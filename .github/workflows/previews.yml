@@ -1,0 +1,43 @@
+# On pull requests that change a theme, the shared engine or the renderers: draws every
+# theme's preview images from the pull request's code and attaches them to the run, so a
+# reviewer can see the change without checking it out. Needs ImageMagick 7, which Ubuntu
+# doesn't package, so it uses ImageMagick's own AppImage (checksum-pinned).
+name: Previews
+
+on:
+  pull_request:
+    paths: ['plugins/**', 'shared/**', 'tools/**']
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install ImageMagick 7
+        env:
+          VERSION: 7.1.2-38
+          SHA256: 77cd33eca32b54057a507887b65587c8f30356b8816695f141cad3d9eddc7585
+        run: |
+          curl -sSfL -o magick.AppImage "https://github.com/ImageMagick/ImageMagick/releases/download/${VERSION}/ImageMagick-${VERSION}-x86_64.AppImage"
+          echo "${SHA256}  magick.AppImage" | sha256sum -c -
+          chmod +x magick.AppImage
+          ./magick.AppImage --appimage-extract >/dev/null
+          mkdir -p "$HOME/bin"
+          printf '#!/bin/sh\nexec "%s/squashfs-root/AppRun" "$@"\n' "$PWD" > "$HOME/bin/magick"
+          chmod +x "$HOME/bin/magick"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Draw the previews
+        run: |
+          magick -version | head -1
+          tools/preview.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: previews
+          path: assets/**/*.png
+          retention-days: 14
