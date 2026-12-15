@@ -2,7 +2,7 @@
 
 A high-rise window above the [Claude Code](https://claude.com/claude-code) prompt looking out at a city skyline, part of [claude-code-themes](../README.md). Chicago first; more cities to come.
 
-![Chicago on a snowy night](../assets/city-window/hero.png)
+![Chicago on a snowy night](../assets/city-window/chicago/hero.png)
 
 ## What you see
 
@@ -15,13 +15,13 @@ A high-rise window above the [Claude Code](https://claude.com/claude-code) promp
 - **The welcome card**: the skyline as a panorama with the city's name across the sky.
 - **The Chicago color theme** for the terminal, whose colors change with the season by themselves.
 
-![The window through the seasons](../assets/city-window/seasons.png)
+![The window through the seasons](../assets/city-window/chicago/seasons.png)
 
-![Dawn, day, dusk and night](../assets/city-window/times-of-day.png)
+![Dawn, day, dusk and night](../assets/city-window/chicago/times-of-day.png)
 
-![Rain, a thunderstorm, heavy snow, fog, smoke and a tornado](../assets/city-window/weather.png)
+![Rain, a thunderstorm, heavy snow, fog, smoke and a tornado](../assets/city-window/chicago/weather.png)
 
-![The welcome card](../assets/city-window/cards.png)
+![The welcome card](../assets/city-window/chicago/cards.png)
 
 ## Install
 
