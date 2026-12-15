@@ -24,6 +24,7 @@
 [![True color](https://img.shields.io/badge/pixels-true%20color-bd93f9?style=flat-square)](#requirements)
 [![No keys](https://img.shields.io/badge/API%20keys-none-6ee7a0?style=flat-square)](#privacy)
 [![No tracking](https://img.shields.io/badge/tracking-none-6ee7a0?style=flat-square)](#privacy)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Slavetomints/claude-code-themes/test.yml?branch=main&style=flat-square&label=tests)](https://github.com/Slavetomints/claude-code-themes/actions/workflows/test.yml)
 [![Stars](https://img.shields.io/github/stars/Slavetomints/claude-code-themes?style=flat-square&color=ffd27a)](https://github.com/Slavetomints/claude-code-themes/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/Slavetomints/claude-code-themes?style=flat-square&color=e8b048)](https://github.com/Slavetomints/claude-code-themes/commits/main)
 
