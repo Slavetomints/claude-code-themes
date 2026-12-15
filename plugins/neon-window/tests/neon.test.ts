@@ -13,9 +13,11 @@ test('the skyline glows: trim, signs, screens, flying cars, searchlights', async
   expect(s.neon?.lights.length).toBe(3)
 })
 
-test('every weather and hour paints, on the skyline and the panorama', async () => {
-  for (const name of Object.keys(PRESETS)) {
-    for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
+// One test per time of day, so each stays well inside the test runner's time limit.
+const WHEN = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' } as const
+for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
+  test(`every weather paints ${WHEN[phase]}, on the skyline and the panorama`, async () => {
+    for (const name of Object.keys(PRESETS)) {
       const cond = { ...CLEAR, ...PRESETS[name], phase }
       const s = makeSkyline(HALCYON, 80, 10, 'winter', cond)
       stepSkyline(s)
@@ -24,8 +26,8 @@ test('every weather and hour paints, on the skyline and the panorama', async () 
       stepPanorama(pano)
       expect(paintPanorama(pano).length).toBe(pano.w * pano.h)
     }
-  }
-})
+  })
+}
 
 test('the panorama carries the title, the hologram, the airship and the traffic', async () => {
   const p = makePanorama(HALCYON, 120, 17, 'HALCYON', 'summer', { ...CLEAR, phase: 'night' })
