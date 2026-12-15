@@ -1,0 +1,31 @@
+name: City request
+description: Ask for a city's skyline in the city theme
+title: "City: "
+labels: ["city request"]
+body:
+  - type: input
+    id: city
+    attributes:
+      label: City
+      placeholder: Seattle, Washington
+    validations:
+      required: true
+  - type: textarea
+    id: landmarks
+    attributes:
+      label: Landmarks it must have
+      description: The buildings and sights that make the skyline recognizable, and anything that moves (trains, ferries, a wheel).
+      placeholder: |
+        - Space Needle
+        - Columbia Center
+        - Ferries on Elliott Bay
+    validations:
+      required: true
+  - type: textarea
+    id: photos
+    attributes:
+      label: Reference photos (optional)
+      description: Links to photos of the skyline from roughly the view you have in mind.
+  - type: markdown
+    attributes:
+      value: Want to build it yourself? [CONTRIBUTING](https://github.com/Slavetomints/claude-code-themes/blob/main/CONTRIBUTING.md#add-your-city) walks through it.

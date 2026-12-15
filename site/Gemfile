@@ -8,3 +8,6 @@ gem "bigdecimal"
 gem "csv"
 gem "base64"
 gem "logger"
+
+# Checks the built site's links and images in CI (.github/workflows/site.yml).
+gem "html-proofer", "~> 5.0", group: :test

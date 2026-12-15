@@ -1,19 +1,21 @@
-// Renders the city theme's preview images into assets/city-window/: the window through
-// the seasons and the hours, in a spread of weathers, and the welcome card.
+// Renders the city theme's preview images for every city in cities/index.ts into
+// assets/city-window/<city>/: the window through the seasons and the hours, in a spread of
+// weathers, and the welcome card. A new city gets its previews with no edits here.
 // Run through tools/preview.sh.
 
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { CHICAGO } from './.build/cities/chicago.ts'
+import { CITIES } from './.build/cities/index.ts'
+import type { City } from './.build/shared/city.ts'
 import { CLEAR, PRESETS } from './.build/shared/conditions.ts'
 import type { Phase } from './.build/shared/conditions.ts'
 import { rng } from './.build/shared/pixels.ts'
 import type { Season } from './.build/shared/season.ts'
 import { makeSkyline, paintSkyline, skylineCells, stepSkyline, strikeSkyline } from './.build/shared/skyline.ts'
 
-const OUT = join(import.meta.dirname, '..', 'assets', 'city-window')
+const ROOT = join(import.meta.dirname, '..', 'assets', 'city-window')
 const TMP = join(import.meta.dirname, '.build', 'frames')
 const CW = 8
 const CH = 16
@@ -54,9 +56,9 @@ const frame = (columns: number, rows: number, cells: string) => {
   writeFileSync(path, Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), body]))
   return path
 }
-const view = (season: Season, phase: Phase, weather = 'clear', columns = 100) => {
+const view = (city: City, season: Season, phase: Phase, weather = 'clear', columns = 100) => {
   const rand = rng(5)
-  const s = makeSkyline(CHICAGO, columns, 10, season, { ...CLEAR, ...PRESETS[weather], phase })
+  const s = makeSkyline(city, columns, 10, season, { ...CLEAR, ...PRESETS[weather], phase })
   for (let i = 0; i < 120; i++) stepSkyline(s, rand)
   s.flash = 0
   if (s.cond.lightning !== 'none') strikeSkyline(s, rand)
@@ -68,10 +70,10 @@ const view = (season: Season, phase: Phase, weather = 'clear', columns = 100) =>
   }
   return frame(columns, 10, skylineCells(s, paintSkyline(s)))
 }
-const card = (season: Season, phase: Phase, weather = 'clear', columns = 120) => {
+const card = (city: City, season: Season, phase: Phase, weather = 'clear', columns = 120) => {
   const rows = 17
   const rand = rng(5)
-  const s = makeSkyline(CHICAGO, columns, rows, season, { ...CLEAR, ...PRESETS[weather], phase }, { title: 'CHICAGO' })
+  const s = makeSkyline(city, columns, rows, season, { ...CLEAR, ...PRESETS[weather], phase }, { title: city.title })
   for (let i = 0; i < 120; i++) stepSkyline(s, rand)
   if (s.train) {
     s.train.wait = 0
@@ -79,16 +81,19 @@ const card = (season: Season, phase: Phase, weather = 'clear', columns = 120) =>
   }
   return frame(columns, rows, skylineCells(s, paintSkyline(s)))
 }
-const stack = (name: string, frames: string[]) =>
-  execFileSync('magick', [...frames, '-background', '#0d1117', '-splice', '0x8', '-append', '-sample', '50%', '-depth', '8', join(OUT, `${name}.png`)])
+const stack = (out: string, name: string, frames: string[]) =>
+  execFileSync('magick', [...frames, '-background', '#0d1117', '-splice', '0x8', '-append', '-sample', '50%', '-depth', '8', join(out, `${name}.png`)])
 
 rmSync(TMP, { recursive: true, force: true })
 mkdirSync(TMP, { recursive: true })
-mkdirSync(OUT, { recursive: true })
-stack('hero', [card('winter', 'night', 'snow', 140)])
-stack('seasons', [view('winter', 'day'), view('spring', 'day', 'partly'), view('summer', 'day'), view('autumn', 'dusk')])
-stack('times-of-day', (['dawn', 'day', 'dusk', 'night'] as const).map(p => view('summer', p)))
-stack('weather', ['rain', 'thunderstorm', 'heavy-snow', 'fog', 'smoke', 'tornado'].map(w => view('autumn', 'day', w)))
-stack('cards', [card('spring', 'day'), card('summer', 'night'), card('autumn', 'dusk', 'rain')])
+for (const [key, city] of Object.entries(CITIES)) {
+  const out = join(ROOT, key)
+  mkdirSync(out, { recursive: true })
+  stack(out, 'hero', [card(city, 'winter', 'night', 'snow', 140)])
+  stack(out, 'seasons', [view(city, 'winter', 'day'), view(city, 'spring', 'day', 'partly'), view(city, 'summer', 'day'), view(city, 'autumn', 'dusk')])
+  stack(out, 'times-of-day', (['dawn', 'day', 'dusk', 'night'] as const).map(p => view(city, 'summer', p)))
+  stack(out, 'weather', ['rain', 'thunderstorm', 'heavy-snow', 'fog', 'smoke', 'tornado'].map(w => view(city, 'autumn', 'day', w)))
+  stack(out, 'cards', [card(city, 'spring', 'day'), card(city, 'summer', 'night'), card(city, 'autumn', 'dusk', 'rain')])
+  console.log(`wrote ${out}/{hero,seasons,times-of-day,weather,cards}.png`)
+}
 rmSync(TMP, { recursive: true, force: true })
-console.log(`wrote ${OUT}/{hero,seasons,times-of-day,weather,cards}.png`)

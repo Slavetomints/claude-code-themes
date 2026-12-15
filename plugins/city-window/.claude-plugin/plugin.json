@@ -1,11 +1,12 @@
 {
   "name": "city-window",
-  "version": "0.1.0",
-  "description": "A high-rise window above the prompt looking out at a city skyline, and a skyline welcome card, that follow the season, the sun and the weather outside",
+  "version": "1.0.0",
+  "displayName": "City Skyline",
+  "description": "A high-rise window onto a city skyline (Chicago first) above your Claude Code prompt in the terminal, and the skyline on the welcome card, following the season, the sun and the weather",
   "author": {
     "name": "Slavetomints"
   },
-  "homepage": "https://github.com/Slavetomints/claude-code-themes",
+  "homepage": "https://claude-themes.slavetomints.com/#city-window",
   "repository": "https://github.com/Slavetomints/claude-code-themes",
   "license": "MIT",
   "keywords": [
@@ -108,5 +109,13 @@
       ],
       "default": "auto"
     }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.weather.gov",
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ]
   }
 }

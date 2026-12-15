@@ -1,0 +1,55 @@
+# Cuts a release when a version tag (v1.2.0) is pushed: checks every theme is at that version
+# and that CHANGELOG.md has its entry, publishes the GitHub release with that entry, the
+# install lines and the site link, and adds each plugin's own <name>--v<version> tag.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CLAUDE_CODE_VERSION: 2.1.329
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Check the versions
+        run: tools/check-versions.sh "$GITHUB_REF_NAME"
+      - name: Write the release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="## $version" '$0 == v {on = 1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
+          cat >> notes.md <<'NOTES'
+
+          ## Install
+
+          ```sh
+          claude plugin marketplace add Slavetomints/claude-code-themes
+          claude plugin install campfire-window@slavetomints-themes
+          ```
+
+          Swap in any theme: cabin-window, city-window, space-window, neon-window, train-window or campfire-window. Then pick it in `/theme`.
+
+          More on the site: https://claude-themes.slavetomints.com
+          NOTES
+          sed -i 's/^          //' notes.md
+          cat notes.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+      - name: Tag each plugin
+        run: |
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in plugins/*/; do claude plugin tag "$p" --push; done

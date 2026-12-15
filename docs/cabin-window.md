@@ -479,13 +479,13 @@ In Claude Code:
 
 ```
 /plugin marketplace add Slavetomints/claude-code-themes
-/plugin install cabin-window@claude-code-themes
+/plugin install cabin-window@slavetomints-themes
 ```
 
 Then set your location so the weather and the sun are yours:
 
 ```
-/plugin configure cabin-window@claude-code-themes
+/plugin configure cabin-window@slavetomints-themes
 ```
 
 ### The Cabin color theme
@@ -505,11 +505,11 @@ The plugin writes a terminal color theme called **Cabin** to `~/.claude/themes/c
 
 ## Privacy
 
-With no location set, nothing leaves your machine. With one set:
+With no location set, the cabin sends nothing. With one set:
 
-- The place name goes to Open-Meteo's geocoder once, to find its coordinates.
-- Those coordinates go to the National Weather Service (`api.weather.gov`) to find the nearest station, then the station's latest observation is fetched every 15 minutes. Outside the US, Open-Meteo answers instead.
-- Requests name the plugin and nothing about you. No accounts, no keys, no tracking.
+- The place name goes to Open-Meteo's geocoder (`geocoding-api.open-meteo.com`) each time the weather refreshes, to find its coordinates (not if you give coordinates).
+- Those coordinates go to the National Weather Service (`api.weather.gov`) to find the nearest station, once per location, then the station's latest observation is fetched every 15 minutes. Outside the US, or when the station didn't report a temperature, Open-Meteo (`api.open-meteo.com`) answers instead.
+- No accounts, no keys, no tracking. See the [repository README](../README.md#privacy) for every theme's requests.
 
 The sun's position is worked out on your machine.
 
@@ -522,7 +522,7 @@ The sun's position is worked out on your machine.
 
 ## Development
 
-The plugin lives in `plugins/cabin-window`. Its hooks module is `hooks/register.tsx`; the window is drawn in `hooks/scene.ts`, the welcome card in `hooks/card.ts`, the weather and the sun in `hooks/conditions.ts`, and the seasons in `hooks/season.ts`.
+The plugin lives in `plugins/cabin-window`. Its hooks module is `hooks/register.tsx`; the window is drawn in `hooks/scene.ts`, the welcome card in `hooks/card.ts`, the weather and the sun in `hooks/shared/conditions.ts`, and the seasons in `hooks/shared/season.ts` (both copied from the repo's `shared/`; edit them there and run `tools/sync-shared.sh`).
 
 ```
 claude plugin validate plugins/cabin-window

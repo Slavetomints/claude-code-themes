@@ -1,7 +1,7 @@
 // Draws the window in every weather, at every light level, in every season, and lays the
-// frames out as contact sheets in assets/gallery/: one with everything, one per season
+// frames out as contact sheets in assets/cabin-window/gallery/: one with everything, one per season
 // (weather down, light across) and one per weather (season down, light across).
-// Run through tools/gallery.sh.
+// Run through tools/preview.sh --gallery.
 
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'

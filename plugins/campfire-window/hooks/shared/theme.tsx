@@ -123,7 +123,7 @@ const COLOR_THEMES: Record<string, readonly string[]> = {
   'lighthouse-window': ['lighthouse'],
   'campfire-window': ['campfire'],
 }
-const MARKETPLACE = '@claude-code-themes'
+const MARKETPLACE = '@slavetomints-themes'
 
 /**
  * Whether `spec`'s theme should show. Its own color theme picked: yes. Another enabled

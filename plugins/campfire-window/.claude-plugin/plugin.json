@@ -1,11 +1,12 @@
 {
   "name": "campfire-window",
-  "version": "0.1.0",
-  "description": "A camp under the real night sky above the prompt, the stars, planets and Moon where they truly are for your location, and a campfire on the welcome card, that follow the season, the hour and the weather outside",
+  "version": "1.0.0",
+  "displayName": "Campfire",
+  "description": "A camp under the real night sky above your Claude Code prompt in the terminal: the stars, planets and Moon where they stand for your location, meteor showers and a campfire, following the season and your real weather",
   "author": {
     "name": "Slavetomints"
   },
-  "homepage": "https://github.com/Slavetomints/claude-code-themes",
+  "homepage": "https://claude-themes.slavetomints.com/#campfire-window",
   "repository": "https://github.com/Slavetomints/claude-code-themes",
   "license": "MIT",
   "keywords": [
@@ -101,5 +102,13 @@
       ],
       "default": "auto"
     }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.weather.gov",
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ]
   }
 }

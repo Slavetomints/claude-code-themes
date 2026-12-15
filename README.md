@@ -2,10 +2,16 @@
 
 <a href="https://claude-themes.slavetomints.com"><img src="assets/showcase/showcase.gif" alt="Every theme's welcome card in turn: a snowy cabin, Chicago at night, the space station at sunrise, the neon city Halcyon in the rain, a steam train on a viaduct, and a campfire under the Milky Way" width="100%"></a>
 
+<!-- The demo: Claude Code running with a theme above the prompt. Record it with tools/demo.tape, then uncomment.
+<img src="assets/demo.gif" alt="Claude Code in a terminal with the campfire theme's view animating above the prompt" width="100%">
+-->
+
 # claude-code-themes
 
-**Pixel-art themes for [Claude Code](https://claude.com/claude-code) that follow the real world:**<br>
+**Pixel-art themes for [Claude Code](https://claude.com/claude-code) in your terminal that follow the real world:**<br>
 **the season, where the sun is right now, and the weather outside your door.**
+
+<sub>They draw above the prompt of the Claude Code CLI. They are not themes for the Claude desktop app.</sub>
 
 [![Themes](https://img.shields.io/badge/themes-6-ff79c6?style=for-the-badge)](#the-themes)
 [![Claude Code plugins](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-d97757?style=for-the-badge)](#install)
@@ -18,7 +24,8 @@
 [![True color](https://img.shields.io/badge/pixels-true%20color-bd93f9?style=flat-square)](#requirements)
 [![No keys](https://img.shields.io/badge/API%20keys-none-6ee7a0?style=flat-square)](#privacy)
 [![No tracking](https://img.shields.io/badge/tracking-none-6ee7a0?style=flat-square)](#privacy)
-[![Stars](https://img.shields.io/github/stars/Slavetomints/claude-code-themes?style=flat-square&color=ffd27a)](https://github.com/Slavetomints/claude-code-themes/stargazers)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Slavetomints/claude-code-themes/test.yml?branch=main&style=flat-square&label=tests)](https://github.com/Slavetomints/claude-code-themes/actions/workflows/test.yml)
+[![Stars](https://img.shields.io/github/stars/Slavetomints/claude-code-themes?style=flat-square&color=ffd27a)](https://github.com/Slavetomints/claude-code-themes)
 [![Last commit](https://img.shields.io/github/last-commit/Slavetomints/claude-code-themes?style=flat-square&color=e8b048)](https://github.com/Slavetomints/claude-code-themes/commits/main)
 
 [**The themes**](#the-themes) · [**Install**](#install) · [**What they do**](#what-every-theme-does) · [**Set up**](#setting-up) · [**Options**](#options) · [**Site**](https://claude-themes.slavetomints.com)
@@ -31,10 +38,29 @@
 
 ```sh
 claude plugin marketplace add Slavetomints/claude-code-themes
-claude plugin install campfire-window@claude-code-themes
+claude plugin install campfire-window@slavetomints-themes
 ```
 
-Then pick **Campfire** in `/theme`, and set your town with `/plugin configure campfire-window@claude-code-themes` so the weather and the sky are yours. Swap in any theme below. Install as many as you like: `/theme` switches between them.
+Then pick **Campfire** in `/theme`, and set your town with `/plugin configure campfire-window@slavetomints-themes` so the weather and the sky are yours (set `temperatureUnit` to `C` there for Celsius). Swap in any theme below. Install as many as you like: `/theme` switches between them.
+
+## Contents
+
+- [The themes](#the-themes)
+- [What every theme does](#what-every-theme-does)
+- [Requirements](#requirements)
+- [Compatibility](#compatibility)
+- [Install](#install)
+- [Setting up](#setting-up)
+- [Using it](#using-it)
+- [Options](#options)
+- [Updating and uninstalling](#updating-and-uninstalling)
+- [Troubleshooting](#troubleshooting)
+- [Privacy](#privacy)
+- [Roadmap](#roadmap)
+- [Development](#development)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+- [License](#license)
 
 ## The themes
 
@@ -106,26 +132,27 @@ Every weather NWS can report has a look of its own: rain on the glass, snow pili
 <img src="assets/cabin-window/weather.png" alt="Every weather at the cabin on one sheet" width="100%">
 </div>
 
-## Contents
-
-- [Requirements](#requirements)
-- [Install](#install)
-- [Setting up](#setting-up)
-- [Using it](#using-it)
-- [Options](#options)
-- [Updating and uninstalling](#updating-and-uninstalling)
-- [Troubleshooting](#troubleshooting)
-- [Privacy](#privacy)
-- [Roadmap](#roadmap)
-- [Development](#development)
-- [License](#license)
-
 ## Requirements
 
 - **Claude Code** 2.1 or newer, with plugin support (`claude --version` to check).
 - **A terminal with true color** (24-bit color) that **draws block characters itself** rather than from your font, so the pixels tile without gaps. Alacritty, kitty, WezTerm, Ghostty, foot and iTerm2 all do. The art uses half blocks, quarter blocks and quadrants (`▀ ▂ ▆ ▌ ▖ ▗ ▘ ▝ ▚ ▞`) at two by four pixels per cell.
 - **Room to draw:** at least 60 columns for the welcome card's art, and about 10 free rows above the prompt for the view (it shrinks to 7 rows, and steps aside on very short terminals).
 - **Optional, for weather:** a town name or coordinates. Without one, the themes still follow the clock and the calendar.
+
+## Compatibility
+
+| Where | Status |
+| --- | --- |
+| Arch Linux, Alacritty (under Hyprland) | tested, works |
+| Other Linux terminals listed under [Requirements](#requirements) | should work, untested |
+| macOS (iTerm2, kitty, WezTerm, Ghostty) | untested |
+| macOS Terminal.app | untested |
+| Windows Terminal | untested |
+| WSL | untested |
+| The VS Code terminal | untested |
+| The Claude desktop app's Code tab | untested |
+
+If you try one, a [terminal report](https://github.com/Slavetomints/claude-code-themes/issues/new/choose) with a screenshot fills in this table.
 
 ## Install
 
@@ -135,29 +162,35 @@ Add the marketplace once, then install any theme. In your shell:
 
 ```sh
 claude plugin marketplace add Slavetomints/claude-code-themes
-claude plugin install cabin-window@claude-code-themes
+claude plugin install campfire-window@slavetomints-themes
 ```
 
 Or inside Claude Code:
 
 ```
 /plugin marketplace add Slavetomints/claude-code-themes
-/plugin install cabin-window@claude-code-themes
+/plugin install campfire-window@slavetomints-themes
 ```
 
 | Theme | Plugin | Pick in `/theme` |
 | --- | --- | --- |
-| Cabin | `cabin-window@claude-code-themes` | **Cabin** |
-| Chicago | `city-window@claude-code-themes` | **Chicago** |
-| Space Station | `space-window@claude-code-themes` | **Space Station** |
-| Halcyon | `neon-window@claude-code-themes` | **Halcyon** |
-| Train | `train-window@claude-code-themes` | **Train** |
-| Campfire | `campfire-window@claude-code-themes` | **Campfire** |
+| Cabin | `cabin-window@slavetomints-themes` | **Cabin** |
+| Chicago | `city-window@slavetomints-themes` | **Chicago** |
+| Space Station | `space-window@slavetomints-themes` | **Space Station** |
+| Halcyon | `neon-window@slavetomints-themes` | **Halcyon** |
+| Train | `train-window@slavetomints-themes` | **Train** |
+| Campfire | `campfire-window@slavetomints-themes` | **Campfire** |
 
 Want them all?
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window; do claude plugin install $t@claude-code-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window; do claude plugin install $t@slavetomints-themes; done
+```
+
+In PowerShell:
+
+```powershell
+claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window') { claude plugin install "$t@slavetomints-themes" }
 ```
 
 A theme starts drawing in your next session, or right away after `/reload-plugins`.
@@ -169,7 +202,7 @@ Useful if you want to change things or follow the latest work:
 ```sh
 git clone https://github.com/Slavetomints/claude-code-themes.git
 claude plugin marketplace add ./claude-code-themes
-claude plugin install cabin-window@claude-code-themes
+claude plugin install campfire-window@slavetomints-themes
 ```
 
 A plugin installed from a local folder is read from that folder, so after a `git pull` or an edit, run `/reload-plugins` in Claude Code to pick up the change.
@@ -181,7 +214,7 @@ A plugin installed from a local folder is read from that folder, so after a `git
 So the weather, the sun (and the campfire's stars) are yours:
 
 ```
-/plugin configure cabin-window@claude-code-themes
+/plugin configure campfire-window@slavetomints-themes
 ```
 
 Set **weatherLocation** to your town, like `Bozeman, Montana`, or to coordinates like `45.68,-111.04`. The part after the comma picks among towns with the same name. You can set the other [options](#options) here too. Each theme keeps its own settings, so set it for each theme you install.
@@ -191,11 +224,11 @@ The same settings live in `~/.claude/settings.json`, if you'd rather edit them t
 ```json
 {
   "pluginConfigs": {
-    "cabin-window@claude-code-themes": {
+    "campfire-window@slavetomints-themes": {
       "options": {
         "weatherLocation": "Bozeman, Montana",
         "temperatureUnit": "F",
-        "title": "CABIN"
+        "title": "CAMPFIRE"
       }
     }
   }
@@ -219,14 +252,14 @@ Set **title** to put your own name in big pixel letters across the welcome card.
 | See the welcome card again | `/welcome` |
 | Switch themes | `/theme` |
 | Pick up changes after an edit or a `git pull` | `/reload-plugins` |
-| Change your location, units or title | `/plugin configure <theme>@claude-code-themes` |
+| Change your location, units or title | `/plugin configure <theme>@slavetomints-themes` |
 | Preview any weather or time of day | set the `weather` or `timeOfDay` option, then set it back to `auto` |
 | Pin a season | set the `season` option |
 | Hold the animation still | turn on reduced motion in Claude Code's settings |
 
 ## Options
 
-Every theme has the same options.
+Every theme has these options, except that the Space Station has no `season` or `timeOfDay`: its light and its view come from the real station's orbit.
 
 | Option | What it does | Default |
 | --- | --- | --- |
@@ -241,18 +274,20 @@ The city and neon themes also have `city`: `chicago` for the city (more to come)
 
 ## Updating and uninstalling
 
-Update the marketplace and a theme:
+Claude Code doesn't update this marketplace on its own: auto-update is off by default for third-party marketplaces like this one. To turn it on, run `/plugin`, go to the **Marketplaces** tab, select **slavetomints-themes** and turn auto-update on.
+
+Or update by hand, the marketplace and then a theme:
 
 ```sh
-claude plugin marketplace update claude-code-themes
-claude plugin update cabin-window@claude-code-themes
+claude plugin marketplace update slavetomints-themes
+claude plugin update campfire-window@slavetomints-themes
 ```
 
 Remove a theme, and the marketplace if you're done with it:
 
 ```sh
-claude plugin uninstall cabin-window@claude-code-themes
-claude plugin marketplace remove claude-code-themes
+claude plugin uninstall campfire-window@slavetomints-themes
+claude plugin marketplace remove slavetomints-themes
 ```
 
 If you were using its color theme, pick another in `/theme` first; you can then delete its file from `~/.claude/themes/`.
@@ -309,21 +344,28 @@ The time of day comes from the sun's height at your `weatherLocation`, so make s
 
 ## Privacy
 
-With no location set, nothing leaves your machine. With one set:
+No accounts, no keys, no analytics, no tracking. The sun's position is worked out on your machine, and so is the campfire's whole sky: its stars, planets and Moon come from a catalog and almanac formulas built into the plugin.
 
-- the place name goes to Open-Meteo's geocoder once, to find its coordinates;
-- those coordinates go to the National Weather Service (`api.weather.gov`) to find the nearest station, and that station's latest observation is fetched every 15 minutes. Outside the US, Open-Meteo answers instead;
-- the space station also asks [wheretheiss.at](https://wheretheiss.at) where the ISS is, and NOAA's Space Weather Prediction Center for the K index;
-- the requests name the plugin and nothing about you. No accounts, no keys, no tracking.
+What does leave your machine, host by host:
 
-The sun's position is worked out on your machine, and so is the campfire's whole sky: the stars, planets and Moon come from a catalog and almanac formulas built into the plugin, with nothing fetched.
+| Host | Which themes | What is sent | When |
+| --- | --- | --- | --- |
+| `geocoding-api.open-meteo.com` | all, with a location set | the place name you typed | each time the weather refreshes (skipped if you give coordinates) |
+| `api.weather.gov` | all, with a location set | the place's coordinates, then the nearest station's id | the station lookup once per location (remembered across sessions), then the station's latest observation every 15 minutes |
+| `api.open-meteo.com` | all, with a location set | the place's coordinates | every 15 minutes outside the US, and in the US when the station didn't report a temperature |
+| `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
+| `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
+
+- With no location set, the five themes other than the Space Station send nothing at all.
+- Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
+- Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 
 ## Roadmap
 
 - **Lighthouse** on a rocky coast, its beam sweeping the night, surf building with the real wind.
 - **Japanese garden**: sakura in spring, maples in autumn, a koi pond, snow on a stone lantern.
 - **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
-- **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`.
+- **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`; [CONTRIBUTING](CONTRIBUTING.md#add-your-city) walks through adding one.
 
 ## Development
 

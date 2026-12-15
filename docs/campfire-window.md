@@ -33,8 +33,8 @@ A camp under the real night sky above the [Claude Code](https://claude.com/claud
 
 ```
 /plugin marketplace add Slavetomints/claude-code-themes
-/plugin install campfire-window@claude-code-themes
-/plugin configure campfire-window@claude-code-themes
+/plugin install campfire-window@slavetomints-themes
+/plugin configure campfire-window@slavetomints-themes
 ```
 
 Set `weatherLocation` so the weather, the hour and the sky are yours. Without one, the sky is worked out for a latitude of 40 degrees north at the longitude your clock's time zone implies. Then pick **Campfire** in `/theme`.

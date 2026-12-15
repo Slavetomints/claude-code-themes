@@ -1,0 +1,47 @@
+# Checks every theme on pull requests and pushes to main: the shared engine's copies match
+# shared/, every theme is on one version, each plugin passes strict validation and the plugin
+# directory's checks, and each plugin's tests pass. The tests
+# run offline and need no login.
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # The Claude Code version these checks were last run with locally.
+      CLAUDE_CODE_VERSION: 2.1.329
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Shared engine copies match shared/
+        run: tools/sync-shared.sh --check
+      - name: Every theme on one version, matching the changelog
+        run: tools/check-versions.sh
+      - name: Validate the marketplace
+        run: claude plugin validate --strict .
+      - name: Validate each theme
+        run: |
+          for p in plugins/*/; do
+            echo "::group::$p"
+            claude plugin validate --strict --profile directory "$p"
+            echo "::endgroup::"
+          done
+      - name: Test each theme
+        run: |
+          for p in plugins/*/; do
+            echo "::group::$p"
+            claude plugin test "$p"
+            echo "::endgroup::"
+          done

@@ -46,13 +46,13 @@ const covers = (cp: number, x: number, y: number) => {
   }
   return false
 }
-const ppmOf = (cells: string, path: string) => {
+const writePpm = (cells: string, path: string, cols = COLS, rows = ROWS) => {
   const words = new Uint32Array(Uint8Array.from(atob(cells), ch => ch.charCodeAt(0)).buffer)
-  const W = COLS * CW
-  const H = ROWS * CH
+  const W = cols * CW
+  const H = rows * CH
   const body = Buffer.alloc(W * H * 3)
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    const i = (r * COLS + c) * 3
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const i = (r * cols + c) * 3
     for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
       const color = covers(words[i]!, x, y) ? words[i + 1]! : words[i + 2]!
       const o = ((r * CH + y) * W + c * CW + x) * 3
@@ -66,12 +66,12 @@ const ppmOf = (cells: string, path: string) => {
 /** Saves the still, then films `FRAMES` more steps for the showcase. */
 const save = (name: string, cells: () => string, step: () => void) => {
   const still = join(TMP, `${name}.ppm`)
-  ppmOf(cells(), still)
+  writePpm(cells(), still)
   execFileSync('magick', [still, '-sample', '50%', '-depth', '8', join(OUT, `rotate-${name}.png`)])
   execFileSync('magick', [still, '-sample', '50%', '-depth', '8', join(SHOWCASE, `${name}.png`)])
   for (let k = 0; k < FRAMES; k++) {
     const path = join(TMP, `${name}-${String(k).padStart(2, '0')}.ppm`)
-    ppmOf(cells(), path)
+    writePpm(cells(), path)
     film.push(path)
     step()
   }
@@ -112,6 +112,39 @@ const night = Date.parse('2026-08-12T05:30:00Z')
 const camp = makeCamp('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: 'CAMPFIRE', where: { lat: 45.68, lon: -111.04 }, now: () => night })
 for (let i = 0; i < 40; i++) stepCamp(camp, rand)
 save('campfire-window', () => campCells(camp, paintCamp(camp)), () => stepCamp(camp, rand))
+
+// Each plugin's icon: its welcome card drawn square (64 by 32 cells) with no title, scaled up
+// four times, pixel for pixel, into plugins/<plugin>/.claude-plugin/icon.png.
+const ICON_COLS = 64
+const ICON_ROWS = 32
+const icon = (name: string, cells: string) => {
+  const ppm = join(TMP, `icon-${name}.ppm`)
+  writePpm(cells, ppm, ICON_COLS, ICON_ROWS)
+  const out = join(import.meta.dirname, '..', 'plugins', name, '.claude-plugin', 'icon.png')
+  execFileSync('magick', [ppm, '-filter', 'point', '-resize', '512x512!', '-depth', '8', out])
+}
+{
+  const r = rng(11)
+  const cabinIcon = makeCard(ICON_COLS, ICON_ROWS, '', 3, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' })
+  for (let i = 0; i < 60; i++) stepCard(cabinIcon, r)
+  icon('cabin-window', cardCells(cabinIcon, paintCard(cabinIcon)))
+  const cityIcon = makeSkyline(CHICAGO, ICON_COLS, ICON_ROWS, 'autumn', { ...CLEAR, phase: 'night' }, { title: '' })
+  for (let i = 0; i < 60; i++) stepSkyline(cityIcon, r)
+  icon('city-window', skylineCells(cityIcon, paintSkyline(cityIcon)))
+  const spaceIcon = makeCupola(ICON_COLS, ICON_ROWS, { ...CLEAR, phase: 'day' }, undefined, { title: '', now: () => at })
+  for (let i = 0; i < 9; i++) stepCupola(spaceIcon, r)
+  icon('space-window', cupolaCells(spaceIcon, paintCupola(spaceIcon)))
+  const neonIcon = makePanorama(HALCYON, ICON_COLS, ICON_ROWS, '', 'autumn', { ...CLEAR, ...PRESETS['rain'], phase: 'night' })
+  for (let i = 0; i < 40; i++) stepPanorama(neonIcon, r)
+  icon('neon-window', panoramaCells(neonIcon, paintPanorama(neonIcon)))
+  const trainIcon = makeViaduct(ICON_COLS, ICON_ROWS, '', 'autumn', { ...CLEAR, phase: 'dusk' })
+  for (let i = 0; i < 80; i++) stepViaduct(trainIcon, r)
+  trainIcon.trainX = trainIcon.w * 0.85
+  icon('train-window', viaductCells(trainIcon, paintViaduct(trainIcon)))
+  const campIcon = makeCamp('card', ICON_COLS, ICON_ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: '', where: { lat: 45.68, lon: -111.04 }, now: () => night })
+  for (let i = 0; i < 40; i++) stepCamp(campIcon, r)
+  icon('campfire-window', campCells(campIcon, paintCamp(campIcon)))
+}
 
 // The showcase: every card in turn, cutting to the next. Twelve centiseconds a frame,
 // the themes' own pace, and a shared palette to keep it small.

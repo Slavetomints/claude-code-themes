@@ -1,9 +1,12 @@
 # Builds site/ with Jekyll and publishes it to GitHub Pages at claude-themes.slavetomints.com.
+# On pull requests that touch the site it only builds, so a broken page shows before main.
 name: Site
 
 on:
   push:
     branches: [main]
+    paths: ['site/**', '.github/workflows/site.yml']
+  pull_request:
     paths: ['site/**', '.github/workflows/site.yml']
   workflow_dispatch:
 
@@ -13,7 +16,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('site-pr-{0}', github.event.number) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -32,11 +35,14 @@ jobs:
       - run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
+      - name: Check the built site's links and images
+        run: bundle exec htmlproofer _site --disable-external --checks Links,Images,Scripts
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/_site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

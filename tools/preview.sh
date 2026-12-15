@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Regenerates the preview images in assets/ from the plugin's own drawing code.
-# With --gallery, also draws assets/gallery/: every weather at every light in every season.
+# Regenerates every theme's preview images in assets/<theme>/ from the plugins' own drawing code.
+# With --gallery, also draws assets/cabin-window/gallery/: every weather at every light in every season.
 # Needs Node 22.18 or newer (it runs TypeScript directly) and ImageMagick 7 (`magick`).
 set -euo pipefail
 

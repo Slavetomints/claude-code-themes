@@ -1,0 +1,20 @@
+# Weekly updates for the pinned GitHub Actions and the site's Ruby gems, grouped into one
+# pull request each.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies, ci]
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: bundler
+    directory: /site
+    schedule:
+      interval: weekly
+    labels: [dependencies, site]
+    groups:
+      gems:
+        patterns: ['*']

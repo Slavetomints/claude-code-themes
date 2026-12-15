@@ -24,8 +24,8 @@ A space station's cupola above the [Claude Code](https://claude.com/claude-code)
 
 ```
 /plugin marketplace add Slavetomints/claude-code-themes
-/plugin install space-window@claude-code-themes
-/plugin configure space-window@claude-code-themes
+/plugin install space-window@slavetomints-themes
+/plugin configure space-window@slavetomints-themes
 ```
 
 Set `weatherLocation` so your weather shows when the station passes over you. Then pick **Space Station** in `/theme`.
@@ -41,7 +41,7 @@ Set `weatherLocation` so your weather shows when the station passes over you. Th
 
 ## Privacy
 
-On top of the weather lookups every theme makes (see the [repository README](../README.md#privacy)), the station fetches two public feeds that know nothing about you: the ISS's position from `api.wheretheiss.at` each minute, and the K index from NOAA's Space Weather Prediction Center (`services.swpc.noaa.gov`) each half hour. Whether the station is near you is worked out on your machine.
+On top of the weather lookups every theme makes (see the [repository README](../README.md#privacy)), the station fetches two public feeds that know nothing about you: the ISS's position from `api.wheretheiss.at` each minute, and the K index from NOAA's Space Weather Prediction Center (`services.swpc.noaa.gov`) each half hour. These two run whenever the theme is installed and enabled, with or without a location set, and even while another theme is the one showing in `/theme`. Whether the station is near you is worked out on your machine.
 
 ## Data
 

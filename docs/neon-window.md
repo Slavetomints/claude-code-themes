@@ -24,8 +24,8 @@ An invented neon megacity, **Halcyon**, for [Claude Code](https://claude.com/cla
 
 ```
 /plugin marketplace add Slavetomints/claude-code-themes
-/plugin install neon-window@claude-code-themes
-/plugin configure neon-window@claude-code-themes
+/plugin install neon-window@slavetomints-themes
+/plugin configure neon-window@slavetomints-themes
 ```
 
 Set `weatherLocation` so the weather and the hour are yours. Then pick **Halcyon** in `/theme`.

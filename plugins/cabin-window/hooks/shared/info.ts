@@ -175,7 +175,7 @@ const WEATHER_TTL = 15 * 60_000
 const STATION_KEY = 'nwsStation'
 
 // NWS asks every client to name itself. This names the mod and nothing about whoever runs it.
-const NWS_HEADERS = { 'User-Agent': 'cabin-window (a Claude Code mod)', Accept: 'application/geo+json' }
+const NWS_HEADERS = { 'User-Agent': 'claude-code-themes (a Claude Code plugin)', Accept: 'application/geo+json' }
 
 const toF = (c: number) => Math.round((c * 9) / 5 + 32)
 

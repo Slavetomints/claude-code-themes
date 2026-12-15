@@ -3,3 +3,4 @@ plugins/*/.claude-plugin/types/
 # tools/preview.sh scratch
 tools/.build/
 tools/.heroes/
+tools/.social/
