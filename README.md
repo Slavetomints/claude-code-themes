@@ -309,14 +309,21 @@ The time of day comes from the sun's height at your `weatherLocation`, so make s
 
 ## Privacy
 
-With no location set, nothing leaves your machine. With one set:
+No accounts, no keys, no analytics, no tracking. The sun's position is worked out on your machine, and so is the campfire's whole sky: its stars, planets and Moon come from a catalog and almanac formulas built into the plugin.
 
-- the place name goes to Open-Meteo's geocoder once, to find its coordinates;
-- those coordinates go to the National Weather Service (`api.weather.gov`) to find the nearest station, and that station's latest observation is fetched every 15 minutes. Outside the US, Open-Meteo answers instead;
-- the space station also asks [wheretheiss.at](https://wheretheiss.at) where the ISS is, and NOAA's Space Weather Prediction Center for the K index;
-- the requests name the plugin and nothing about you. No accounts, no keys, no tracking.
+What does leave your machine, host by host:
 
-The sun's position is worked out on your machine, and so is the campfire's whole sky: the stars, planets and Moon come from a catalog and almanac formulas built into the plugin, with nothing fetched.
+| Host | Which themes | What is sent | When |
+| --- | --- | --- | --- |
+| `geocoding-api.open-meteo.com` | all, with a location set | the place name you typed | each time the weather refreshes (skipped if you give coordinates) |
+| `api.weather.gov` | all, with a location set | the place's coordinates, then the nearest station's id | the station lookup once per location (remembered across sessions), then the station's latest observation every 15 minutes |
+| `api.open-meteo.com` | all, with a location set | the place's coordinates | every 15 minutes outside the US, and in the US when the station didn't report a temperature |
+| `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
+| `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
+
+- With no location set, the five themes other than the Space Station send nothing at all.
+- Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
+- Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 
 ## Roadmap
 
