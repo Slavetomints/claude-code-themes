@@ -479,13 +479,13 @@ In Claude Code:
 
 ```
 /plugin marketplace add Slavetomints/claude-code-themes
-/plugin install cabin-window@claude-code-themes
+/plugin install cabin-window@slavetomints-themes
 ```
 
 Then set your location so the weather and the sun are yours:
 
 ```
-/plugin configure cabin-window@claude-code-themes
+/plugin configure cabin-window@slavetomints-themes
 ```
 
 ### The Cabin color theme

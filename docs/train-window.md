@@ -23,8 +23,8 @@ A steam train's carriage window above the [Claude Code](https://claude.com/claud
 
 ```
 /plugin marketplace add Slavetomints/claude-code-themes
-/plugin install train-window@claude-code-themes
-/plugin configure train-window@claude-code-themes
+/plugin install train-window@slavetomints-themes
+/plugin configure train-window@slavetomints-themes
 ```
 
 Set `weatherLocation` so the weather and the hour are yours. Then pick **Train** in `/theme`.

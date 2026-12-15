@@ -31,10 +31,10 @@
 
 ```sh
 claude plugin marketplace add Slavetomints/claude-code-themes
-claude plugin install campfire-window@claude-code-themes
+claude plugin install campfire-window@slavetomints-themes
 ```
 
-Then pick **Campfire** in `/theme`, and set your town with `/plugin configure campfire-window@claude-code-themes` so the weather and the sky are yours. Swap in any theme below. Install as many as you like: `/theme` switches between them.
+Then pick **Campfire** in `/theme`, and set your town with `/plugin configure campfire-window@slavetomints-themes` so the weather and the sky are yours. Swap in any theme below. Install as many as you like: `/theme` switches between them.
 
 ## The themes
 
@@ -135,29 +135,29 @@ Add the marketplace once, then install any theme. In your shell:
 
 ```sh
 claude plugin marketplace add Slavetomints/claude-code-themes
-claude plugin install cabin-window@claude-code-themes
+claude plugin install cabin-window@slavetomints-themes
 ```
 
 Or inside Claude Code:
 
 ```
 /plugin marketplace add Slavetomints/claude-code-themes
-/plugin install cabin-window@claude-code-themes
+/plugin install cabin-window@slavetomints-themes
 ```
 
 | Theme | Plugin | Pick in `/theme` |
 | --- | --- | --- |
-| Cabin | `cabin-window@claude-code-themes` | **Cabin** |
-| Chicago | `city-window@claude-code-themes` | **Chicago** |
-| Space Station | `space-window@claude-code-themes` | **Space Station** |
-| Halcyon | `neon-window@claude-code-themes` | **Halcyon** |
-| Train | `train-window@claude-code-themes` | **Train** |
-| Campfire | `campfire-window@claude-code-themes` | **Campfire** |
+| Cabin | `cabin-window@slavetomints-themes` | **Cabin** |
+| Chicago | `city-window@slavetomints-themes` | **Chicago** |
+| Space Station | `space-window@slavetomints-themes` | **Space Station** |
+| Halcyon | `neon-window@slavetomints-themes` | **Halcyon** |
+| Train | `train-window@slavetomints-themes` | **Train** |
+| Campfire | `campfire-window@slavetomints-themes` | **Campfire** |
 
 Want them all?
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window; do claude plugin install $t@claude-code-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window; do claude plugin install $t@slavetomints-themes; done
 ```
 
 A theme starts drawing in your next session, or right away after `/reload-plugins`.
@@ -169,7 +169,7 @@ Useful if you want to change things or follow the latest work:
 ```sh
 git clone https://github.com/Slavetomints/claude-code-themes.git
 claude plugin marketplace add ./claude-code-themes
-claude plugin install cabin-window@claude-code-themes
+claude plugin install cabin-window@slavetomints-themes
 ```
 
 A plugin installed from a local folder is read from that folder, so after a `git pull` or an edit, run `/reload-plugins` in Claude Code to pick up the change.
@@ -181,7 +181,7 @@ A plugin installed from a local folder is read from that folder, so after a `git
 So the weather, the sun (and the campfire's stars) are yours:
 
 ```
-/plugin configure cabin-window@claude-code-themes
+/plugin configure cabin-window@slavetomints-themes
 ```
 
 Set **weatherLocation** to your town, like `Bozeman, Montana`, or to coordinates like `45.68,-111.04`. The part after the comma picks among towns with the same name. You can set the other [options](#options) here too. Each theme keeps its own settings, so set it for each theme you install.
@@ -191,7 +191,7 @@ The same settings live in `~/.claude/settings.json`, if you'd rather edit them t
 ```json
 {
   "pluginConfigs": {
-    "cabin-window@claude-code-themes": {
+    "cabin-window@slavetomints-themes": {
       "options": {
         "weatherLocation": "Bozeman, Montana",
         "temperatureUnit": "F",
@@ -219,7 +219,7 @@ Set **title** to put your own name in big pixel letters across the welcome card.
 | See the welcome card again | `/welcome` |
 | Switch themes | `/theme` |
 | Pick up changes after an edit or a `git pull` | `/reload-plugins` |
-| Change your location, units or title | `/plugin configure <theme>@claude-code-themes` |
+| Change your location, units or title | `/plugin configure <theme>@slavetomints-themes` |
 | Preview any weather or time of day | set the `weather` or `timeOfDay` option, then set it back to `auto` |
 | Pin a season | set the `season` option |
 | Hold the animation still | turn on reduced motion in Claude Code's settings |
@@ -244,15 +244,15 @@ The city and neon themes also have `city`: `chicago` for the city (more to come)
 Update the marketplace and a theme:
 
 ```sh
-claude plugin marketplace update claude-code-themes
-claude plugin update cabin-window@claude-code-themes
+claude plugin marketplace update slavetomints-themes
+claude plugin update cabin-window@slavetomints-themes
 ```
 
 Remove a theme, and the marketplace if you're done with it:
 
 ```sh
-claude plugin uninstall cabin-window@claude-code-themes
-claude plugin marketplace remove claude-code-themes
+claude plugin uninstall cabin-window@slavetomints-themes
+claude plugin marketplace remove slavetomints-themes
 ```
 
 If you were using its color theme, pick another in `/theme` first; you can then delete its file from `~/.claude/themes/`.
