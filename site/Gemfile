@@ -1,0 +1,10 @@
+source "https://rubygems.org"
+
+gem "jekyll", "~> 4.4"
+gem "webrick"
+
+# Ruby 3.4 no longer bundles these; Jekyll and its template engine still need them.
+gem "bigdecimal"
+gem "csv"
+gem "base64"
+gem "logger"

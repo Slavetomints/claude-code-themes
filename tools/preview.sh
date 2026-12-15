@@ -33,4 +33,8 @@ copy space-window
 node "$here/space.ts"
 copy neon-window
 node "$here/neon.ts"
+copy train-window
+node "$here/train.ts"
+copy campfire-window
+node "$here/campfire.ts"
 rm -rf "$build"

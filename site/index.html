@@ -1,0 +1,124 @@
+---
+layout: default
+---
+{%- assign repo = site.repo -%}
+{%- assign market = site.marketplace -%}
+
+<header class="hero">
+  <div class="hero-text">
+    <h1>claude-code-themes</h1>
+    <p class="lede">Pixel-art themes for <a href="https://claude.com/claude-code">Claude Code</a> that follow the real world: the season, where the sun is right now, and the weather outside your door.</p>
+    <p class="sub">A living window above your prompt, a welcome card at the start of every session, and a terminal color theme to match. It only storms on screen when it's storming outside.</p>
+    <div class="cmd">
+      <span class="cmd-label">Add the themes</span>
+      <code>claude plugin marketplace add {{ repo }}</code>
+      <button class="copy" data-copy="claude plugin marketplace add {{ repo }}">copy</button>
+    </div>
+    <p class="links"><a href="https://github.com/{{ repo }}">GitHub</a> · <a href="#themes">The themes</a> · <a href="#how">How it works</a></p>
+  </div>
+  <div class="rotator" aria-roledescription="carousel" aria-label="The themes">
+    <div class="slides">
+      {%- for t in site.data.themes %}
+      <img class="slide{% if forloop.first %} on{% endif %}" src="{{ '/assets/img/rotate-' | append: t.plugin | append: '.png' | relative_url }}" alt="The {{ t.name }} theme's welcome card" data-name="{{ t.name }}" data-accent="{{ t.accent }}" data-link="#{{ t.plugin }}">
+      {%- endfor %}
+    </div>
+    <div class="rotator-bar">
+      <a class="slide-name" href="#{{ site.data.themes[0].plugin }}" style="color: {{ site.data.themes[0].accent }}">{{ site.data.themes[0].name }}</a>
+      <div class="dots">
+        {%- for t in site.data.themes %}
+        <button class="dot{% if forloop.first %} on{% endif %}" aria-label="Show {{ t.name }}"></button>
+        {%- endfor %}
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="themes" class="themes">
+    {%- for t in site.data.themes %}
+    <article class="theme" id="{{ t.plugin }}" style="--accent: {{ t.accent }}">
+      <div class="theme-head">
+        <h2>{{ t.name }}</h2>
+        <p class="tagline">{{ t.tagline }}</p>
+      </div>
+      <img class="theme-hero" src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} welcome card" loading="lazy">
+      <div class="theme-body">
+        <ul>
+          {%- for p in t.points %}
+          <li>{{ p }}</li>
+          {%- endfor %}
+        </ul>
+        <div class="cmd">
+          <span class="cmd-label">Install, in your shell</span>
+          <code>claude plugin marketplace add {{ repo }} &amp;&amp; claude plugin install {{ t.plugin }}@{{ market }}</code>
+          <button class="copy" data-copy="claude plugin marketplace add {{ repo }} &amp;&amp; claude plugin install {{ t.plugin }}@{{ market }}">copy</button>
+        </div>
+        <div class="cmd">
+          <span class="cmd-label">Or inside Claude Code</span>
+          <code>/plugin install {{ t.plugin }}@{{ market }}</code>
+          <button class="copy" data-copy="/plugin install {{ t.plugin }}@{{ market }}">copy</button>
+        </div>
+        <p class="then">Then pick <strong>{{ t.color }}</strong> in <code>/theme</code>.</p>
+      </div>
+      <img class="theme-shot" src="{{ '/assets/img/' | append: t.shot | relative_url }}" alt="{{ t.shot_alt }}" loading="lazy">
+    </article>
+    {%- endfor %}
+  </section>
+
+  <section class="all">
+    <h2>Want them all?</h2>
+    <p>Install every theme, then switch between them with <code>/theme</code>.</p>
+    {%- capture all -%}claude plugin marketplace add {{ repo }} && for t in{% for t in site.data.themes %} {{ t.plugin }}{% endfor %}; do claude plugin install $t@{{ market }}; done{%- endcapture -%}
+    <div class="cmd">
+      <span class="cmd-label">Every theme, in your shell</span>
+      <code>{{ all | xml_escape }}</code>
+      <button class="copy" data-copy="{{ all | xml_escape }}">copy</button>
+    </div>
+  </section>
+
+  <section id="how" class="how">
+    <h2>How it works</h2>
+    <div class="grid">
+      <div>
+        <h3>Real weather</h3>
+        <p>Set your town once with <code>/plugin configure</code>. The National Weather Service reports what it's doing outside (Open-Meteo outside the US), checked every 15 minutes. Rain, sleet, hail, snow, fog, smoke, thunderstorms, even a funnel cloud: each has its own look.</p>
+      </div>
+      <div>
+        <h3>The real sun</h3>
+        <p>Dawn, day, dusk and night come from the sun's actual height where you are. The stars come out, the windows light up, and the seasons turn with the calendar for your hemisphere.</p>
+      </div>
+      <div>
+        <h3>Switch with /theme</h3>
+        <p>Install as many as you like. Each theme draws only while its own color theme is picked, so <code>/theme</code> is the switch. <code>/welcome</code> brings the welcome card back any time.</p>
+      </div>
+      <div>
+        <h3>Private by design</h3>
+        <p>No accounts, no keys, no tracking. With no location set, nothing leaves your machine. With one, only the place name and its coordinates go to public weather services.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="setup">
+    <h2>Set your location</h2>
+    <p>So the weather and the sun are yours:</p>
+    <div class="cmd">
+      <span class="cmd-label">Inside Claude Code</span>
+      <code>/plugin configure cabin-window@{{ market }}</code>
+      <button class="copy" data-copy="/plugin configure cabin-window@{{ market }}">copy</button>
+    </div>
+    <p class="fine">Swap in the theme you installed. Your terminal needs true color and should draw block characters itself: Alacritty, kitty, WezTerm, Ghostty, foot and iTerm2 all do.</p>
+  </section>
+
+  <section class="coming">
+    <h2>On the way</h2>
+    <ul>
+      {%- for c in site.data.coming %}
+      <li>{{ c }}</li>
+      {%- endfor %}
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Made by <a href="https://slavetomints.com">Slavetomints</a>. MIT licensed. <a href="https://github.com/{{ repo }}">Source on GitHub</a>.</p>
+</footer>

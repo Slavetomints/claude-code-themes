@@ -24,6 +24,16 @@
       "name": "neon-window",
       "source": "./plugins/neon-window",
       "description": "A neon megacity's skyline from a high floor, and its rain-slick main street on the welcome card, following your real weather and hour"
+    },
+    {
+      "name": "train-window",
+      "source": "./plugins/train-window",
+      "description": "A train window with the country sliding past: fields, forests, villages, rivers, stations and tunnels, through the seasons and your real weather"
+    },
+    {
+      "name": "campfire-window",
+      "source": "./plugins/campfire-window",
+      "description": "A camp under the real night sky: the stars, planets and Moon where they truly are for your location, shooting stars and a campfire, through the seasons and your real weather"
     }
   ]
 }

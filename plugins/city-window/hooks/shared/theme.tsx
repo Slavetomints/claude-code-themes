@@ -58,7 +58,8 @@ export type ThemeSpec = {
     rows: (columns: number) => number
     /** Narrowest terminal the art draws in. */
     minColumns: number
-    make: (columns: number, rows: number, title: string, season: Season, cond: Conditions) => Drawing
+    /** `where` is the weather location's coordinates, when set. */
+    make: (columns: number, rows: number, title: string, season: Season, cond: Conditions, where?: Where) => Drawing
   }
 }
 
@@ -105,14 +106,60 @@ type State = {
   timeOption: unknown
   title: string
   spec: ThemeSpec
+  /** Whether this theme is the one showing: its color theme is picked in /theme. */
+  isActive: boolean
+}
+
+/**
+ * Every theme in this collection, by plugin, with the color themes it writes. /theme picks
+ * which one shows: each theme draws only while one of its own color themes is picked.
+ */
+const COLOR_THEMES: Record<string, readonly string[]> = {
+  'cabin-window': ['cabin'],
+  'city-window': ['chicago'],
+  'space-window': ['space-station'],
+  'neon-window': ['halcyon'],
+  'train-window': ['train'],
+  'lighthouse-window': ['lighthouse'],
+  'campfire-window': ['campfire'],
+}
+const MARKETPLACE = '@claude-code-themes'
+
+/**
+ * Whether `spec`'s theme should show. Its own color theme picked: yes. Another enabled
+ * theme's: no. A color theme from anywhere else (or from a theme that isn't enabled): the
+ * first of this collection's enabled themes shows, so there's always exactly one view.
+ */
+const isShowing = (settings: Record<string, unknown>, spec: ThemeSpec) => {
+  const theme = settings.theme
+  if (theme === `custom:${spec.colorTheme.slug}`) return true
+  const enabled = Object.entries((settings.enabledPlugins ?? {}) as Record<string, unknown>)
+    .filter(([id, on]) => on === true && id.endsWith(MARKETPLACE))
+    .map(([id]) => id.slice(0, -MARKETPLACE.length))
+    .sort()
+  // Another theme's color theme, and that theme is enabled: it shows, this one doesn't.
+  const owner = Object.entries(COLOR_THEMES).find(([, slugs]) => slugs.some(slug => theme === `custom:${slug}`))?.[0]
+  if (owner && owner !== spec.plugin && enabled.includes(owner)) return false
+  return enabled.length === 0 || !enabled.includes(spec.plugin) || enabled[0] === spec.plugin
+}
+
+/** Re-reads whether this theme is showing; redraws when that changed. */
+async function checkShowing($: EngineInterface, st: State) {
+  const showing = isShowing(await $.settings.read(), st.spec)
+  if (showing === st.isActive) return
+  st.isActive = showing
+  $.ui.invalidate('ui.render')
 }
 
 // One timer drives both the window band and the welcome card.
 function startClock($: EngineInterface, st: State) {
   if (st.isAnimating) return
   st.isAnimating = true
+  let frames = 0
   $.clock.every(FRAME_MS, () => {
-    if (st.isStill) return
+    // Every couple of seconds: has /theme picked another theme, or this one?
+    if (++frames % 16 === 0) void checkShowing($, st)
+    if (st.isStill || !st.isActive) return
     const view = st.view
     if (view && !st.isBandHidden) {
       view.drawing.step()
@@ -241,6 +288,7 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     timeOption: options.timeOfDay,
     title: typeof options.title === 'string' && options.title.trim() ? options.title.trim() : spec.defaultTitle,
     spec,
+    isActive: true,
   }
   st.cond = readConditions(st)
 
@@ -248,7 +296,12 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
   on('session.start', async ($, e, next) => {
     const result = await next(e)
     if (e.surface !== 'terminal' || !e.isInteractive) return result
-    await $.command.register({ name: 'welcome', description: 'Show the welcome card again' })
+    // Every theme in the collection offers /welcome; whichever is showing answers it.
+    try {
+      await $.command.register({ name: 'welcome', description: 'Show the welcome card again' })
+    } catch {
+      // Another theme of the collection registered it first.
+    }
 
     const [version, model, home, settings] = await Promise.all([
       $.session.version(),
@@ -268,8 +321,10 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     // The season needs the weather location's hemisphere; the color theme follows it.
     st.season = resolveSeason(options.season, st.info.weather?.lat)
     await wearSeason($, home, spec, st.season)
-    await $.ui.place({ id: CARD_ID })
+    st.isActive = isShowing(settings, spec)
+    if (st.isActive) await $.ui.place({ id: CARD_ID })
     startInfoClock($, st)
+    startClock($, st)
     void startLive($, st)
     if (updateConditions(st)) $.ui.invalidate('ui.render')
 
@@ -278,7 +333,8 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
 
   // /welcome puts a fresh card at the end of the conversation, for after a /clear or a long scroll.
   let shown = 0
-  on('command.run', { command: 'welcome' }, async $ => {
+  on('command.run', { command: 'welcome' }, async ($, e, next) => {
+    if (!st.isActive) return next(e)
     shown++
     await $.ui.place({ id: `${CARD_ID}-${shown}` })
     return { text: 'Welcome card below.' }
@@ -307,9 +363,12 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
   on('ui.render', { component: 'Placed' }, async ($, e, next) => {
     const id = e.props.id
     if (id !== CARD_ID && !(typeof id === 'string' && id.startsWith(`${CARD_ID}-`))) return next(e)
-    if (e.surface !== 'terminal') return next(e)
+    // Only this plugin's own cards, and only while its theme is showing.
+    if (e.surface !== 'terminal' || (e.props.plugin !== undefined && e.props.plugin !== spec.plugin)) return next(e)
 
     const settings = await $.settings.read()
+    st.isActive = isShowing(settings, spec)
+    if (!st.isActive) return next(e)
     st.isStill = settings.prefersReducedMotion === true
     st.season = resolveSeason(st.seasonOption, st.info.weather?.lat)
     // Null while scrolled out of view: the art stops animating there.
@@ -318,10 +377,11 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
 
     const columns = Math.min(512, (e.viewport?.columns ?? 120) - 1)
     const hasArt = columns >= spec.card.minColumns
-    const cardKey = `${st.season}/${conditionsKey(st.cond)}`
+    const where = st.info.weather ? { lat: st.info.weather.lat, lon: st.info.weather.lon } : undefined
+    const cardKey = `${st.season}/${conditionsKey(st.cond)}/${where ? `${where.lat},${where.lon}` : ''}`
     if (hasArt && (st.card?.columns !== columns || st.cardKey !== cardKey)) {
       st.cardKey = cardKey
-      st.card = spec.card.make(columns, spec.card.rows(columns), st.title, st.season, st.cond)
+      st.card = spec.card.make(columns, spec.card.rows(columns), st.title, st.season, st.cond, where)
       st.cardCells = st.card.cells()
     }
     if (!hasArt) st.card = undefined
@@ -477,6 +537,11 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
 
     // Read every draw, so turning reduced motion on mid-session takes effect.
     const settings = await $.settings.read()
+    st.isActive = isShowing(settings, spec)
+    if (!st.isActive) {
+      st.view = undefined
+      return below
+    }
     st.isStill = settings.prefersReducedMotion === true
     st.season = resolveSeason(st.seasonOption, st.info.weather?.lat)
     st.isBandHidden = e.props.isCollapsed
@@ -490,9 +555,9 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
       return below
     }
 
-    const key = `${st.season}/${conditionsKey(st.cond)}`
+    const w = st.info.weather
+    const key = `${st.season}/${conditionsKey(st.cond)}/${w ? `${w.lat},${w.lon}` : ''}`
     if (st.view?.requestId !== e.requestId || st.view.columns !== columns || st.view.rows !== rows || st.view.key !== key) {
-      const w = st.info.weather
       const drawing = spec.view(columns, rows, st.season, st.cond, w ? { lat: w.lat, lon: w.lon } : undefined)
       st.view = { requestId: e.requestId, columns, rows, key, drawing, cells: drawing.cells() }
     }

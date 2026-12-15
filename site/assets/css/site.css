@@ -1,0 +1,123 @@
+:root {
+  --bg: #0b0a12;
+  --bg-2: #14121e;
+  --panel: #1a1726;
+  --line: #2c2840;
+  --text: #ece8f4;
+  --dim: #9a94ae;
+  --pink: #ff79c6;
+  --violet: #bd93f9;
+  --accent: var(--pink);
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: radial-gradient(1200px 600px at 70% -10%, #2a1438 0%, transparent 60%), var(--bg);
+  color: var(--text);
+  font: 16px/1.6 Inter, system-ui, sans-serif;
+}
+
+a { color: var(--violet); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3 { font-family: Silkscreen, monospace; font-weight: 400; line-height: 1.15; letter-spacing: 0.02em; }
+
+img { display: block; max-width: 100%; image-rendering: pixelated; }
+
+code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.9em; }
+
+/* The top: the cabin at night, and the pitch. */
+.hero {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 16px 24px;
+  display: grid;
+  gap: 32px;
+}
+
+/* The hero cycles through every theme's welcome card. */
+.rotator { border-radius: var(--radius); border: 1px solid var(--line); box-shadow: 0 20px 60px #0008; overflow: hidden; background: #05040a; }
+.slides { position: relative; aspect-ratio: 560 / 160; }
+.slide { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms ease; }
+.slide.on { opacity: 1; }
+.rotator-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--bg-2); }
+.slide-name { font-family: Silkscreen, monospace; font-size: 18px; }
+.dots { display: flex; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 2px; border: 0; padding: 0; background: var(--line); cursor: pointer; }
+.dot.on { background: var(--text); }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+.hero h1 { font-size: clamp(28px, 5.5vw, 60px); overflow-wrap: anywhere; margin: 0 0 12px; background: linear-gradient(90deg, var(--pink), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lede { font-size: 1.2em; margin: 0 0 8px; }
+.sub { color: var(--dim); margin: 0 0 20px; }
+.links { color: var(--dim); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+/* A command to copy. */
+.cmd {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+.cmd-label { grid-column: 1 / -1; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.cmd code { overflow-x: auto; white-space: nowrap; color: #f4f0ff; padding-bottom: 2px; }
+.copy {
+  font: 600 0.8em Inter, sans-serif;
+  color: var(--bg);
+  background: var(--accent);
+  border: 0;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.copy.done { background: #6ee7a0; }
+
+/* Each theme. */
+.themes { display: grid; gap: 40px; padding: 24px 0; }
+.theme {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: grid;
+}
+.theme-head { padding: 20px 20px 12px; }
+.theme h2 { margin: 0; font-size: 32px; color: var(--accent); }
+.tagline { margin: 4px 0 0; color: var(--dim); }
+.theme-hero { width: 100%; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.theme-body { padding: 16px 20px; }
+.theme-body ul { margin: 0 0 8px; padding-left: 20px; }
+.theme-body li { margin: 4px 0; }
+.then { color: var(--dim); margin: 8px 0 0; }
+.then strong { color: var(--text); }
+.theme-shot { width: 100%; border-top: 1px solid var(--line); }
+
+@media (min-width: 860px) {
+  .hero { padding-top: 72px; }
+  .theme { grid-template-columns: 1fr 1fr; }
+  .theme-head { grid-column: 1 / -1; }
+  .theme-hero { grid-column: 1 / -1; }
+  .theme-shot { border-top: 0; border-left: 1px solid var(--line); align-self: stretch; object-fit: cover; height: 100%; }
+}
+
+section h2 { font-size: 28px; margin: 0 0 8px; }
+.all, .how, .setup, .coming { padding: 32px 0; border-top: 1px solid var(--line); }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 16px; }
+.grid h3 { font-size: 18px; margin: 0 0 6px; color: var(--pink); }
+.grid p { margin: 0; color: var(--dim); }
+.fine { color: var(--dim); font-size: 0.9em; }
+.coming ul { columns: 2 220px; padding-left: 20px; color: var(--dim); }
+
+footer { max-width: 1100px; margin: 0 auto; padding: 32px 16px 48px; color: var(--dim); border-top: 1px solid var(--line); font-size: 0.9em; }

@@ -25,6 +25,8 @@ Pixel-art themes for [Claude Code](https://claude.com/claude-code) that follow t
 | **Cabin** (`cabin-window`) | A window above the prompt looking out on a lake in the woods, and a log cabin on the welcome card. Ducks in spring, a rowboat in summer, falling leaves in autumn, a frozen lake in winter. | [docs/cabin-window.md](docs/cabin-window.md) |
 | **Space Station** (`space-window`) | A space station's cupola looking down at the Earth wherever the real ISS is right now: the terminator sweeping by every 45 minutes, city lights and lightning on the night side, the aurora as bright as tonight's K index, and your own weather when the station passes over you. The station itself on the welcome card. | [docs/space-window.md](docs/space-window.md) |
 | **Neon City** (`neon-window`) | An invented neon megacity, Halcyon: its skyline from a high floor, glowing signs, holographic billboards, flying cars and searchlights in the smog, and the whole megacity on the welcome card: a megastructure, a holographic jellyfish, an airship, light trails and a channel mirroring it all. | [docs/neon-window.md](docs/neon-window.md) |
+| **Train** (`train-window`) | A steam train's carriage window with rolling country sliding past in layers: patchwork hills, forests, stone villages, river bridges, stations and cobblestone tunnels. A steam locomotive crossing a viaduct on the welcome card. | [docs/train-window.md](docs/train-window.md) |
+| **Campfire** (`campfire-window`) | A camp under the real night sky: every star to magnitude 5, the planets and the Moon at its true phase exactly where they stand right now for your location, the Milky Way on a dark night, and shooting stars (dozens more on the big meteor showers' peak nights). The whole horizon around the camp above the prompt; a clearing in the mountains with a tent and the constellations traced across the sky on the welcome card. The fire sputters in the rain and smolders in a downpour. | [docs/campfire-window.md](docs/campfire-window.md) |
 | **City** (`city-window`) | A high-rise window looking out at a city skyline, Chicago first: Willis Tower and the Hancock, the L, Lake Michigan and the Navy Pier wheel. Windows light up after dark, beacons blink, and low cloud swallows the towers on gloomy days. | [docs/city-window.md](docs/city-window.md) |
 
 More are on the way; see the [roadmap](#roadmap).
@@ -38,7 +40,7 @@ More are on the way; see the [roadmap](#roadmap).
 - **The four seasons**, from the calendar for your hemisphere: south of the equator, January is summer (or pin one with the `season` option).
 - **The time of day** from the sun's real position at your location: dawn, day, dusk and night. At night the stars come out and the lights come on.
 - **Live weather** from the National Weather Service (Open-Meteo outside the US), checked every 15 minutes. Every condition NWS reports has a look of its own: rain on the glass, snow piling in the pane corners, lightning bolts, fog that swallows the distance, smoke that turns the sun red, a funnel cloud on the horizon. Nothing is made up: it only storms on screen when it is storming outside.
-- **A terminal color theme for the place** (**Cabin**, **Chicago**) whose colors change with the season by themselves.
+- **A terminal color theme for the place** (**Cabin**, **Chicago**, **Campfire** and the rest) whose colors change with the season by themselves. With several themes installed, `/theme` switches between them.
 
 ![Every weather on one sheet](assets/cabin-window/weather.png)
 
@@ -60,7 +62,7 @@ In Claude Code, add this repository as a plugin marketplace, then install the th
 /plugin install cabin-window@claude-code-themes
 ```
 
-For another theme, install `city-window`, `space-window` or `neon-window` (each `@claude-code-themes`) instead. Install one theme at a time: each draws its own view above the prompt.
+For another theme, install `city-window`, `space-window`, `neon-window`, `train-window` or `campfire-window` (each `@claude-code-themes`) instead, or as well: install as many as you like, and `/theme` picks which one shows (each theme draws only while its own color theme is picked).
 
 Or from your shell:
 
@@ -113,7 +115,7 @@ The same settings live in `~/.claude/settings.json`, if you'd rather edit them t
 
 ### 2. Pick the color theme (optional)
 
-Each theme comes with a terminal color theme named for its place: **Cabin** for the cabin, **Chicago** for the city, **Space Station** for the station, **Halcyon** for the neon city. Open `/theme` and pick it once. Its colors follow the season by themselves: the plugin rewrites it at the start of a session when the season has turned (December, March, June and September), so there is nothing to switch. The file lives in `~/.claude/themes/` (`cabin.json`, `chicago.json`); a theme only appears in `/theme` after its plugin has started once.
+Each theme comes with a terminal color theme named for its place: **Cabin** for the cabin, **Chicago** for the city, **Space Station** for the station, **Halcyon** for the neon city, **Train** for the train, **Campfire** for the campfire. Open `/theme` and pick it once; with several themes installed, picking one in `/theme` is how you switch between them. Its colors follow the season by themselves: the plugin rewrites it at the start of a session when the season has turned (December, March, June and September), so there is nothing to switch. The file lives in `~/.claude/themes/` (`cabin.json`, `chicago.json`); a theme only appears in `/theme` after its plugin has started once.
 
 ### 3. Make it yours (optional)
 
@@ -188,7 +190,7 @@ With no location set, nothing leaves your machine. With one set:
 - those coordinates go to the National Weather Service (`api.weather.gov`) to find the nearest station, and that station's latest observation is fetched every 15 minutes. Outside the US, Open-Meteo answers instead;
 - the requests name the plugin and nothing about you. No accounts, no keys, no tracking.
 
-The sun's position is worked out on your machine.
+The sun's position is worked out on your machine, and so is the campfire's whole sky: the stars, planets and Moon come from a catalog and almanac formulas built into the plugin, with nothing fetched.
 
 ## Roadmap
 
@@ -196,9 +198,6 @@ The sun's position is worked out on your machine.
 - **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
 - **Lighthouse** on a rocky coast, its beam sweeping the night.
 - **Japanese garden**: sakura in spring, maples in autumn, a koi pond, snow on a stone lantern.
-- **Campfire** under the real night sky for your location.
-- **Train window**, the country sliding past.
-- **Space station window**, Earth turning below.
 
 ## Development
 
@@ -227,3 +226,5 @@ To try your changes live, install from your clone (see [From a local clone](#fro
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The campfire's star catalog and constellation figures come from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD-3-Clause, full text in [plugins/campfire-window/STARS-LICENSE](plugins/campfire-window/STARS-LICENSE)), whose stars are from the Yale Bright Star Catalogue; `tools/build-sky.py` rebuilds them.

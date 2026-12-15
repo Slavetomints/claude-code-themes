@@ -1,0 +1,12 @@
+title: claude-code-themes
+description: Pixel-art themes for Claude Code that follow the real season, the sun and the weather outside your door.
+repo: Slavetomints/claude-code-themes
+marketplace: claude-code-themes
+url: "https://claude-themes.slavetomints.com"
+baseurl: ""
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .bundle
+  - README.md

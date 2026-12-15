@@ -1,0 +1,80 @@
+# Every theme on the site, in the order shown. `plugin` is what you install; `color` is the
+# color theme to pick in /theme.
+
+- name: Cabin
+  plugin: cabin-window
+  color: Cabin
+  accent: "#ff79c6"
+  tagline: A lake in the woods, and the cabin on its shore.
+  hero: cabin-hero.png
+  shot: cabin-window.png
+  shot_alt: The cabin's window through the four seasons
+  points:
+    - A window above the prompt onto pines, a lake and a beach, with a candle on the sill at night
+    - Ducks in spring, a rowboat in summer, leaves on the water in autumn, the lake frozen in winter
+    - A log cabin on the welcome card, snow on the roof and a wreath on the door when it's cold
+
+- name: Chicago
+  plugin: city-window
+  color: Chicago
+  accent: "#7fc4f0"
+  tagline: The skyline from a high-rise, west of the Loop.
+  hero: city-hero.png
+  shot: city-window.png
+  shot_alt: Chicago's skyline through the seasons
+  points:
+    - Willis Tower, the Hancock, Trump Tower, Aon, St. Regis and Marina City
+    - The L on its elevated track, Lake Michigan icing over in winter, Navy Pier's wheel lit at night
+    - Windows lighting up after dark, beacons blinking, sailboats and Navy Pier fireworks in summer
+
+- name: Space Station
+  plugin: space-window
+  color: Space Station
+  accent: "#e8b048"
+  tagline: The Earth from the cupola, wherever the real ISS is right now.
+  hero: space-hero.png
+  shot: space-window.png
+  shot_alt: Daylight over the Pacific, sunrise over Africa, night over the US, aurora, a storm
+  points:
+    - Follows the real International Space Station, with a sunrise or sunset every 45 minutes
+    - City lights and lightning on the night side, aurora as bright as tonight's K index
+    - Your own weather below when the station passes over you; the ISS itself on the welcome card
+
+- name: Halcyon
+  plugin: neon-window
+  color: Halcyon
+  accent: "#ff2a8a"
+  tagline: An invented neon megacity, from a high floor.
+  hero: neon-hero.png
+  shot: neon-window.png
+  shot_alt: Halcyon in rain, a thunderstorm, snow, fog, smoke and a clear night
+  points:
+    - Neon trim, stacked signs, holo-billboards, sky-bridges, flying cars and searchlights in the smog
+    - A megastructure, a holographic jellyfish and an airship across the welcome card's panorama
+    - Rain catches the neon; by day the city goes gray and smoggy with only the billboards running
+
+- name: Train
+  plugin: train-window
+  color: Train
+  accent: "#d8a84a"
+  tagline: Rolling country from a steam train's carriage window.
+  hero: train-hero.png
+  shot: train-window.png
+  shot_alt: Summer fields, an autumn forest, a village at night, a stone bridge, a station, a tunnel
+  points:
+    - Patchwork hills, forests, stone villages, river bridges, stations and cobblestone tunnels
+    - Rain streaking backwards across the glass, snow flying past sideways
+    - A steam locomotive crossing a stone viaduct on the welcome card
+
+- name: Campfire
+  plugin: campfire-window
+  color: Campfire
+  accent: "#ffa04a"
+  tagline: A camp under the real night sky, wherever you are.
+  hero: campfire-hero.png
+  shot: campfire-window.png
+  shot_alt: The whole horizon around the camp at night, through the four seasons
+  points:
+    - Every star to magnitude 5, the planets and the Moon at its true phase, exactly where they stand over you right now
+    - The Milky Way on dark nights, and shooting stars, by the dozen on the big meteor showers' peak nights
+    - A fire that throws sparks and lights the ground, sputters in the rain and smolders in a downpour
