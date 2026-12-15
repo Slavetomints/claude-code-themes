@@ -1,13 +1,115 @@
+<div align="center">
+
+<a href="https://claude-themes.slavetomints.com"><img src="assets/showcase/showcase.gif" alt="Every theme's welcome card in turn: a snowy cabin, Chicago at night, the space station at sunrise, the neon city Halcyon in the rain, a steam train on a viaduct, and a campfire under the Milky Way" width="100%"></a>
+
 # claude-code-themes
 
-Pixel-art themes for [Claude Code](https://claude.com/claude-code) that follow the real world: the season, where the sun is right now, and the weather outside your door.
+**Pixel-art themes for [Claude Code](https://claude.com/claude-code) that follow the real world:**<br>
+**the season, where the sun is right now, and the weather outside your door.**
 
-![A snowy night at the cabin](assets/cabin-window/hero.png)
+[![Themes](https://img.shields.io/badge/themes-6-ff79c6?style=for-the-badge)](#the-themes)
+[![Claude Code plugins](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-d97757?style=for-the-badge)](#install)
+[![Site](https://img.shields.io/badge/site-claude--themes.slavetomints.com-ffa04a?style=for-the-badge)](https://claude-themes.slavetomints.com)
+[![License](https://img.shields.io/github/license/Slavetomints/claude-code-themes?style=for-the-badge&color=6ee7a0)](LICENSE)
 
-- [Themes](#themes)
-- [What every theme does](#what-every-theme-does)
+[![Live weather](https://img.shields.io/badge/weather-live%20from%20NWS-7fc4f0?style=flat-square)](#privacy)
+[![24 weathers](https://img.shields.io/badge/weathers-24%2C%20each%20its%20own%20look-8ab8e0?style=flat-square)](#options)
+[![Real sky](https://img.shields.io/badge/sky-real%20stars%2C%20moon%20%26%20ISS-9ab0e8?style=flat-square)](docs/campfire-window.md)
+[![True color](https://img.shields.io/badge/pixels-true%20color-bd93f9?style=flat-square)](#requirements)
+[![No keys](https://img.shields.io/badge/API%20keys-none-6ee7a0?style=flat-square)](#privacy)
+[![No tracking](https://img.shields.io/badge/tracking-none-6ee7a0?style=flat-square)](#privacy)
+[![Stars](https://img.shields.io/github/stars/Slavetomints/claude-code-themes?style=flat-square&color=ffd27a)](https://github.com/Slavetomints/claude-code-themes/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/Slavetomints/claude-code-themes?style=flat-square&color=e8b048)](https://github.com/Slavetomints/claude-code-themes/commits/main)
+
+[**The themes**](#the-themes) · [**Install**](#install) · [**What they do**](#what-every-theme-does) · [**Set up**](#setting-up) · [**Options**](#options) · [**Site**](https://claude-themes.slavetomints.com)
+
+</div>
+
+---
+
+## Quick start
+
+```sh
+claude plugin marketplace add Slavetomints/claude-code-themes
+claude plugin install campfire-window@claude-code-themes
+```
+
+Then pick **Campfire** in `/theme`, and set your town with `/plugin configure campfire-window@claude-code-themes` so the weather and the sky are yours. Swap in any theme below. Install as many as you like: `/theme` switches between them.
+
+## The themes
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/cabin-window.md"><img src="assets/showcase/cabin-window.png" alt="The cabin's welcome card on a snowy night" width="100%"></a>
+<h3>Cabin</h3>
+<p>A window onto a lake in the woods, and a log cabin on the welcome card. Ducks in spring, a rowboat in summer, falling leaves in autumn, the lake frozen in winter, a candle on the sill at night.</p>
+<p><code>cabin-window</code> · <a href="docs/cabin-window.md">docs</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="docs/city-window.md"><img src="assets/showcase/city-window.png" alt="Chicago's skyline at night" width="100%"></a>
+<h3>Chicago</h3>
+<p>The skyline from a high-rise: Willis Tower, the Hancock, Trump Tower and Marina City, the L on its tracks, Lake Michigan icing over, Navy Pier's wheel and its summer fireworks. More cities to come.</p>
+<p><code>city-window</code> · <a href="docs/city-window.md">docs</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/space-window.md"><img src="assets/showcase/space-window.png" alt="The ISS over the Earth at sunrise" width="100%"></a>
+<h3>Space Station</h3>
+<p>The Earth from the cupola, wherever the <b>real ISS</b> is right now: a sunrise every 45 minutes, city lights and lightning on the night side, the aurora as bright as tonight's K index, your own weather when it passes over you.</p>
+<p><code>space-window</code> · <a href="docs/space-window.md">docs</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="docs/neon-window.md"><img src="assets/showcase/neon-window.png" alt="Halcyon, a neon megacity in the rain" width="100%"></a>
+<h3>Halcyon</h3>
+<p>An invented neon megacity from a high floor: stacked signs, holo-billboards, flying cars and searchlights in the smog, and on the card a megastructure, a holographic jellyfish and an airship over the water.</p>
+<p><code>neon-window</code> · <a href="docs/neon-window.md">docs</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/train-window.md"><img src="assets/showcase/train-window.png" alt="A steam train crossing a stone viaduct at dusk" width="100%"></a>
+<h3>Train</h3>
+<p>A steam train's carriage window with rolling country sliding past in layers: patchwork hills, forests, stone villages, river bridges, stations and cobblestone tunnels. A locomotive crossing a viaduct on the card.</p>
+<p><code>train-window</code> · <a href="docs/train-window.md">docs</a></p>
+</td>
+<td width="50%" valign="top">
+<a href="docs/campfire-window.md"><img src="assets/showcase/campfire-window.png" alt="A campfire under the Milky Way" width="100%"></a>
+<h3>Campfire</h3>
+<p>A camp under the <b>real night sky</b>: 1,600 stars, the planets and the Moon at its true phase exactly where they stand over you, the Milky Way, shooting stars by the dozen on meteor shower nights. The fire sputters in the rain.</p>
+<p><code>campfire-window</code> · <a href="docs/campfire-window.md">docs</a></p>
+</td>
+</tr>
+</table>
+
+On the way: a **lighthouse** on a rocky coast, a **Japanese garden**, **Wrigleyville**, and more cities. See the [roadmap](#roadmap).
+
+## What every theme does
+
+<table>
+<tr>
+<td width="33%" valign="top"><b>A living view</b><br>A window onto the theme's world above your prompt, in true-color pixel art, animating while you work.</td>
+<td width="33%" valign="top"><b>A welcome card</b><br>Big art with your own title across the sky, plus the time, weather, repo and branch, model, session cost and rate limits. <code>/welcome</code> brings it back.</td>
+<td width="33%" valign="top"><b>Real weather</b><br>From the National Weather Service (Open-Meteo outside the US), every 15 minutes. It only storms on screen when it's storming outside.</td>
+</tr>
+<tr>
+<td valign="top"><b>The real sun</b><br>Dawn, day, dusk and night from the sun's actual height where you are. Stars come out, lights come on.</td>
+<td valign="top"><b>The four seasons</b><br>From the calendar for your hemisphere: south of the equator, January is summer.</td>
+<td valign="top"><b>A color theme</b><br>A terminal color theme for each place, its colors turning with the season. <code>/theme</code> switches between themes.</td>
+</tr>
+</table>
+
+Every weather NWS can report has a look of its own: rain on the glass, snow piling in the corners, hail under a green sky, lightning bolts, fog that swallows the distance, smoke that turns the sun red, a funnel cloud on the horizon.
+
+<div align="center">
+<img src="assets/cabin-window/weather.png" alt="Every weather at the cabin on one sheet" width="100%">
+</div>
+
+## Contents
+
 - [Requirements](#requirements)
-- [Installation](#installation)
+- [Install](#install)
 - [Setting up](#setting-up)
 - [Using it](#using-it)
 - [Options](#options)
@@ -18,32 +120,6 @@ Pixel-art themes for [Claude Code](https://claude.com/claude-code) that follow t
 - [Development](#development)
 - [License](#license)
 
-## Themes
-
-| Theme | What you see | Docs |
-| --- | --- | --- |
-| **Cabin** (`cabin-window`) | A window above the prompt looking out on a lake in the woods, and a log cabin on the welcome card. Ducks in spring, a rowboat in summer, falling leaves in autumn, a frozen lake in winter. | [docs/cabin-window.md](docs/cabin-window.md) |
-| **Space Station** (`space-window`) | A space station's cupola looking down at the Earth wherever the real ISS is right now: the terminator sweeping by every 45 minutes, city lights and lightning on the night side, the aurora as bright as tonight's K index, and your own weather when the station passes over you. The station itself on the welcome card. | [docs/space-window.md](docs/space-window.md) |
-| **Neon City** (`neon-window`) | An invented neon megacity, Halcyon: its skyline from a high floor, glowing signs, holographic billboards, flying cars and searchlights in the smog, and the whole megacity on the welcome card: a megastructure, a holographic jellyfish, an airship, light trails and a channel mirroring it all. | [docs/neon-window.md](docs/neon-window.md) |
-| **Train** (`train-window`) | A steam train's carriage window with rolling country sliding past in layers: patchwork hills, forests, stone villages, river bridges, stations and cobblestone tunnels. A steam locomotive crossing a viaduct on the welcome card. | [docs/train-window.md](docs/train-window.md) |
-| **Campfire** (`campfire-window`) | A camp under the real night sky: every star to magnitude 5, the planets and the Moon at its true phase exactly where they stand right now for your location, the Milky Way on a dark night, and shooting stars (dozens more on the big meteor showers' peak nights). The whole horizon around the camp above the prompt; a clearing in the mountains with a tent and the constellations traced across the sky on the welcome card. The fire sputters in the rain and smolders in a downpour. | [docs/campfire-window.md](docs/campfire-window.md) |
-| **City** (`city-window`) | A high-rise window looking out at a city skyline, Chicago first: Willis Tower and the Hancock, the L, Lake Michigan and the Navy Pier wheel. Windows light up after dark, beacons blink, and low cloud swallows the towers on gloomy days. | [docs/city-window.md](docs/city-window.md) |
-
-More are on the way; see the [roadmap](#roadmap).
-
-![The window through the seasons](assets/cabin-window/seasons-window.png)
-
-## What every theme does
-
-- **A view above the prompt** that stays with you while you work: a window onto the theme's world, drawn in true-color pixel art.
-- **A welcome card** at the top of each session, with the time, the weather, your repo and branch, the model and effort, what the session has cost and your rate limits. Bring it back any time with `/welcome`.
-- **The four seasons**, from the calendar for your hemisphere: south of the equator, January is summer (or pin one with the `season` option).
-- **The time of day** from the sun's real position at your location: dawn, day, dusk and night. At night the stars come out and the lights come on.
-- **Live weather** from the National Weather Service (Open-Meteo outside the US), checked every 15 minutes. Every condition NWS reports has a look of its own: rain on the glass, snow piling in the pane corners, lightning bolts, fog that swallows the distance, smoke that turns the sun red, a funnel cloud on the horizon. Nothing is made up: it only storms on screen when it is storming outside.
-- **A terminal color theme for the place** (**Cabin**, **Chicago**, **Campfire** and the rest) whose colors change with the season by themselves. With several themes installed, `/theme` switches between them.
-
-![Every weather on one sheet](assets/cabin-window/weather.png)
-
 ## Requirements
 
 - **Claude Code** 2.1 or newer, with plugin support (`claude --version` to check).
@@ -51,27 +127,40 @@ More are on the way; see the [roadmap](#roadmap).
 - **Room to draw:** at least 60 columns for the welcome card's art, and about 10 free rows above the prompt for the view (it shrinks to 7 rows, and steps aside on very short terminals).
 - **Optional, for weather:** a town name or coordinates. Without one, the themes still follow the clock and the calendar.
 
-## Installation
+## Install
 
 ### From GitHub (recommended)
 
-In Claude Code, add this repository as a plugin marketplace, then install the theme you want:
-
-```
-/plugin marketplace add Slavetomints/claude-code-themes
-/plugin install cabin-window@claude-code-themes
-```
-
-For another theme, install `city-window`, `space-window`, `neon-window`, `train-window` or `campfire-window` (each `@claude-code-themes`) instead, or as well: install as many as you like, and `/theme` picks which one shows (each theme draws only while its own color theme is picked).
-
-Or from your shell:
+Add the marketplace once, then install any theme. In your shell:
 
 ```sh
 claude plugin marketplace add Slavetomints/claude-code-themes
 claude plugin install cabin-window@claude-code-themes
 ```
 
-The theme starts drawing in your next session, or right away after `/reload-plugins`.
+Or inside Claude Code:
+
+```
+/plugin marketplace add Slavetomints/claude-code-themes
+/plugin install cabin-window@claude-code-themes
+```
+
+| Theme | Plugin | Pick in `/theme` |
+| --- | --- | --- |
+| Cabin | `cabin-window@claude-code-themes` | **Cabin** |
+| Chicago | `city-window@claude-code-themes` | **Chicago** |
+| Space Station | `space-window@claude-code-themes` | **Space Station** |
+| Halcyon | `neon-window@claude-code-themes` | **Halcyon** |
+| Train | `train-window@claude-code-themes` | **Train** |
+| Campfire | `campfire-window@claude-code-themes` | **Campfire** |
+
+Want them all?
+
+```sh
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window; do claude plugin install $t@claude-code-themes; done
+```
+
+A theme starts drawing in your next session, or right away after `/reload-plugins`.
 
 ### From a local clone
 
@@ -89,13 +178,13 @@ A plugin installed from a local folder is read from that folder, so after a `git
 
 ### 1. Set your location
 
-So the weather and the sun are yours:
+So the weather, the sun (and the campfire's stars) are yours:
 
 ```
 /plugin configure cabin-window@claude-code-themes
 ```
 
-Set **weatherLocation** to your town, like `Bozeman, Montana`, or to coordinates like `45.68,-111.04`. The part after the comma picks among towns with the same name. You can set the other [options](#options) here too.
+Set **weatherLocation** to your town, like `Bozeman, Montana`, or to coordinates like `45.68,-111.04`. The part after the comma picks among towns with the same name. You can set the other [options](#options) here too. Each theme keeps its own settings, so set it for each theme you install.
 
 The same settings live in `~/.claude/settings.json`, if you'd rather edit them there:
 
@@ -113,11 +202,13 @@ The same settings live in `~/.claude/settings.json`, if you'd rather edit them t
 }
 ```
 
-### 2. Pick the color theme (optional)
+### 2. Pick the color theme
 
-Each theme comes with a terminal color theme named for its place: **Cabin** for the cabin, **Chicago** for the city, **Space Station** for the station, **Halcyon** for the neon city, **Train** for the train, **Campfire** for the campfire. Open `/theme` and pick it once; with several themes installed, picking one in `/theme` is how you switch between them. Its colors follow the season by themselves: the plugin rewrites it at the start of a session when the season has turned (December, March, June and September), so there is nothing to switch. The file lives in `~/.claude/themes/` (`cabin.json`, `chicago.json`); a theme only appears in `/theme` after its plugin has started once.
+Open `/theme` and pick the theme's color theme: **Cabin**, **Chicago**, **Space Station**, **Halcyon**, **Train** or **Campfire**. With several themes installed, this is also how you switch between them: each theme draws only while its own color theme is picked (pick a color theme from outside the collection and one of them still draws).
 
-### 3. Make it yours (optional)
+Its colors follow the season by themselves: the plugin rewrites it at the start of a session when the season has turned, so there is nothing to switch. The files live in `~/.claude/themes/`, and a theme appears in `/theme` once its plugin has started.
+
+### 3. Make it yours
 
 Set **title** to put your own name in big pixel letters across the welcome card.
 
@@ -126,27 +217,31 @@ Set **title** to put your own name in big pixel letters across the welcome card.
 | To | Do |
 | --- | --- |
 | See the welcome card again | `/welcome` |
+| Switch themes | `/theme` |
 | Pick up changes after an edit or a `git pull` | `/reload-plugins` |
-| Change your location, units or title | `/plugin configure cabin-window@claude-code-themes` |
+| Change your location, units or title | `/plugin configure <theme>@claude-code-themes` |
 | Preview any weather or time of day | set the `weather` or `timeOfDay` option, then set it back to `auto` |
 | Pin a season | set the `season` option |
-| Switch color themes | `/theme` |
 | Hold the animation still | turn on reduced motion in Claude Code's settings |
 
 ## Options
+
+Every theme has the same options.
 
 | Option | What it does | Default |
 | --- | --- | --- |
 | `weatherLocation` | Your town, like `Bozeman, Montana`, or `lat,lon`. Empty turns the weather off, and the time of day falls back to your clock. | empty |
 | `temperatureUnit` | `F` or `C` | `F` |
-| `title` | The big pixel letters on the welcome card. A to Z, spaces and hyphens. | `CABIN` |
+| `title` | The big pixel letters on the welcome card. A to Z, spaces and hyphens. | the theme's name (`CABIN`, `CHICAGO`, `ORBIT`, `HALCYON`, `ALL ABOARD`, `CAMPFIRE`) |
 | `season` | `auto` follows the calendar. Pick `winter`, `spring`, `summer` or `autumn` to pin the view and its color theme to one. | `auto` |
 | `weather` | `auto` shows the real weather. Pick any condition to preview it: `clear`, `partly`, `overcast`, `drizzle`, `rain`, `heavy-rain`, `freezing-rain`, `sleet`, `hail`, `snow`, `heavy-snow`, `blizzard`, `blowing-snow`, `mix`, `thunderstorm`, `distant-storm`, `fog`, `mist`, `haze`, `smoke`, `dust`, `ash`, `windy`, `tornado`. | `auto` |
 | `timeOfDay` | `auto` follows the sun. Pick `dawn`, `day`, `dusk` or `night` to preview it. | `auto` |
 
+The city and neon themes also have `city`: `chicago` for the city (more to come), `halcyon` for the neon city.
+
 ## Updating and uninstalling
 
-Update the marketplace and the theme:
+Update the marketplace and a theme:
 
 ```sh
 claude plugin marketplace update claude-code-themes
@@ -164,23 +259,53 @@ If you were using its color theme, pick another in `/theme` first; you can then 
 
 ## Troubleshooting
 
-**Nothing draws above the prompt.** The view needs about 10 free rows and steps aside on short terminals. Make the window taller, and check the plugin is enabled with `claude plugin list`.
+<details>
+<summary><b>Nothing draws above the prompt.</b></summary>
 
-**The welcome card has no picture, only the info box.** The art needs at least 60 columns. Widen the terminal and run `/welcome`.
+The view needs about 10 free rows and steps aside on short terminals. Make the window taller, and check the plugin is enabled with `claude plugin list`. With several themes installed, only the one whose color theme is picked in `/theme` draws.
+</details>
 
-**The pixels have gaps or lines between them.** Your terminal is drawing block characters from your font. Use a terminal from the [requirements](#requirements), or turn on its built-in box-drawing option if it has one.
+<details>
+<summary><b>The welcome card has no picture, only the info box.</b></summary>
 
-**The colors look flat or wrong.** Your terminal needs true color. Most modern terminals have it; inside tmux, add `set -ga terminal-overrides ",*:Tc"` to your tmux config.
+The art needs at least 60 columns. Widen the terminal and run `/welcome`.
+</details>
 
-**My changes (or a `git pull`) don't show.** Run `/reload-plugins`. Claude Code can keep using its cached copy until then.
+<details>
+<summary><b>The pixels have gaps or lines between them.</b></summary>
 
-**The weather says "set a weather location".** Set `weatherLocation`; see [Setting up](#setting-up).
+Your terminal is drawing block characters from your font. Use a terminal from the [requirements](#requirements), or turn on its built-in box-drawing option if it has one.
+</details>
 
-**The weather says "no place called ...".** Add the state or country after a comma (`Springfield, Illinois`), or use coordinates.
+<details>
+<summary><b>The colors look flat or wrong.</b></summary>
 
-**The weather looks wrong.** The view shows the latest observation from the nearest NWS station, which most stations post about once an hour, and refreshes every 15 minutes. Outside the US it shows Open-Meteo's current conditions.
+Your terminal needs true color. Most modern terminals have it; inside tmux, add `set -ga terminal-overrides ",*:Tc"` to your tmux config.
+</details>
 
-**It says night when it's dusk (or the other way round).** The time of day comes from the sun's height at your `weatherLocation`, so make sure it is set to where you are. Without a location it follows your clock, with fixed hours for dawn and dusk.
+<details>
+<summary><b>My changes (or a <code>git pull</code>) don't show.</b></summary>
+
+Run `/reload-plugins`. Claude Code can keep using its cached copy until then.
+</details>
+
+<details>
+<summary><b>The weather says "set a weather location" or "no place called ...".</b></summary>
+
+Set `weatherLocation` (see [Setting up](#setting-up)). If the town isn't found, add the state or country after a comma (`Springfield, Illinois`), or use coordinates.
+</details>
+
+<details>
+<summary><b>The weather looks wrong.</b></summary>
+
+The view shows the latest observation from the nearest NWS station, which most stations post about once an hour, and refreshes every 15 minutes. Outside the US it shows Open-Meteo's current conditions.
+</details>
+
+<details>
+<summary><b>It says night when it's dusk (or the other way round).</b></summary>
+
+The time of day comes from the sun's height at your `weatherLocation`, so make sure it is set to where you are. Without a location it follows your clock, with fixed hours for dawn and dusk.
+</details>
 
 ## Privacy
 
@@ -188,18 +313,22 @@ With no location set, nothing leaves your machine. With one set:
 
 - the place name goes to Open-Meteo's geocoder once, to find its coordinates;
 - those coordinates go to the National Weather Service (`api.weather.gov`) to find the nearest station, and that station's latest observation is fetched every 15 minutes. Outside the US, Open-Meteo answers instead;
+- the space station also asks [wheretheiss.at](https://wheretheiss.at) where the ISS is, and NOAA's Space Weather Prediction Center for the K index;
 - the requests name the plugin and nothing about you. No accounts, no keys, no tracking.
 
 The sun's position is worked out on your machine, and so is the campfire's whole sky: the stars, planets and Moon come from a catalog and almanac formulas built into the plugin, with nothing fetched.
 
 ## Roadmap
 
-- **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`.
-- **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
-- **Lighthouse** on a rocky coast, its beam sweeping the night.
+- **Lighthouse** on a rocky coast, its beam sweeping the night, surf building with the real wind.
 - **Japanese garden**: sakura in spring, maples in autumn, a koi pond, snow on a stone lantern.
+- **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
+- **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`.
 
 ## Development
+
+<details>
+<summary><b>How the repo is laid out, and how to work on it</b></summary>
 
 ```
 .claude-plugin/marketplace.json   the list of themes
@@ -207,7 +336,9 @@ shared/                           the engine every theme shares (seasons, sun, w
 plugins/<theme>/                  each theme, a Claude Code plugin
 docs/<theme>.md                   each theme's docs
 assets/<theme>/                   each theme's preview images and gallery
-tools/                            preview and gallery renderers
+assets/showcase/                  the animated showcase and the gallery above
+site/                             the promo site (Jekyll), published by .github/workflows/site.yml
+tools/                            preview, gallery and showcase renderers
 ```
 
 Plugins can't load code from outside their own folder, so each carries a copy of `shared/` in `hooks/shared/`. Edit `shared/` at the root, never a copy, then run `tools/sync-shared.sh`; `tools/sync-shared.sh --check` fails if any copy has drifted.
@@ -221,10 +352,22 @@ claude plugin test plugins/cabin-window
 
 To try your changes live, install from your clone (see [From a local clone](#from-a-local-clone)) and run `/reload-plugins` after each edit.
 
-`tools/preview.sh` redraws the preview images from the plugins' own drawing code, the way a terminal shows them; `tools/preview.sh --gallery` also redraws the full gallery of every weather at every light in every season. It needs Node 22.18 or newer and ImageMagick 7.
+The renderers draw from the plugins' own drawing code, the way a terminal shows it. They need Node 22.18 or newer and ImageMagick 7.
+
+- `tools/preview.sh` redraws every theme's preview images; `--gallery` also redraws the cabin's full gallery of every weather at every light in every season.
+- `tools/site-heroes.sh` redraws the animated showcase, the gallery above and the site's rotating hero.
+- `tools/build-sky.py` rebuilds the campfire's star catalog.
+
+The site runs locally with `cd site && bundle install && bundle exec jekyll serve --port 4000`.
+</details>
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-The campfire's star catalog and constellation figures come from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD-3-Clause, full text in [plugins/campfire-window/STARS-LICENSE](plugins/campfire-window/STARS-LICENSE)), whose stars are from the Yale Bright Star Catalogue; `tools/build-sky.py` rebuilds them.
+The campfire's star catalog and constellation figures come from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD-3-Clause, full text in [plugins/campfire-window/STARS-LICENSE](plugins/campfire-window/STARS-LICENSE)), whose stars are from the Yale Bright Star Catalogue.
+
+<div align="center">
+<br>
+<sub>Made by <a href="https://slavetomints.com">Slavetomints</a>. Go touch grass, or at least watch it grow above your prompt.</sub>
+</div>

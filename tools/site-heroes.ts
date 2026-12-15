@@ -1,6 +1,7 @@
-// Renders the site's rotating hero: every theme's welcome card at the same size (140 by 20
-// cells), drawn as a terminal draws it, into site/assets/img/rotate-<plugin>.png.
-// Run through tools/site-heroes.sh.
+// Renders every theme's welcome card at the same size (140 by 20 cells), drawn as a terminal
+// draws it: a still of each for the site's rotating hero (site/assets/img/rotate-<plugin>.png)
+// and the README's gallery (assets/showcase/<plugin>.png), and assets/showcase/showcase.gif,
+// each card animating for a couple of seconds in turn. Run through tools/site-heroes.sh.
 
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -19,6 +20,10 @@ import { makeViaduct, paintViaduct, stepViaduct, viaductCells } from './.heroes/
 import { campCells, makeCamp, paintCamp, stepCamp } from './.heroes/campfire-window/camp.ts'
 
 const OUT = join(import.meta.dirname, '..', 'site', 'assets', 'img')
+const SHOWCASE = join(import.meta.dirname, '..', 'assets', 'showcase')
+/** Frames each card animates for in the showcase, at the themes' own 120 ms a frame. */
+const FRAMES = 20
+const film: string[] = []
 const TMP = join(import.meta.dirname, '.heroes', 'frames')
 const COLS = 140
 const ROWS = 20
@@ -41,7 +46,7 @@ const covers = (cp: number, x: number, y: number) => {
   }
   return false
 }
-const save = (name: string, cells: string) => {
+const ppmOf = (cells: string, path: string) => {
   const words = new Uint32Array(Uint8Array.from(atob(cells), ch => ch.charCodeAt(0)).buffer)
   const W = COLS * CW
   const H = ROWS * CH
@@ -56,22 +61,34 @@ const save = (name: string, cells: string) => {
       body[o + 2] = color & 0xff
     }
   }
-  const ppm = join(TMP, `${name}.ppm`)
-  writeFileSync(ppm, Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), body]))
-  execFileSync('magick', [ppm, '-sample', '50%', '-depth', '8', join(OUT, `rotate-${name}.png`)])
+  writeFileSync(path, Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), body]))
+}
+/** Saves the still, then films `FRAMES` more steps for the showcase. */
+const save = (name: string, cells: () => string, step: () => void) => {
+  const still = join(TMP, `${name}.ppm`)
+  ppmOf(cells(), still)
+  execFileSync('magick', [still, '-sample', '50%', '-depth', '8', join(OUT, `rotate-${name}.png`)])
+  execFileSync('magick', [still, '-sample', '50%', '-depth', '8', join(SHOWCASE, `${name}.png`)])
+  for (let k = 0; k < FRAMES; k++) {
+    const path = join(TMP, `${name}-${String(k).padStart(2, '0')}.ppm`)
+    ppmOf(cells(), path)
+    film.push(path)
+    step()
+  }
 }
 
 rmSync(TMP, { recursive: true, force: true })
 mkdirSync(TMP, { recursive: true })
+mkdirSync(SHOWCASE, { recursive: true })
 const rand = rng(4)
 
 const cabin = makeCard(COLS, ROWS, 'CABIN', 3, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' })
 for (let i = 0; i < 60; i++) stepCard(cabin, rand)
-save('cabin-window', cardCells(cabin, paintCard(cabin)))
+save('cabin-window', () => cardCells(cabin, paintCard(cabin)), () => stepCard(cabin, rand))
 
 const city = makeSkyline(CHICAGO, COLS, ROWS, 'autumn', { ...CLEAR, phase: 'night' }, { title: 'CHICAGO' })
 for (let i = 0; i < 60; i++) stepSkyline(city, rand)
-save('city-window', skylineCells(city, paintSkyline(city)))
+save('city-window', () => skylineCells(city, paintSkyline(city)), () => stepSkyline(city, rand))
 
 // The ISS at sunrise over the Atlantic.
 const at = Date.parse('2026-12-14T08:40:00Z')
@@ -79,22 +96,26 @@ takeFix({ lat: 19.5, lon: -41.2, at: at - 15_000 })
 takeFix({ lat: 20, lon: -40, at })
 const space = makeCupola(COLS, ROWS, { ...CLEAR, phase: 'day' }, undefined, { title: 'ORBIT', now: () => at })
 for (let i = 0; i < 9; i++) stepCupola(space, rand)
-save('space-window', cupolaCells(space, paintCupola(space)))
+save('space-window', () => cupolaCells(space, paintCupola(space)), () => stepCupola(space, rand))
 
 const neon = makePanorama(HALCYON, COLS, ROWS, 'HALCYON', 'autumn', { ...CLEAR, ...PRESETS['rain'], phase: 'night' })
 for (let i = 0; i < 40; i++) stepPanorama(neon, rand)
-save('neon-window', panoramaCells(neon, paintPanorama(neon)))
+save('neon-window', () => panoramaCells(neon, paintPanorama(neon)), () => stepPanorama(neon, rand))
 
 const train = makeViaduct(COLS, ROWS, 'ALL ABOARD', 'autumn', { ...CLEAR, phase: 'dusk' })
 for (let i = 0; i < 80; i++) stepViaduct(train, rand)
-train.trainX = train.w * 0.8
-save('train-window', viaductCells(train, paintViaduct(train)))
+train.trainX = train.w * 0.72
+save('train-window', () => viaductCells(train, paintViaduct(train)), () => stepViaduct(train, rand))
 
 // A summer night in Montana, the Milky Way rising over the mountains.
 const night = Date.parse('2026-08-12T05:30:00Z')
 const camp = makeCamp('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: 'CAMPFIRE', where: { lat: 45.68, lon: -111.04 }, now: () => night })
 for (let i = 0; i < 40; i++) stepCamp(camp, rand)
-save('campfire-window', campCells(camp, paintCamp(camp)))
+save('campfire-window', () => campCells(camp, paintCamp(camp)), () => stepCamp(camp, rand))
 
+// The showcase: every card in turn, cutting to the next. Twelve centiseconds a frame,
+// the themes' own pace, and a shared palette to keep it small.
+const gif = join(SHOWCASE, 'showcase.gif')
+execFileSync('magick', ['-delay', '12', '-loop', '0', ...film, '-fuzz', '1.5%', '+dither', '-colors', '192', '-layers', 'Optimize', gif])
 rmSync(join(import.meta.dirname, '.heroes'), { recursive: true, force: true })
-console.log(`wrote ${OUT}/rotate-*.png`)
+console.log(`wrote ${OUT}/rotate-*.png and ${SHOWCASE}`)
