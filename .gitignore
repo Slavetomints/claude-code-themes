@@ -4,3 +4,4 @@ plugins/*/.claude-plugin/types/
 tools/.build/
 tools/.heroes/
 tools/.social/
+node_modules/

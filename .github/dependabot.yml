@@ -1,5 +1,5 @@
-# Weekly updates for the pinned GitHub Actions and the site's Ruby gems, grouped into one
-# pull request each, with conventional commit messages (ci(deps): and build(deps):).
+# Weekly updates for the pinned GitHub Actions, the CI's npm tools (package.json) and the
+# site's Ruby gems, grouped into one pull request each, with conventional commit messages (ci(deps): and build(deps):).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -12,6 +12,17 @@ updates:
     labels: ['type: dependencies', 'area: ci']
     groups:
       actions:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+    labels: ['type: dependencies', 'area: ci']
+    groups:
+      ci-tools:
         patterns: ['*']
   - package-ecosystem: bundler
     directory: /site
