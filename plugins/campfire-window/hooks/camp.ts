@@ -9,8 +9,8 @@
 
 import { chartSky, guessPlace, makeDome, project, showerAt } from './heavens'
 import type { Chart, Dome, Place } from './heavens'
-import { makeFire, makeGlow, paintFire, stepFire } from './fire'
-import type { Fire } from './fire'
+import { makeFire, makeGlow, paintFire, stepFire } from './shared/fire'
+import type { Fire } from './shared/fire'
 import { atmosphere, mixColor, windPush } from './shared/conditions'
 import type { Conditions, Lighting, SkyPalette } from './shared/conditions'
 import { glyph } from './shared/font'
