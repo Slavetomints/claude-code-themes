@@ -1,9 +1,11 @@
-// The campfire: flames that rise and flicker from a bed of coals, sparks drifting up into
-// the dark, and smoke. Wind leans it all downwind. Rain or snow makes it sputter and hiss
-// steam; a downpour, a thunderstorm or a blizzard beats it down to smoldering coals.
+// A fire: flames that rise and flicker from a bed of coals, sparks drifting up, and smoke.
+// Wind leans it all downwind. Rain or snow makes it sputter and hiss steam; a downpour, a
+// thunderstorm or a blizzard beats it down to smoldering coals. Used by the campfire and the
+// Christmas fireplace.
+// Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
-import type { Conditions } from './shared/conditions'
-import { mix } from './shared/pixels'
+import type { Conditions } from './conditions'
+import { mix } from './pixels'
 
 export type Mood = 'roaring' | 'sputtering' | 'smoldering'
 

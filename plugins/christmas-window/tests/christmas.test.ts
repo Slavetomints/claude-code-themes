@@ -1,0 +1,52 @@
+import { expect, test } from 'claude-code/testing'
+
+import { makeRoom, paintRoom, resolveStage, stageAt, stepRoom } from '../hooks/room'
+import { CLEAR, PRESETS } from '../hooks/shared/conditions'
+import { sharedOption, takingOver } from '../hooks/shared/theme'
+
+const at = (s: string) => new Date(s)
+
+test('the night follows the clock: the cookies wait, the sleigh flies, Santa has been', async () => {
+  expect(stageAt(at('2026-12-24T20:00:00'))).toEqual({ isAfter: false, isSleigh: false })
+  expect(stageAt(at('2026-12-24T23:45:00'))).toEqual({ isAfter: false, isSleigh: true })
+  expect(stageAt(at('2026-12-25T00:10:00'))).toEqual({ isAfter: true, isSleigh: true })
+  expect(stageAt(at('2026-12-25T09:00:00'))).toEqual({ isAfter: true, isSleigh: false })
+  expect(stageAt(at('2027-01-03T09:00:00')).isAfter).toBe(true)
+  expect(stageAt(at('2026-07-04T12:00:00'))).toEqual({ isAfter: false, isSleigh: false })
+  expect(resolveStage('visit', at('2026-07-04T12:00:00')).isSleigh).toBe(true)
+})
+
+test('it takes over on Christmas Eve and Day, unless told not to', async () => {
+  const enabled = ['cabin-window', 'christmas-window']
+  const on = { pluginConfigs: {} }
+  const off = { pluginConfigs: { 'christmas-window@slavetomints-themes': { options: { takeOver: 'off' } } } }
+  expect(takingOver(on, enabled, at('2026-12-24T09:00:00'))).toBe('christmas-window')
+  expect(takingOver(on, enabled, at('2026-12-25T21:00:00'))).toBe('christmas-window')
+  expect(takingOver(on, enabled, at('2026-12-26T09:00:00'))).toBe(undefined)
+  expect(takingOver(off, enabled, at('2026-12-25T09:00:00'))).toBe(undefined)
+  expect(takingOver(on, ['cabin-window'], at('2026-12-25T09:00:00'))).toBe(undefined)
+})
+
+const WHEN = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' } as const
+for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
+  test(`every weather paints ${WHEN[phase]}, in the strip and on the card`, async () => {
+    for (const name of Object.keys(PRESETS)) {
+      for (const scene of ['eve', 'visit', 'morning']) {
+        const r = makeRoom('view', 80, 10, 'winter', { ...CLEAR, ...PRESETS[name], phase }, { scene })
+        stepRoom(r)
+        expect(paintRoom(r).length).toBe(r.w * r.h)
+      }
+    }
+    const card = makeRoom('card', 120, 17, 'summer', { ...CLEAR, phase }, { title: 'MERRY CHRISTMAS', scene: 'morning' })
+    stepRoom(card)
+    expect(paintRoom(card).length).toBe(card.w * card.h)
+  })
+}
+
+test('it keeps its own greeting instead of a title set on another theme', async () => {
+  const s = { pluginConfigs: { 'campfire-window@slavetomints-themes': { options: { title: 'MINTS', weatherLocation: 'Bozeman, Montana' } } } }
+  expect(sharedOption(s, 'christmas-window', 'title', true)).toBe(undefined)
+  expect(sharedOption(s, 'christmas-window', 'weatherLocation')).toBe('Bozeman, Montana')
+  const own = { pluginConfigs: { ...s.pluginConfigs, 'christmas-window@slavetomints-themes': { options: { title: 'HO HO HO' } } } }
+  expect(sharedOption(own, 'christmas-window', 'title', true)).toBe('HO HO HO')
+})

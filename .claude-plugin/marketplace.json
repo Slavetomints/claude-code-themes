@@ -35,6 +35,11 @@
       "name": "campfire-window",
       "source": "./plugins/campfire-window",
       "description": "A camp under the real night sky above your Claude Code prompt in the terminal: the stars, planets and Moon where they stand for your location, meteor showers and a campfire, following the season and your real weather"
+    },
+    {
+      "name": "christmas-window",
+      "source": "./plugins/christmas-window",
+      "description": "A living room on Christmas Eve above your Claude Code prompt in the terminal: a tree, a fire and stockings, a window onto your real weather, and Santa's visit at midnight by your own clock; it takes over on December 24 and 25"
     }
   ]
 }

@@ -18,6 +18,7 @@ import { HALCYON } from './.heroes/neon-window/cities/halcyon.ts'
 import { makePanorama, panoramaCells, paintPanorama, stepPanorama } from './.heroes/neon-window/panorama.ts'
 import { makeViaduct, paintViaduct, stepViaduct, viaductCells } from './.heroes/train-window/viaduct.ts'
 import { campCells, makeCamp, paintCamp, stepCamp } from './.heroes/campfire-window/camp.ts'
+import { makeRoom, paintRoom, roomCells, stepRoom } from './.heroes/christmas-window/room.ts'
 
 const OUT = join(import.meta.dirname, '..', 'site', 'assets', 'img')
 const SHOWCASE = join(import.meta.dirname, '..', 'assets', 'showcase')
@@ -113,6 +114,12 @@ const camp = makeCamp('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'night' }
 for (let i = 0; i < 40; i++) stepCamp(camp, rand)
 save('campfire-window', () => campCells(camp, paintCamp(camp)), () => stepCamp(camp, rand))
 
+// Christmas morning: Santa's been, a fire going, snow at the window.
+const morning = Date.parse('2026-12-25T08:30:00')
+const room = makeRoom('card', COLS, ROWS, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'dawn' }, { title: 'MERRY CHRISTMAS', now: () => morning, scene: 'morning' })
+for (let i = 0; i < 40; i++) stepRoom(room, rand)
+save('christmas-window', () => roomCells(room, paintRoom(room)), () => stepRoom(room, rand))
+
 // Each plugin's icon: its welcome card drawn square (64 by 32 cells) with no title, scaled up
 // four times, pixel for pixel, into plugins/<plugin>/.claude-plugin/icon.png.
 const ICON_COLS = 64
@@ -144,6 +151,9 @@ const icon = (name: string, cells: string) => {
   const campIcon = makeCamp('card', ICON_COLS, ICON_ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: '', where: { lat: 45.68, lon: -111.04 }, now: () => night })
   for (let i = 0; i < 40; i++) stepCamp(campIcon, r)
   icon('campfire-window', campCells(campIcon, paintCamp(campIcon)))
+  const roomIcon = makeRoom('card', ICON_COLS, ICON_ROWS, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' }, { title: '', now: () => morning, scene: 'morning' })
+  for (let i = 0; i < 40; i++) stepRoom(roomIcon, r)
+  icon('christmas-window', roomCells(roomIcon, paintRoom(roomIcon)))
 }
 
 // The showcase: every card in turn, cutting to the next. Twelve centiseconds a frame,

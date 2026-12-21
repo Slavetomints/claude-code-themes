@@ -18,6 +18,9 @@
 'theme: campfire':
   - changed-files:
       - any-glob-to-any-file: [plugins/campfire-window/**, docs/campfire-window.md, assets/campfire-window/**]
+'theme: christmas':
+  - changed-files:
+      - any-glob-to-any-file: [plugins/christmas-window/**, docs/christmas-window.md, assets/christmas-window/**]
 'area: shared engine':
   - changed-files:
       - any-glob-to-any-file: shared/**

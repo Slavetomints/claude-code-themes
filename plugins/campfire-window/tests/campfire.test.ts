@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { makeCamp, paintCamp, stepCamp, whereInSky } from '../hooks/camp'
-import { moodOf } from '../hooks/fire'
+import { moodOf } from '../hooks/shared/fire'
 import { moonAt, showerAt, siderealAt, toEquator, toHorizon } from '../hooks/heavens'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
 

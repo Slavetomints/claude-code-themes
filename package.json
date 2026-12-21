@@ -1,6 +1,7 @@
 {
   "name": "claude-code-themes-ci",
   "private": true,
+  "type": "module",
   "description": "Tools the CI workflows run, pinned by package-lock.json and installed with npm ci. The themes themselves have no npm dependencies.",
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.346",

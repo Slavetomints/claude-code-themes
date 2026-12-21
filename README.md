@@ -13,7 +13,7 @@
 
 <sub>They draw above the prompt of the Claude Code CLI. They are not themes for the Claude desktop app.</sub>
 
-[![Themes](https://img.shields.io/badge/themes-6-ff79c6?style=for-the-badge)](#the-themes)
+[![Themes](https://img.shields.io/badge/themes-7-ff79c6?style=for-the-badge)](#the-themes)
 [![Claude Code plugins](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-d97757?style=for-the-badge)](#install)
 [![Site](https://img.shields.io/badge/site-claude--themes.slavetomints.com-ffa04a?style=for-the-badge)](https://claude-themes.slavetomints.com)
 [![License](https://img.shields.io/github/license/Slavetomints/claude-code-themes?style=for-the-badge&color=6ee7a0)](LICENSE)
@@ -107,6 +107,15 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 <p><code>campfire-window</code> · <a href="docs/campfire-window.md">docs</a></p>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/christmas-window.md"><img src="assets/showcase/christmas-window.png" alt="A living room on Christmas Eve" width="100%"></a>
+<h3>Christmas</h3>
+<p>A living room on Christmas Eve: a tree with twinkling lights, a fire under a mantel of stockings, milk and cookies, and a window onto your real weather. The night unfolds by your own clock, with Santa's sleigh at midnight. It takes over on December 24 and 25.</p>
+<p><code>christmas-window</code> · <a href="docs/christmas-window.md">docs</a></p>
+</td>
+<td width="50%" valign="top"></td>
+</tr>
 </table>
 
 On the way: a **lighthouse** on a rocky coast, a **Japanese garden**, **Wrigleyville**, and more cities. See the [roadmap](#roadmap).
@@ -180,17 +189,18 @@ Or inside Claude Code:
 | Halcyon | `neon-window@slavetomints-themes` | **Halcyon** |
 | Train | `train-window@slavetomints-themes` | **Train** |
 | Campfire | `campfire-window@slavetomints-themes` | **Campfire** |
+| Christmas | `christmas-window@slavetomints-themes` | **Christmas** |
 
 Want them all?
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window; do claude plugin install $t@slavetomints-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window; do claude plugin install $t@slavetomints-themes; done
 ```
 
 In PowerShell:
 
 ```powershell
-claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window') { claude plugin install "$t@slavetomints-themes" }
+claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window') { claude plugin install "$t@slavetomints-themes" }
 ```
 
 A theme starts drawing in your next session, or right away after `/reload-plugins`.
@@ -259,18 +269,20 @@ Set **title** to put your own name in big pixel letters across the welcome card.
 
 ## Options
 
-Every theme has these options, with two exceptions: the Space Station has no `season` or `timeOfDay` (its light and its view come from the real station's orbit), and the city has no `weatherLocation` (it shows its own city's weather and sun).
+Every theme has these options, with a few exceptions: the Space Station has no `season` or `timeOfDay` (its light and its view come from the real station's orbit), the city has no `weatherLocation` (it shows its own city's weather and sun), and Christmas adds two of its own (below) and keeps its own title.
 
 | Option | What it does | Default |
 | --- | --- | --- |
 | `weatherLocation` | Your town, like `Bozeman, Montana`, or `lat,lon`. Empty turns the weather off, and the time of day falls back to your clock. | empty |
 | `temperatureUnit` | `F` or `C` | `F` |
-| `title` | The big pixel letters on the welcome card. A to Z, spaces and hyphens. | the theme's name (`CABIN`, `CHICAGO`, `ORBIT`, `HALCYON`, `ALL ABOARD`, `CAMPFIRE`) |
+| `title` | The big pixel letters on the welcome card. A to Z, spaces and hyphens. | the theme's name (`CABIN`, `CHICAGO`, `ORBIT`, `HALCYON`, `ALL ABOARD`, `CAMPFIRE`, `MERRY CHRISTMAS`) |
 | `season` | `auto` follows the calendar. Pick `winter`, `spring`, `summer` or `autumn` to pin the view and its color theme to one. | `auto` |
 | `weather` | `auto` shows the real weather. Pick any condition to preview it: `clear`, `partly`, `overcast`, `drizzle`, `rain`, `heavy-rain`, `freezing-rain`, `sleet`, `hail`, `snow`, `heavy-snow`, `blizzard`, `blowing-snow`, `mix`, `thunderstorm`, `distant-storm`, `fog`, `mist`, `haze`, `smoke`, `dust`, `ash`, `windy`, `tornado`. | `auto` |
 | `timeOfDay` | `auto` follows the sun. Pick `dawn`, `day`, `dusk` or `night` to preview it. | `auto` |
 
 The city and neon themes also have `city`: `chicago` for the city (more to come), `halcyon` for the neon city. The city also has `clock`: `place` (the default) shows the city's own local time on the welcome card, labeled "local time", with its own sun in the sky; `mine` shows your clock, with the city's sky on your hours.
+
+Christmas has two more: `takeOver` (`on` by default) shows it on December 24 and 25 by your clock, instead of whichever theme is picked in `/theme`; set it to `off` to leave it to `/theme`. `scene` (`auto` by default) follows your clock through the night, and `eve`, `visit` or `morning` preview one moment of it.
 
 ## Updating and uninstalling
 
@@ -356,7 +368,7 @@ What does leave your machine, host by host:
 | `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
 | `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
 
-- With no location set on any theme, the cabin, Halcyon, the train and the campfire send nothing at all. The Space Station and the city still do: the station asks where the ISS is, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
+- With no location set on any theme, the cabin, Halcyon, the train, the campfire and Christmas send nothing at all. The Space Station and the city still do: the station asks where the ISS is, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
 - Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 

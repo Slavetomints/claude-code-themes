@@ -38,3 +38,6 @@ node "$here/train.ts"
 copy campfire-window
 node "$here/campfire.ts"
 rm -rf "$build"
+copy christmas-window
+node "$here/christmas.ts"
+rm -rf "$build"
