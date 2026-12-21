@@ -12,6 +12,6 @@ export default {
   extends: ['@commitlint/config-conventional'],
   rules: {
     'header-max-length': [2, 'always', 72],
-    'scope-enum': [2, 'always', ['cabin', 'city', 'space', 'neon', 'train', 'campfire', 'shared', 'site', 'tools', 'ci', 'deps', 'release']],
+    'scope-enum': [2, 'always', ['cabin', 'city', 'space', 'neon', 'train', 'campfire', 'christmas', 'shared', 'site', 'tools', 'ci', 'deps', 'release']],
   },
 }

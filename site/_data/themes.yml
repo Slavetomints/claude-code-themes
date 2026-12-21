@@ -81,3 +81,16 @@
     - Every star to magnitude 5, the planets and the Moon at its true phase, exactly where they stand over you right now
     - The Milky Way on dark nights, and shooting stars, by the dozen on the big meteor showers' peak nights
     - A fire that throws sparks and lights the ground, sputters in the rain and smolders in a downpour
+
+- name: Christmas
+  plugin: christmas-window
+  color: Christmas
+  accent: "#d83a3a"
+  tagline: A living room on Christmas Eve, waiting for Santa.
+  hero: christmas-hero.png
+  shot: christmas-window.png
+  shot_alt: The three stages of the night above the prompt, the empty eve, Santa's sleigh at midnight, and Christmas morning
+  points:
+    - A tree with twinkling lights, a fire under a mantel of stockings, and a window onto your real weather
+    - The night unfolds by your own clock, empty stockings before midnight, the sleigh at midnight, presents after
+    - Takes over on December 24 and 25, or pick Christmas in /theme any other day

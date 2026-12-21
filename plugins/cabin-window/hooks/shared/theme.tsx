@@ -47,6 +47,11 @@ export type ThemeSpec = {
   /** The welcome card's title when the `title` option is empty. */
   defaultTitle: string
   /**
+   * A holiday theme keeps its own greeting as its title, instead of a title set on another
+   * theme; a title set on this theme itself still applies.
+   */
+  keepsOwnTitle?: boolean
+  /**
    * A real place the theme shows, like a city: its own weather, sun and local time come from
    * there instead of from `weatherLocation`. The `clock` option's `mine` puts it on your clock.
    */
@@ -130,6 +135,7 @@ const COLOR_THEMES: Record<string, readonly string[]> = {
   'train-window': ['train'],
   'lighthouse-window': ['lighthouse'],
   'campfire-window': ['campfire'],
+  'christmas-window': ['christmas'],
 }
 const MARKETPLACE = '@slavetomints-themes'
 
@@ -143,14 +149,14 @@ type SharedOption = (typeof SHARED_OPTIONS)[number]
  * theme has it set. Reads the stored settings, since the options a theme is handed have
  * their defaults filled in and can't tell a choice from a default.
  */
-export const sharedOption = (settings: Record<string, unknown>, plugin: string, key: SharedOption): string | undefined => {
+export const sharedOption = (settings: Record<string, unknown>, plugin: string, key: SharedOption, isOwnOnly = false): string | undefined => {
   const configs = (settings.pluginConfigs ?? {}) as Record<string, { options?: Record<string, unknown> } | undefined>
   const valueOf = (id: string) => {
     const v = configs[id]?.options?.[key]
     return typeof v === 'string' && v.trim() ? v.trim() : undefined
   }
   const own = valueOf(`${plugin}${MARKETPLACE}`)
-  if (own !== undefined) return own
+  if (own !== undefined || isOwnOnly) return own
   const siblings = Object.keys(configs)
     .filter(id => id.endsWith(MARKETPLACE) && id !== `${plugin}${MARKETPLACE}`)
     .sort()
@@ -162,17 +168,34 @@ export const sharedOption = (settings: Record<string, unknown>, plugin: string, 
 }
 
 /**
+ * Holiday themes and their days, by the host's own calendar. On its days an enabled holiday
+ * theme shows whatever is picked in /theme, unless its `takeOver` option is `off`.
+ */
+const TAKEOVERS: Record<string, (d: Date) => boolean> = {
+  'christmas-window': d => d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25),
+}
+
+/** The holiday theme taking over right now, if any. */
+export const takingOver = (settings: Record<string, unknown>, enabled: readonly string[], now: Date): string | undefined => {
+  const configs = (settings.pluginConfigs ?? {}) as Record<string, { options?: Record<string, unknown> } | undefined>
+  return Object.entries(TAKEOVERS).find(([plugin, isDay]) => enabled.includes(plugin) && isDay(now) && configs[`${plugin}${MARKETPLACE}`]?.options?.takeOver !== 'off')?.[0]
+}
+
+/**
  * Whether `spec`'s theme should show. Its own color theme picked: yes. Another enabled
  * theme's: no. A color theme from anywhere else (or from a theme that isn't enabled): the
  * first of this collection's enabled themes shows, so there's always exactly one view.
  */
-const isShowing = (settings: Record<string, unknown>, spec: ThemeSpec) => {
+export const isShowing = (settings: Record<string, unknown>, spec: ThemeSpec, now: Date = new Date()) => {
   const theme = settings.theme
-  if (theme === `custom:${spec.colorTheme.slug}`) return true
   const enabled = Object.entries((settings.enabledPlugins ?? {}) as Record<string, unknown>)
     .filter(([id, on]) => on === true && id.endsWith(MARKETPLACE))
     .map(([id]) => id.slice(0, -MARKETPLACE.length))
     .sort()
+  // A holiday on its days shows instead of whatever is picked.
+  const holiday = takingOver(settings, enabled, now)
+  if (holiday) return holiday === spec.plugin
+  if (theme === `custom:${spec.colorTheme.slug}`) return true
   // Another theme's color theme, and that theme is enabled: it shows, this one doesn't.
   const owner = Object.entries(COLOR_THEMES).find(([, slugs]) => slugs.some(slug => theme === `custom:${slug}`))?.[0]
   if (owner && owner !== spec.plugin && enabled.includes(owner)) return false
@@ -375,7 +398,7 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     // collection applies here too, unless this theme sets its own.
     // A real place (a city) keeps its own location whatever the others set.
     if (!spec.home) st.place = sharedOption(settings, spec.plugin, 'weatherLocation') ?? st.place
-    st.title = sharedOption(settings, spec.plugin, 'title') ?? st.title
+    st.title = sharedOption(settings, spec.plugin, 'title', spec.keepsOwnTitle) ?? st.title
     st.isCelsius = (sharedOption(settings, spec.plugin, 'temperatureUnit') ?? options.temperatureUnit) === 'C'
     await readClock($, st.info)
     // The clock alone fixes day from night; redraw now, then again once the weather is in.

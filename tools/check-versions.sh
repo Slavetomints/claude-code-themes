@@ -21,4 +21,4 @@ if [ -n "${1:-}" ] && [ "${1#v}" != "$distinct" ]; then
   echo "The tag $1 doesn't match the themes' version $distinct."
   exit 1
 fi
-echo "All six themes are at $distinct, matching CHANGELOG.md."
+echo "All $(wc -l <<<"$versions" | tr -d ' ') themes are at $distinct, matching CHANGELOG.md."

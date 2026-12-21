@@ -1,0 +1,134 @@
+{
+  "name": "christmas-window",
+  "version": "1.0.0",
+  "displayName": "Christmas",
+  "description": "A living room on Christmas Eve above your Claude Code prompt in the terminal: a tree, a fire and stockings, a window onto your real weather, and Santa's visit at midnight by your own clock; it takes over on December 24 and 25",
+  "author": {
+    "name": "Slavetomints"
+  },
+  "homepage": "https://claude-themes.slavetomints.com/#christmas-window",
+  "repository": "https://github.com/Slavetomints/claude-code-themes",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "christmas",
+    "holiday",
+    "winter",
+    "weather",
+    "pixel-art",
+    "terminal"
+  ],
+  "userConfig": {
+    "weatherLocation": {
+      "type": "string",
+      "title": "Weather location",
+      "description": "Town for the welcome card's weather, like \"Bozeman, Montana\", or \"lat,lon\". Looked up with Open-Meteo's geocoder, then the weather comes from the National Weather Service (Open-Meteo outside the US); no account, no key. Empty hides the weather. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
+      "default": ""
+    },
+    "temperatureUnit": {
+      "type": "string",
+      "title": "Temperature unit",
+      "description": "F or C. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
+      "options": [
+        "F",
+        "C"
+      ],
+      "default": "F"
+    },
+    "season": {
+      "type": "string",
+      "title": "Season",
+      "description": "auto follows the calendar (Dec to Feb winter, Mar to May spring, Jun to Aug summer, Sep to Nov autumn). Pick a season to pin the view and its color theme to it.",
+      "options": [
+        "auto",
+        "winter",
+        "spring",
+        "summer",
+        "autumn"
+      ],
+      "default": "auto"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Drawn in big pixel letters across the welcome card's sky. A to Z, spaces and hyphens. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
+      "default": "MERRY CHRISTMAS"
+    },
+    "takeOver": {
+      "type": "string",
+      "title": "Take over on Christmas",
+      "description": "on shows this theme on December 24 and 25 (by your clock) instead of whichever theme is picked in /theme. off leaves it to /theme.",
+      "options": [
+        "on",
+        "off"
+      ],
+      "default": "on"
+    },
+    "scene": {
+      "type": "string",
+      "title": "Scene",
+      "description": "auto follows your clock: before midnight on Christmas Eve the stockings hang empty and the cookies wait, around midnight the sleigh crosses the window, and from midnight Santa has been. Pick eve, visit or morning to preview one.",
+      "options": [
+        "auto",
+        "eve",
+        "visit",
+        "morning"
+      ],
+      "default": "auto"
+    },
+    "weather": {
+      "type": "string",
+      "title": "Weather",
+      "description": "auto shows the weather the National Weather Service last reported for your location (Open-Meteo outside the US). Pick one to preview it.",
+      "options": [
+        "auto",
+        "clear",
+        "partly",
+        "overcast",
+        "drizzle",
+        "rain",
+        "heavy-rain",
+        "freezing-rain",
+        "sleet",
+        "hail",
+        "snow",
+        "heavy-snow",
+        "blizzard",
+        "blowing-snow",
+        "mix",
+        "thunderstorm",
+        "distant-storm",
+        "fog",
+        "mist",
+        "haze",
+        "smoke",
+        "dust",
+        "ash",
+        "windy",
+        "tornado"
+      ],
+      "default": "auto"
+    },
+    "timeOfDay": {
+      "type": "string",
+      "title": "Time of day",
+      "description": "auto follows the sun at your location (or the clock, with no location set). Pick one to preview it.",
+      "options": [
+        "auto",
+        "night",
+        "dawn",
+        "day",
+        "dusk"
+      ],
+      "default": "auto"
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.weather.gov",
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ]
+  }
+}
