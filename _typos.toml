@@ -1,4 +1,9 @@
 # The spell check (.github/workflows/lint.yml). Generated data and binary files are skipped.
+
+# Pixel-art glyph strings, not words (e.g. the jack-o'-lantern's face in shared/holidays.ts).
+[default.extend-identifiers]
+oOfoOofOo = "oOfoOofOo"
+
 [files]
 extend-exclude = [
   "plugins/*/hooks/stars.ts",
