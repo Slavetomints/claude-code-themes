@@ -1,0 +1,61 @@
+# Sets a new pull request's title from its branch name, so a well-named branch needs no
+# manual title edit (commitlint checks the title, since squash merges turn it into the commit
+# on main). Convention: type/scope/subject or type/subject, with dashes for spaces, e.g.
+# feat/christmas/add-the-tree -> "feat(christmas): add the tree", docs/update-readme ->
+# "docs: update readme". Branches that don't fit (unknown type, no subject, dependabot/*)
+# are left alone, so the title can still be set by hand. Runs only when a PR opens.
+name: PR title
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    # Skip PRs from forks, where the token can't edit the pull request.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - name: Title from the branch name
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          types='feat fix docs style refactor perf test build ci chore revert'
+          scopes='cabin city space neon train campfire christmas shared site tools ci deps release'
+          IFS='/' read -ra parts <<< "$BRANCH"
+          type="${parts[0]:-}"
+          case " $types " in
+            *" $type "*) ;;
+            *) echo "Branch '$BRANCH' has no known type prefix; leaving the title as-is."; exit 0 ;;
+          esac
+          if [ "${#parts[@]}" -ge 3 ]; then
+            scope="${parts[1]}"
+            subject="$(IFS=/; echo "${parts[*]:2}")"
+          else
+            scope=""
+            subject="$(IFS=/; echo "${parts[*]:1}")"
+          fi
+          subject="${subject//-/ }"
+          if [ -z "$subject" ]; then
+            echo "Branch '$BRANCH' has no subject; leaving the title as-is."
+            exit 0
+          fi
+          if [ -n "$scope" ]; then
+            case " $scopes " in
+              *" $scope "*) header="$type($scope): $subject" ;;
+              *) header="$type: ${scope//-/ } $subject" ;;
+            esac
+          else
+            header="$type: $subject"
+          fi
+          header="${header:0:72}"
+          echo "Setting PR #$PR title to: $header"
+          gh pr edit "$PR" --repo "$REPO" --title "$header"
