@@ -24,7 +24,8 @@
       "title": "City",
       "description": "Which city's skyline to look out on.",
       "options": [
-        "chicago"
+        "chicago",
+        "new-york"
       ],
       "default": "chicago"
     },
