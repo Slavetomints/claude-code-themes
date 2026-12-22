@@ -1,0 +1,54 @@
+---
+layout: default
+title: Roadmap
+permalink: /roadmap/
+---
+{%- assign repo = site.repo -%}
+
+<section class="hero wrap" style="grid-template-columns: 1fr; padding-bottom: 8px;">
+  <div class="hero-text reveal">
+    <span class="eyebrow">{{ site.data.themes | size }} shipped · more on the way</span>
+    <h1 style="font-size: clamp(34px, 7vw, 64px);">The <span class="grad-text">roadmap.</span></h1>
+    <p class="lede">Where it's going. Everything shipped is live today; the rest is on the list, each one an issue you can follow or vote up.</p>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top: 16px;">
+  <div class="lane shipped reveal">
+    <div class="lane-head"><h3 class="pixel">Shipped</h3><span class="lane-note">Install today — {{ site.data.themes | size }} themes</span></div>
+    <div class="chips">
+      {%- for t in site.data.themes %}
+      {%- assign tid = t.id | default: t.plugin -%}
+      <a class="chip on" href="{{ '/themes/' | append: tid | append: '/' | relative_url }}" style="--accent: {{ t.accent }}">{{ t.name }}</a>
+      {%- endfor %}
+    </div>
+  </div>
+
+  <div class="lanes">
+    {%- for lane in site.data.roadmap.lanes %}
+    <div class="lane reveal">
+      <div class="lane-head"><h3 class="pixel">{{ lane.name }}</h3><span class="lane-note">{{ lane.note }}</span></div>
+      <div class="chips">
+        {%- for item in lane.items %}
+        {%- if item.issue %}
+        <a class="chip" href="https://github.com/{{ repo }}/issues/{{ item.issue }}">{{ item.name }}</a>
+        {%- elsif item.label %}
+        <a class="chip" href="https://github.com/{{ repo }}/labels/{{ item.label | url_encode }}">{{ item.name }}</a>
+        {%- else %}
+        <span class="chip">{{ item.name }}</span>
+        {%- endif %}
+        {%- endfor %}
+      </div>
+    </div>
+    {%- endfor %}
+  </div>
+
+  <div class="cta reveal" style="margin-top: 40px;">
+    <h2>Want something that isn't here?</h2>
+    <p>Open an issue or vote one up. The roadmap is just the issue tracker, out in the open.</p>
+    <div class="hero-cta" style="justify-content: center;">
+      <a class="btn" href="https://github.com/{{ repo }}/issues/new">Open an issue</a>
+      <a class="btn ghost" href="https://github.com/{{ repo }}/issues">Browse issues</a>
+    </div>
+  </div>
+</section>
