@@ -51,7 +51,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 
 ## Adding a city
 
-Follow CONTRIBUTING.md "Add your city": data file in `plugins/city-window/hooks/cities/`, register in `cities/index.ts`, add the key to the `city` option in `plugin.json`, a test, previews (`assets/city-window/<key>/`), a `site/_data/themes.yml` entry with `city` and `id`, and a README install-table row.
+Follow CONTRIBUTING.md "Add a city": data file in `plugins/city-window/hooks/cities/`, register in `cities/index.ts`, add the key to the `city` option in `plugin.json`, a test, previews (`assets/city-window/<key>/`). Then the website: a `site/_data/themes.yml` entry with `city` and `id`, a `site/_themes/<key>.md` page with its gallery (or the themes index links to a page that does not exist and the site build fails), and the previews copied into `site/assets/img/` (`<key>-hero/window/times/weather/card.png`). Then the docs: a README install-table row and the city listed in the city docs. Build the site and run htmlproofer. Adding a city does not bump the version.
 
 ## Adding a theme
 
@@ -62,9 +62,9 @@ Follow CONTRIBUTING.md "Add your city": data file in `plugins/city-window/hooks/
 - A `marketplace.json` entry with the same description as `plugin.json`.
 - `docs/<theme>.md`, previews (a renderer in `tools/` called from `tools/preview.sh`), the showcase and icon in `tools/site-heroes.ts`.
 - README: the themes gallery, the install table, the install-them-all loops (bash and PowerShell), the Privacy table if it makes new requests.
-- `site/_data/themes.yml`; remove it from `site/_data/coming.yml` and the README roadmap if it was there.
-- A CHANGELOG entry.
-- Its scope in `scope-enum` in `commitlint.config.mjs`.
+- The website: a `site/_data/themes.yml` entry, a `site/_themes/<theme>.md` page with its gallery (a theme in `themes.yml` without a page breaks the site build), the previews copied into `site/assets/img/`, and removal from `site/_data/coming.yml` and the README roadmap if it was there. Build the site and run htmlproofer.
+- A CHANGELOG entry (adding a theme bumps every plugin's version together).
+- Its scope in `scope-enum` in `commitlint.config.mjs` and in `.github/workflows/pr-title.yml` (the two lists must match).
 
 ## Versions and commits
 
