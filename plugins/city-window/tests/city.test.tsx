@@ -3,6 +3,7 @@ import type { On } from 'claude-code'
 
 import { CHICAGO } from '../hooks/cities/chicago'
 import { NEW_YORK } from '../hooks/cities/newyork'
+import { LONDON } from '../hooks/cities/london'
 import { cityNamed } from '../hooks/cities'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
 import { zoneOffset } from '../hooks/shared/info'
@@ -61,6 +62,19 @@ test('New York draws every landmark and weather, and keeps its own clock', async
   for (const name of Object.keys(PRESETS)) {
     for (const phase of ['day', 'night'] as const) {
       const s = makeSkyline(NEW_YORK, 80, 10, 'autumn', { ...CLEAR, ...PRESETS[name], phase })
+      for (let i = 0; i < 5; i++) stepSkyline(s)
+      expect(paintSkyline(s).length).toBe(s.w * s.h)
+    }
+  }
+})
+
+test('London draws every landmark and weather, turns the Eye, and keeps its own clock', async () => {
+  expect(cityNamed('london').name).toBe('London')
+  expect(LONDON.home?.timeZone).toBe('Europe/London')
+  expect(LONDON.movers.some(m => m.kind === 'wheel')).toBe(true)
+  for (const name of Object.keys(PRESETS)) {
+    for (const phase of ['day', 'night'] as const) {
+      const s = makeSkyline(LONDON, 80, 10, 'spring', { ...CLEAR, ...PRESETS[name], phase })
       for (let i = 0; i < 5; i++) stepSkyline(s)
       expect(paintSkyline(s).length).toBe(s.w * s.h)
     }

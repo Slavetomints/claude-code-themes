@@ -46,6 +46,22 @@
     - The harbor out to the right with ferries and sailboats, and planes crossing the sky
     - Windows lighting up after dark, beacons blinking, harbor fireworks on summer weekend nights
 
+- name: London
+  plugin: city-window
+  color: London
+  city: london
+  id: london
+  slide: london-hero.png
+  accent: "#d84a4a"
+  tagline: London along the Thames, the Eye turning on the bank.
+  hero: london-hero.png
+  shot: london-window.png
+  shot_alt: London's skyline through the seasons
+  points:
+    - Big Ben, St Paul's, the Gherkin, the Cheesegrater, the Walkie-Talkie and the Shard
+    - The London Eye turning over the Thames, with sailboats on the river and planes overhead
+    - Windows lighting up after dark, beacons blinking, the seasons turning along the bank
+
 - name: Space Station
   plugin: space-window
   color: Space Station
