@@ -93,3 +93,5 @@ Plain and specific. No em dashes, no hype or marketing words.
 ## Git
 
 Work on a branch and open a PR. Never merge, release, push to main or force push without asking the owner.
+
+Name branches `type/scope/subject` or `type/subject` (dashes for spaces), like `feat/christmas/add-the-tree` or `docs/update-readme`. On a PR opening, `.github/workflows/pr-title.yml` turns that into the conventional PR title (`feat(christmas): add the tree`, `docs: update readme`), so there's no title to edit by hand; `type` and `scope` use the same lists as `commitlint.config.mjs`. A branch that doesn't fit (unknown type, no subject, `dependabot/*`) is left alone and its PR title is set by hand. `main` is protected: PRs need `test`, `commitlint`, `actionlint`, `shellcheck`, `typos` and `size` green, and no force pushes.
