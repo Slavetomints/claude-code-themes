@@ -406,6 +406,59 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
       case 'screen':
         addScreen(px(part.x), yOf(part.from + part.h), px(part.x + part.w) - 1, yOf(part.from))
         break
+      case 'eiffel': {
+        // The Eiffel Tower: a curved iron lattice on four arched legs, two platforms and a mast.
+        const c0 = part.color ?? color
+        const t0 = yOf(part.h)
+        const mid = cx + (part.x + part.w / 2) * S
+        const span = bottom + 1 - t0
+        const halfBase = (part.w * S) / 2
+        const lit = mix(c0, 0xffffff, 0.16)
+        const dark = mix(c0, 0x000000, 0.28)
+        const mesh = mix(c0, PAL.skyLow, PAL.isDay ? 0.5 : 0.28)
+        const deck = mix(c0, 0x000000, 0.42)
+        const mastFrac = 0.14
+        const baseStart = 0.7
+        // Profile: a thin mast up top widening on a curve to the splayed feet.
+        const halfAt = (yt: number) => {
+          if (yt < mastFrac) return 0.5
+          const tt = (yt - mastFrac) / (1 - mastFrac)
+          return Math.max(1, halfBase * Math.pow(tt, 1.8))
+        }
+        for (let y = Math.max(0, t0); y <= bottom; y++) {
+          const yt = (y - t0) / Math.max(1, span - 1)
+          const outer = Math.round(halfAt(yt))
+          // Arch between the legs: an opening widening toward the ground.
+          let inner = -1
+          if (yt > baseStart) {
+            const az = (yt - baseStart) / (1 - baseStart)
+            inner = Math.min(outer - 1, Math.round(halfBase * 0.62 * Math.pow(az, 0.7)))
+          }
+          for (let x = Math.round(mid - outer); x <= Math.round(mid + outer); x++) {
+            const dx = Math.abs(x - mid)
+            if (inner >= 0 && dx < inner) continue
+            let c: number
+            if (x < mid && dx >= outer - 1) c = lit
+            else if (x > mid && dx >= outer - 1) c = dark
+            else if (inner >= 0 && dx <= inner + 1) c = x < mid ? lit : dark
+            else c = ((x - Math.round(mid)) + (y - t0)) % 2 === 0 ? mesh : c0
+            if (y === t0) c = lit
+            put(x, y, c)
+          }
+        }
+        // Two platforms: flat decks overhanging the body.
+        for (const pf of [baseStart, 0.42]) {
+          const py = Math.round(t0 + (span - 1) * pf)
+          const deckHalf = Math.round(halfAt(pf)) + S
+          for (let x = Math.round(mid - deckHalf); x <= Math.round(mid + deckHalf); x++) {
+            put(x, py, deck)
+            if (S > 1) put(x, py + 1, mix(deck, 0x000000, 0.2))
+            if (py - 1 >= t0) put(x, py - 1, lit)
+          }
+        }
+        if (isIn(Math.round(mid), t0)) beacons.push(at(Math.round(mid), t0))
+        break
+      }
       case 'spire': {
         const y0 = yOf(part.from)
         const y1 = yOf(part.from + part.len)
@@ -518,6 +571,87 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
       put(wx + Math.round(t * 0.5), wy + t, 0x8a8e96)
     }
     wheel = { x: wx, y: wy, r: wr }
+  }
+
+  // A bridge across the water: the Golden Gate's towers and swooping cables, or a Harbour
+  // Bridge steel arch. Drawn over the water, like the wheel.
+  const bridgeMover = city.movers.find(m => m.kind === 'bridge')
+  if (water && bridgeMover && bridgeMover.kind === 'bridge') {
+    const { style, color } = bridgeMover
+    const cx = Math.round(bridgeMover.at * w)
+    const half = Math.round(w * (style === 'suspension' ? 0.15 : 0.11))
+    const x0 = Math.max(shoreAt(horizon) + S, cx - half)
+    const x1 = Math.min(w - 1, cx + half)
+    const deckY = horizon + Math.round(span * 0.14)
+    const deck = PAL.isDay ? mix(color, 0x1a1c20, 0.25) : mix(color, 0x0a0c12, 0.5)
+    const iron = PAL.isDay ? color : mix(color, 0x0a0c12, 0.35)
+    const cableC = PAL.isDay ? mix(color, 0x101014, 0.15) : mix(color, 0x0a0c12, 0.3)
+    // The roadway deck across the water.
+    for (let x = x0; x <= x1; x++) { put(x, deckY, deck); put(x, deckY + 1, mix(deck, 0x000000, 0.4)) }
+    if (style === 'suspension') {
+      const t1 = Math.round(cx - half * 0.5)
+      const t2 = Math.round(cx + half * 0.5)
+      const towerTop = deckY - Math.round(span * 0.34)
+      const dip = towerTop + Math.round((deckY - towerTop) * 0.62)
+      // The two towers, cross-braced, with a beacon on each top.
+      for (const tx of [t1, t2]) {
+        for (let y = towerTop; y <= deckY + 2; y++) { put(tx, y, iron); put(tx + 1, y, iron) }
+        for (const by of [towerTop + Math.round((deckY - towerTop) * 0.28), towerTop + Math.round((deckY - towerTop) * 0.6)]) { put(tx, by, iron); put(tx + 1, by, iron) }
+        if (isIn(tx, towerTop)) beacons.push(at(tx, towerTop))
+      }
+      // The main cable: anchored low at the deck ends, up over the towers, dipping between them.
+      const cableY = (x: number) => {
+        if (x <= t1) return Math.round(deckY + (towerTop - deckY) * ((x - x0) / Math.max(1, t1 - x0)))
+        if (x >= t2) return Math.round(towerTop + (deckY - towerTop) * ((x - t2) / Math.max(1, x1 - t2)))
+        const u = (x - t1) / Math.max(1, t2 - t1)
+        return Math.round(towerTop + (dip - towerTop) * (1 - 4 * (u - 0.5) * (u - 0.5)))
+      }
+      let prev = cableY(x0)
+      for (let x = x0; x <= x1; x++) {
+        const cy = cableY(x)
+        for (let y = Math.min(prev, cy); y <= Math.max(prev, cy); y++) put(x, y, cableC)
+        prev = cy
+        if ((x - x0) % (3 * S) === 0) for (let y = cy + 1; y < deckY; y++) put(x, y, cableC)
+      }
+    } else {
+      // A single arch over the deck, vertical hangers down to it, a pylon at each end.
+      const archTop = deckY - Math.round(span * 0.3)
+      let prev = deckY
+      for (let x = x0; x <= x1; x++) {
+        const t = (x - cx) / Math.max(1, half)
+        const ay = Math.round(deckY - (1 - t * t) * (deckY - archTop))
+        for (let y = Math.min(prev, ay); y <= Math.max(prev, ay); y++) { put(x, y, iron); put(x, y - 1, iron) }
+        prev = ay
+        if ((x - x0) % (3 * S) === 0) for (let y = ay + 2; y < deckY; y++) put(x, y, mix(iron, 0x000000, 0.2))
+      }
+      for (const edge of [x0, x1]) for (let y = deckY + 2; y >= archTop + Math.round(span * 0.06); y--) { put(edge, y, iron); put(edge + (edge === x0 ? 1 : -1), y, iron) }
+      if (isIn(cx, archTop)) beacons.push(at(cx, archTop))
+    }
+    // Roadway lamps along the deck, lit after dark.
+    if (!PAL.isDay) for (let x = x0; x <= x1; x += 2 * S) put(x, deckY - 1, 0xffd27a)
+  }
+
+  // Sydney's Opera House: white sail-shells on a point at the water's edge.
+  const operaMover = city.movers.find(m => m.kind === 'opera')
+  if (water && operaMover && operaMover.kind === 'opera') {
+    const cx = Math.round(operaMover.at * w)
+    const baseY = horizon + Math.round(span * 0.19)
+    const white = PAL.isDay ? 0xf0efe8 : 0xaab0c0
+    const shade = PAL.isDay ? 0xc6c8c2 : 0x7a8096
+    const podium = PAL.isDay ? 0xaaa496 : 0x484c58
+    for (let x = cx - 8 * S; x <= cx + 8 * S; x++) { put(x, baseY, podium); put(x, baseY + 1, mix(podium, 0x000000, 0.4)) }
+    // Overlapping shells, each a sail curving up from the front to a peak at the back. The top
+    // of each column and its back edge are shaded, so the shells read apart where they overlap.
+    const shells = [{ x: -7, w: 5, h: 4.5 }, { x: -3.5, w: 5.5, h: 6.5 }, { x: 0.5, w: 5, h: 5.5 }, { x: 4, w: 4, h: 3.5 }]
+    for (const sh of shells) {
+      const sw = Math.round(sh.w * S)
+      for (let dx = 0; dx <= sw; dx++) {
+        const u = dx / Math.max(1, sw)
+        const colH = Math.round(sh.h * S * Math.sqrt(Math.max(0, 1 - (1 - u) * (1 - u))))
+        const x = Math.round(cx + sh.x * S) + dx
+        for (let k = 0; k <= colH; k++) put(x, baseY - 1 - k, k === colH || dx >= sw - 1 ? shade : white)
+      }
+    }
   }
 
   // Near rooftops along the bottom, water tanks on some, and the L's track above them.
