@@ -26,11 +26,15 @@
       "options": [
         "chicago",
         "new-york",
+        "los-angeles",
+        "seattle",
+        "san-francisco",
         "london",
-        "tokyo",
         "paris",
+        "tokyo",
+        "hong-kong",
         "toronto",
-        "hong-kong"
+        "sydney"
       ],
       "default": "chicago"
     },

@@ -126,6 +126,70 @@
     - Victoria Harbour out to the right with the ferries and junks, and fireworks on weekend nights
     - Windows lighting up after dark, beacons blinking, the seasons over the harbour
 
+- name: Los Angeles
+  plugin: city-window
+  color: Los Angeles
+  city: los-angeles
+  id: los-angeles
+  slide: losangeles-hero.png
+  accent: "#f0905a"
+  tagline: Downtown LA under a wide sky, sprawling into the haze.
+  hero: losangeles-hero.png
+  shot: losangeles-window.png
+  shot_alt: Los Angeles's skyline through the seasons
+  points:
+    - The Wilshire Grand, the round-crowned US Bank Tower, Aon Center and the Bunker Hill banks
+    - No water in sight, the city running off into the haze toward the hills
+    - Windows lighting up after dark, beacons blinking, the seasons over the city
+
+- name: Seattle
+  plugin: city-window
+  color: Seattle
+  city: seattle
+  id: seattle
+  slide: seattle-hero.png
+  accent: "#5aa0a0"
+  tagline: Seattle toward the Sound, the Space Needle on the skyline.
+  hero: seattle-hero.png
+  shot: seattle-window.png
+  shot_alt: Seattle's skyline through the seasons
+  points:
+    - The Space Needle's saucer, dark Columbia Center, and the Smith Tower's pyramid cap
+    - Puget Sound out to the right under the big grey Northwest sky
+    - Windows lighting up after dark, beacons blinking, the seasons over the Sound
+
+- name: San Francisco
+  plugin: city-window
+  color: San Francisco
+  city: san-francisco
+  id: san-francisco
+  slide: sanfrancisco-hero.png
+  accent: "#e0a860"
+  tagline: San Francisco toward the Bay, the Pyramid on the skyline.
+  hero: sanfrancisco-hero.png
+  shot: sanfrancisco-window.png
+  shot_alt: San Francisco's skyline through the seasons
+  points:
+    - The Transamerica Pyramid's white needle, the tapering Salesforce Tower, and Coit Tower on its hill
+    - The Bay out to the right with the sailboats on it
+    - Windows lighting up after dark, beacons blinking, the seasons over the Bay
+
+- name: Sydney
+  plugin: city-window
+  color: Sydney
+  city: sydney
+  id: sydney
+  slide: sydney-hero.png
+  accent: "#4aa8d8"
+  tagline: Sydney toward the harbour, seasons running opposite yours.
+  hero: sydney-hero.png
+  shot: sydney-window.png
+  shot_alt: Sydney's skyline through the seasons
+  points:
+    - The Sydney Tower's golden turret, Crown Sydney's twist, and the CBD banks
+    - Sydney Harbour out to the right with the sailboats, summer at Christmas south of the equator
+    - Windows lighting up after dark, beacons blinking, the seasons over the harbour
+
 - name: Space Station
   plugin: space-window
   color: Space Station

@@ -8,7 +8,11 @@ import { TOKYO } from '../hooks/cities/tokyo'
 import { PARIS } from '../hooks/cities/paris'
 import { TORONTO } from '../hooks/cities/toronto'
 import { HONG_KONG } from '../hooks/cities/hongkong'
-import { cityNamed } from '../hooks/cities'
+import { LOS_ANGELES } from '../hooks/cities/losangeles'
+import { SAN_FRANCISCO } from '../hooks/cities/sanfrancisco'
+import { SEATTLE } from '../hooks/cities/seattle'
+import { SYDNEY } from '../hooks/cities/sydney'
+import { CITIES, cityNamed } from '../hooks/cities'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
 import { zoneOffset } from '../hooks/shared/info'
 import { makeSkyline, paintSkyline, stepSkyline } from '../hooks/shared/skyline'
@@ -110,6 +114,25 @@ test('Toronto and Hong Kong draw every landmark and weather, each on its own clo
     for (const name of Object.keys(PRESETS)) {
       for (const phase of ['day', 'night'] as const) {
         const s = makeSkyline(city, 80, 10, 'autumn', { ...CLEAR, ...PRESETS[name], phase })
+        for (let i = 0; i < 5; i++) stepSkyline(s)
+        expect(paintSkyline(s).length).toBe(s.w * s.h)
+      }
+    }
+  }
+})
+
+test('every city draws every landmark and weather, and keeps its own clock', async () => {
+  expect(LOS_ANGELES.home?.timeZone).toBe('America/Los_Angeles')
+  expect(SAN_FRANCISCO.home?.timeZone).toBe('America/Los_Angeles')
+  expect(SEATTLE.home?.timeZone).toBe('America/Los_Angeles')
+  expect(SYDNEY.home?.timeZone).toBe('Australia/Sydney')
+  // All eleven cities resolve by name and draw cleanly in every weather.
+  expect(Object.keys(CITIES).length).toBe(11)
+  for (const city of [LOS_ANGELES, SAN_FRANCISCO, SEATTLE, SYDNEY]) {
+    expect(cityNamed(Object.keys(CITIES).find(k => CITIES[k] === city)).name).toBe(city.name)
+    for (const name of Object.keys(PRESETS)) {
+      for (const phase of ['day', 'night'] as const) {
+        const s = makeSkyline(city, 80, 10, 'winter', { ...CLEAR, ...PRESETS[name], phase })
         for (let i = 0; i < 5; i++) stepSkyline(s)
         expect(paintSkyline(s).length).toBe(s.w * s.h)
       }
