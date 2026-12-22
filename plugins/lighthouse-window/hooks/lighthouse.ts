@@ -171,8 +171,14 @@ const build = (r: Scene) => {
   }
 
   // The sea, horizon to the bottom: darker and greener with depth.
-  const seaTop = night ? 0x0a1830 : phase === 'dusk' ? 0x33406a : phase === 'dawn' ? 0x33496e : 0x2f6a94
-  const seaLow = night ? 0x05101f : phase === 'dusk' ? 0x1e2746 : 0x1f4e6e
+  let seaTop = night ? 0x0a1830 : phase === 'dusk' ? 0x33406a : phase === 'dawn' ? 0x33496e : 0x2f6a94
+  let seaLow = night ? 0x05101f : phase === 'dusk' ? 0x1e2746 : 0x1f4e6e
+  // A gentle seasonal cast on the water: cold steel in winter, slate in autumn, deep blue in
+  // summer, a fresher green in spring. Softer at night, when the sea is nearly black anyway.
+  const seaTint = season === 'winter' ? 0x9fb4c8 : season === 'autumn' ? 0x546a74 : season === 'summer' ? 0x2a9ad0 : 0x3aae9c
+  const tintAmt = (season === 'winter' ? 0.26 : season === 'summer' ? 0.18 : 0.14) * (night ? 0.3 : 1)
+  seaTop = mixColor(seaTop, seaTint, tintAmt)
+  seaLow = mixColor(seaLow, seaTint, tintAmt * 0.6)
   for (let y = horizon; y < h; y++) {
     const t = (y - horizon) / Math.max(1, h - horizon)
     const c = mixColor(mix(seaTop, seaLow, t), gray, overcast * 0.5)
@@ -183,6 +189,8 @@ const build = (r: Scene) => {
   const rockTop = Math.round(h * (isCard ? 0.78 : 0.82))
   r.rockTop = rockTop
   const rand = rng(9 + w)
+  const snowy = season === 'winter' || isSnowy(cond)
+  const snow = night ? 0xaab6cc : 0xeef4fc
   for (let x = 0; x < w; x++) {
     const ridge = rockTop + Math.round(Math.sin(x * 0.05) * U(1.5) + Math.sin(x * 0.17 + 2) * U(1) - hash(x >> 1, 3) * U(1.5))
     for (let y = ridge; y < h; y++) {
@@ -193,13 +201,15 @@ const build = (r: Scene) => {
       let c = night ? mix(0x1c1e26, 0x0c0d12, d) : mix(0x5a5660, 0x343038, d)
       if (n < 0.14) c = mixColor(c, 0x000000, 0.4)
       else if (n > 0.86) c = mixColor(c, night ? 0x2e3240 : 0x7a7682, 0.5)
+      // Snow settling on the upper rocks in winter, catching on the flatter faces.
+      if (snowy && d < 0.4 && hash(x >> 1, (y >> 1) + 5) > 0.45 + d) c = mixColor(c, snow, 0.7 - d)
       base[at(x, y)] = c
     }
-    // A fringe of grass on the headland top, seasonal.
+    // A fringe on the headland top: grass in the green seasons, snow in winter.
     if (hash(x, 7) < 0.5) {
-      const grass = season === 'winter' ? (isSnowy(cond) || true ? 0xcfe0ec : 0x8a9aa0) : season === 'autumn' ? 0xb08a46 : season === 'summer' ? 0x3f8a3a : 0x5aa84a
-      put(x, ridge - 1, night ? mixColor(grass, 0x0a0f18, 0.6) : grass)
-      if (hash(x, 11) < 0.25) put(x, ridge - 2, night ? mixColor(grass, 0x0a0f18, 0.6) : grass)
+      const grass = snowy ? snow : season === 'autumn' ? 0xb08a46 : season === 'summer' ? 0x3f8a3a : 0x5aa84a
+      put(x, ridge - 1, night && !snowy ? mixColor(grass, 0x0a0f18, 0.6) : grass)
+      if (hash(x, 11) < 0.25) put(x, ridge - 2, night && !snowy ? mixColor(grass, 0x0a0f18, 0.6) : grass)
     }
   }
 
