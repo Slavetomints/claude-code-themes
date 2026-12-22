@@ -27,6 +27,12 @@ export const CITIES: Record<string, City> = {
   sydney: SYDNEY,
 }
 
-export const DEFAULT_CITY = 'chicago'
+const CITY_KEYS = Object.keys(CITIES)
 
-export const cityNamed = (name: unknown): City => (typeof name === 'string' && CITIES[name.toLowerCase()]) || CITIES[DEFAULT_CITY]!
+/**
+ * Resolve the `city` option to a city. The option is required, so there is no default city;
+ * if the name is somehow missing or unknown, fall back to a random one rather than a fixed
+ * favourite, so no single city is privileged.
+ */
+export const cityNamed = (name: unknown): City =>
+  (typeof name === 'string' && CITIES[name.toLowerCase()]) || CITIES[CITY_KEYS[Math.floor(Math.random() * CITY_KEYS.length)]!]!

@@ -33,7 +33,7 @@ const engine = (on: On) => {
   on('ui.blit', () => ({ value: {} }))
 }
 
-test('draws the skyline window above the prompt', async ($, on) => {
+test('draws the skyline window above the prompt', { options: { city: 'chicago' } }, async ($, on) => {
   engine(on)
   const ui = await $.ui.mount({ plugin: 'city-window', surface: 'terminal', ...band(100) })
   const view = await ui.find({ type: 'Raster' })
