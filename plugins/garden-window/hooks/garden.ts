@@ -14,7 +14,7 @@ import { isSnowy } from './shared/weather-fx'
 
 export type Kind = 'view' | 'card'
 
-type Koi = { x: number; y: number; dir: 1 | -1; speed: number; phase: number; color: number; len: number }
+type Koi = { x: number; y: number; dir: 1 | -1; speed: number; phase: number; color: number; spot: number; len: number }
 type Petal = { x: number; y: number; vy: number; vx: number; phase: number; color: number }
 type Lily = { x: number; y: number; r: number; flower: number }
 type Bug = { x: number; y: number; phase: number; vx: number; color: number }
@@ -205,6 +205,27 @@ const build = (r: Scene) => {
     for (let y = ridge; y < hillTop + U(5); y++) if (isIn(x, y)) { base[at(x, y)] = mix(hillColor, 0x000000, (y - ridge) / Math.max(1, U(5)) * 0.3); r.sky[at(x, y)] = 0 }
   }
 
+  // A row of flowering cherry trees along the far bank, pink in spring.
+  {
+    const fol2 = foliageOf(season)
+    const trunk = mixColor(0x4a3528, 0x0a0e18, night ? 0.5 : 0)
+    const baseY = hillTop + U(4.5)
+    const brand = rng(29 + w)
+    for (let cx = Math.round(w * 0.04); cx < w * 0.98; cx += U(4.5)) {
+      if (Math.abs(cx - w * 0.52) < U(5)) { brand(); continue } // leave the pagoda room to stand
+      const cr = U(2.1 + brand() * 1.2)
+      const cy = baseY - cr - U(1.5)
+      for (let y = baseY; y > cy + cr * 0.4; y--) put(cx, y, trunk) // short trunk
+      for (let dy = -cr; dy <= cr * 0.85; dy++) for (let dx = -cr; dx <= cr; dx++) {
+        if (Math.hypot(dx, dy * 1.2) > cr) continue
+        const x = cx + dx, y = cy + dy
+        if (!isIn(x, y)) continue
+        if (fol2.bare) { if (hash(x, y) < 0.22) put(x, y, trunk); if (snow && hash(x + 2, y) < 0.12) put(x, y, 0xeef4fc) }
+        else if (hash(x, y) < 0.86) { const c = fol2.leaves[Math.floor(hash(x, y + 3) * fol2.leaves.length)]!; put(x, y, mixColor(dy > cr * 0.4 ? mix(c, 0x000000, 0.18) : c, 0x101820, night ? 0.5 : 0)) }
+      }
+    }
+  }
+
   // The pond, filling the lower middle; a grassy or snowy bank in front.
   const waterTop = Math.round(h * (isCard ? 0.5 : 0.52))
   const waterBottom = Math.round(h * (isCard ? 0.84 : 0.9))
@@ -290,27 +311,33 @@ const build = (r: Scene) => {
   {
     const lx = Math.round(w * (isCard ? 0.7 : 0.74))
     const ground2 = waterTop - U(1)
-    const stone = night ? 0x6a6860 : 0xa49c90
-    const stoneHi = mix(stone, 0xffffff, 0.22)
-    const stoneLo = mix(stone, 0x000000, 0.3)
-    const legH = U(3)
-    const boxY = ground2 - legH - U(3)
-    r.lantern = { x: lx, y: boxY + U(1), lit: r.lantern.lit }
-    // three short legs
-    for (const dx of [-U(2), 0, U(2)]) for (let y = ground2; y > ground2 - legH; y--) put(lx + dx, y, dx < 0 ? stoneHi : dx > 0 ? stoneLo : stone)
-    // the fire box with a lit window
-    for (let dy = 0; dy < U(3); dy++) for (let dx = -U(2.2); dx <= U(2.2); dx++) {
-      const win = Math.abs(dx) <= U(1) && dy >= U(0.6) && dy <= U(2.2)
-      put(lx + dx, boxY + dy, win ? (night ? 0xffd27a : 0xf6ead0) : dx < -U(1.5) ? stoneHi : dx > U(1.5) ? stoneLo : stone)
+    const stone = night ? 0x6e6c64 : 0xaaa296
+    const stoneHi = mix(stone, 0xffffff, 0.24)
+    const stoneLo = mix(stone, 0x000000, 0.32)
+    const legH = U(3.5)
+    const boxH = U(4)
+    const boxHalf = U(3)
+    const boxY = ground2 - legH - boxH
+    r.lantern = { x: lx, y: boxY + U(2), lit: r.lantern.lit }
+    // a base platform and three legs
+    for (let dx = -U(3); dx <= U(3); dx++) put(lx + dx, ground2, stoneLo)
+    for (const dx of [-U(2.4), 0, U(2.4)]) for (let y = ground2 - 1; y > ground2 - legH; y--) { put(lx + dx, y, stone); put(lx + dx - 1, y, stoneHi); put(lx + dx + 1, y, stoneLo) }
+    // the fire box with a big lit window
+    for (let dy = 0; dy < boxH; dy++) for (let dx = -boxHalf; dx <= boxHalf; dx++) {
+      const win = Math.abs(dx) <= boxHalf - U(0.9) && dy >= U(0.8) && dy <= boxH - U(0.8)
+      put(lx + dx, boxY + dy, win ? (night ? 0xffd27a : 0xf6ead0) : dx < -boxHalf + U(1) ? stoneHi : dx > boxHalf - U(1) ? stoneLo : stone)
     }
-    // the wide curved roof with up-swept eaves
-    const roofY = boxY - U(1)
-    for (let dx = -U(4.5); dx <= U(4.5); dx++) {
-      const lift = Math.round((Math.abs(dx) / U(4.5)) ** 2 * U(1.4))
-      put(lx + dx, roofY - lift, stone); put(lx + dx, roofY - lift - 1, stoneHi)
+    // the wide tiled roof: a solid sweep, widest at the eaves, narrowing to a ridge
+    const roofY = boxY - 1
+    const roofHalf = U(5.5)
+    const roofH = Math.max(2, U(2.4))
+    for (let dyr = 0; dyr < roofH; dyr++) {
+      const ww = Math.round(roofHalf * (1 - dyr / roofH))
+      for (let dx = -ww; dx <= ww; dx++) put(lx + dx, roofY - dyr, dyr === 0 ? stoneLo : dyr >= roofH - 1 ? stoneHi : stone)
     }
-    put(lx, roofY - U(2), stone); put(lx, roofY - U(3), stoneHi) // finial
-    if (snow) { for (let dx = -U(4.5); dx <= U(4.5); dx++) { const lift = Math.round((Math.abs(dx) / U(4.5)) ** 2 * U(1.4)); put(lx + dx, roofY - lift - 2, 0xf4f8fc) } }
+    put(lx - roofHalf, roofY - 1, stoneHi); put(lx + roofHalf, roofY - 1, stoneHi) // up-turned eave tips
+    put(lx, roofY - roofH, stone); put(lx, roofY - roofH - 1, stoneHi) // finial
+    if (snow) for (let dx = -roofHalf; dx <= roofHalf; dx++) { const topDyr = Math.round((roofH - 1) * (1 - Math.abs(dx) / roofHalf)); put(lx + dx, roofY - topDyr - 1, 0xf4f8fc) } // snow along the ridge
   }
 
   // The maple, on the near bank to the left, its crown over the pond.
@@ -348,14 +375,18 @@ const build = (r: Scene) => {
     if (f > 0) { drawTitle(r, r.title, Math.round(w * 0.5), U(3), f); r.hasTitle = true }
   }
 
-  // Koi in the pond: more of them, bigger, bright against the dark water.
+  // Koi in the pond: a few big, clearly-shaped carp with two-tone markings.
   const krand = rng(19 + w)
-  const nk = Math.max(5, Math.round((w * (waterBottom - waterTop)) / (900 * S)))
-  r.koi = Array.from({ length: nk }, () => ({
-    x: w * (0.14 + krand() * 0.74), y: waterTop + U(2.5) + krand() * (waterBottom - waterTop - U(5)),
-    dir: krand() < 0.5 ? -1 : 1, speed: (0.14 + krand() * 0.2) * S, phase: krand() * 6, len: 7 + Math.floor(krand() * 3),
-    color: krand() < 0.4 ? 0xf6f2ea : krand() < 0.78 ? 0xf2802e : 0xe64824,
-  }))
+  const nk = Math.max(3, Math.round((w * (waterBottom - waterTop)) / (2600 * S)))
+  r.koi = Array.from({ length: nk }, () => {
+    const roll = krand()
+    const [color, spot] = roll < 0.4 ? [0xf6f2ea, 0xe6482c] : roll < 0.74 ? [0xf4842e, 0xf6f2ea] : [0xe6482c, 0xf6f2ea]
+    return {
+      x: w * (0.14 + krand() * 0.72), y: waterTop + U(3.5) + krand() * (waterBottom - waterTop - U(7)),
+      dir: krand() < 0.5 ? -1 : 1, speed: (0.12 + krand() * 0.16) * S, phase: krand() * 6,
+      len: Math.round(U(10) + krand() * U(6)), color, spot,
+    }
+  })
 
   // Falling petals, leaves or snow.
   const drift = fol.drift ?? (snow ? [0xffffff] : undefined)
@@ -419,22 +450,32 @@ export const paintScene = (r: Scene): Uint32Array => {
     if (rainy && hash(x + (r.tick >> 1) * 3, y + (r.tick >> 2)) < 0.04) px[i] = mix(px[i]!, r.isNight ? 0x8a97b0 : 0xd0e8f2, 0.5)
   }
 
-  // The koi, each a bright body with a tapering tail turning just under the surface.
+  // The koi: a lens-shaped body that tapers to the head, a forked tail fin, a dorsal fin,
+  // an eye, and a patch of the second colour, all swimming just under the surface.
+  const koiAt = (xx: number, yy: number, c: number, a: number) => { if (isIn(xx, yy) && r.pond[yy * w + xx]) px[yy * w + xx] = mix(px[yy * w + xx]!, c, a) }
   for (const k of r.koi) {
     const x = Math.round(k.x), y = Math.round(k.y)
-    for (let s = 0; s < k.len; s++) {
+    const bend = (s: number) => Math.round(Math.sin(s * (2.6 / k.len) + r.tick * 0.12) * (0.3 + (s / k.len) * 1.2)) // the swim curve, bigger toward the tail
+    for (let s = 0; s <= k.len; s++) {
       const xx = x + k.dir * -s
-      const wob = Math.round(Math.sin(s * 0.7 + r.tick * 0.12) * (0.4 + s * 0.12))
-      const half = s < 2 ? 1 : s < k.len - 3 ? 1 : s < k.len - 1 ? 0 : -1 // body thick, tail tapers
-      for (let t = -Math.max(0, half); t <= Math.max(0, half); t++) {
-        const yy = y + wob + t
-        if (isIn(xx, yy) && r.pond[yy * w + xx]) px[yy * w + xx] = mix(px[yy * w + xx]!, k.color, 0.94 - s * (0.6 / k.len))
+      const yc = y + bend(s)
+      // lens body: thickest a third back from the head, tapering both ways
+      const u2 = s / k.len
+      const half = Math.max(0, Math.round(Math.sin(Math.min(1, u2 / 0.78) * Math.PI) * (k.len * 0.24)))
+      for (let t = -half; t <= half; t++) {
+        const c = (u2 > 0.35 && u2 < 0.62 && Math.abs(t) <= half - 0 ? k.spot : k.color) // a colour patch mid-body
+        koiAt(xx, yc + t, c, 0.95)
       }
-      // a white/dark marking near the head
-      if (s === 1 && isIn(xx, y + wob) && r.pond[(y + wob) * w + xx]) px[(y + wob) * w + xx] = mix(px[(y + wob) * w + xx]!, k.color === 0xf6f2ea ? 0xe64824 : 0xf6f2ea, 0.5)
+      // a small dorsal fin on top mid-body
+      if (u2 > 0.4 && u2 < 0.55) koiAt(xx, yc - half - 1, mix(k.color, 0x000000, 0.1), 0.6)
     }
-    const ex = x + k.dir, ey = y
-    if (isIn(ex, ey) && r.pond[ey * w + ex]) px[ey * w + ex] = mix(px[ey * w + ex]!, 0x1a1010, 0.5)
+    // the forked tail fin at the back
+    const txx = x + k.dir * -k.len, tyc = y + bend(k.len)
+    const fan = Math.max(1, Math.round(k.len * 0.18))
+    for (let f = 1; f <= fan; f++) { koiAt(txx - k.dir * f, tyc - f, k.color, 0.75 - f * 0.08); koiAt(txx - k.dir * f, tyc + f, k.color, 0.75 - f * 0.08) }
+    // head highlight and an eye just behind the nose
+    koiAt(x + k.dir, y + bend(0), mix(k.color, 0xffffff, 0.2), 0.5)
+    koiAt(x, y + bend(0), 0x141010, 0.6)
   }
 
   // The lantern's warm light at night and dusk.
