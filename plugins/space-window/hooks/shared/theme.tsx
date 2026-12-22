@@ -129,7 +129,7 @@ type State = {
  */
 const COLOR_THEMES: Record<string, readonly string[]> = {
   'cabin-window': ['cabin'],
-  'city-window': ['chicago'],
+  'city-window': ['chicago', 'new-york'],
   'space-window': ['space-station'],
   'neon-window': ['halcyon'],
   'train-window': ['train'],

@@ -30,6 +30,22 @@
     - The L on its elevated track, Lake Michigan icing over in winter, Navy Pier's wheel lit at night
     - Windows lighting up after dark, beacons blinking, sailboats and Navy Pier fireworks in summer
 
+- name: New York
+  plugin: city-window
+  color: New York
+  city: new-york
+  id: new-york
+  slide: newyork-hero.png
+  accent: "#f0a0b8"
+  tagline: Manhattan from the water, the harbor opening out.
+  hero: newyork-hero.png
+  shot: newyork-window.png
+  shot_alt: New York's skyline through the seasons
+  points:
+    - One World Trade, the Empire State, the Chrysler, One Vanderbilt and 432 Park
+    - The harbor out to the right with ferries and sailboats, and planes crossing the sky
+    - Windows lighting up after dark, beacons blinking, harbor fireworks on summer weekend nights
+
 - name: Space Station
   plugin: space-window
   color: Space Station
