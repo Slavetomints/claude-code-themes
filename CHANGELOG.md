@@ -2,6 +2,10 @@
 
 Every theme shares one version. Each release lists what changed in each theme.
 
+## 1.2.0
+
+- **Lighthouse** (`lighthouse-window`): a lighthouse on a rocky coast, the sea rolling to the horizon with surf that builds in the real wind and crashes on the rocks in a storm, fog off the water, and the beam sweeping the sky at night.
+
 ## 1.1.0
 
 - **New Year** (`newyear-window`): a city skyline at night, with lit windows and your real weather, that counts down to midnight by your own clock and then fills the sky with fireworks over the new year; it takes over on New Year's Eve and New Year's Day.

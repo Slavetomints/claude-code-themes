@@ -20,6 +20,7 @@ import { makeViaduct, paintViaduct, stepViaduct, viaductCells } from './.heroes/
 import { campCells, makeCamp, paintCamp, stepCamp } from './.heroes/campfire-window/camp.ts'
 import { makeRoom, paintRoom, roomCells, stepRoom } from './.heroes/christmas-window/room.ts'
 import { makeScene, paintScene, sceneCells, stepScene } from './.heroes/newyear-window/skyline.ts'
+import { makeScene as makeLighthouse, paintScene as paintLighthouse, sceneCells as lighthouseCells, stepScene as stepLighthouse } from './.heroes/lighthouse-window/lighthouse.ts'
 
 const OUT = join(import.meta.dirname, '..', 'site', 'assets', 'img')
 const SHOWCASE = join(import.meta.dirname, '..', 'assets', 'showcase')
@@ -127,6 +128,11 @@ const nye = makeScene('card', COLS, ROWS, 'winter', { ...CLEAR, phase: 'night' }
 for (let i = 0; i < 60; i++) stepScene(nye, rand)
 save('newyear-window', () => sceneCells(nye, paintScene(nye)), () => stepScene(nye, rand))
 
+// The lighthouse at night, the beam sweeping the sky over the sea.
+const light = makeLighthouse('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: 'LIGHTHOUSE' })
+for (let i = 0; i < 55; i++) stepLighthouse(light, rand)
+save('lighthouse-window', () => lighthouseCells(light, paintLighthouse(light)), () => stepLighthouse(light, rand))
+
 // Each plugin's icon: its welcome card drawn square (64 by 32 cells) with no title, scaled up
 // four times, pixel for pixel, into plugins/<plugin>/.claude-plugin/icon.png.
 const ICON_COLS = 64
@@ -164,6 +170,9 @@ const icon = (name: string, cells: string) => {
   const nyeIcon = makeScene('card', ICON_COLS, ICON_ROWS, 'winter', { ...CLEAR, phase: 'night' }, { title: '', now: () => midnight, scene: 'midnight' })
   for (let i = 0; i < 60; i++) stepScene(nyeIcon, r)
   icon('newyear-window', sceneCells(nyeIcon, paintScene(nyeIcon)))
+  const lightIcon = makeLighthouse('card', ICON_COLS, ICON_ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: '' })
+  for (let i = 0; i < 55; i++) stepLighthouse(lightIcon, r)
+  icon('lighthouse-window', lighthouseCells(lightIcon, paintLighthouse(lightIcon)))
 }
 
 // The showcase: every card in turn, cutting to the next. Twelve centiseconds a frame,

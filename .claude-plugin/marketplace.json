@@ -45,6 +45,11 @@
       "name": "newyear-window",
       "source": "./plugins/newyear-window",
       "description": "A city skyline at night above your Claude Code prompt in the terminal: lit windows across the towers, a window onto your real weather, a countdown to midnight by your own clock and then fireworks over the city with the new year; it takes over on New Year's Eve and New Year's Day"
+    },
+    {
+      "name": "lighthouse-window",
+      "source": "./plugins/lighthouse-window",
+      "description": "A lighthouse on a rocky coast above your Claude Code prompt in the terminal: the sea rolling to the horizon, surf that builds with the real wind and crashes on the rocks in a storm, fog off the water, and the beam sweeping the sky at night"
     }
   ]
 }

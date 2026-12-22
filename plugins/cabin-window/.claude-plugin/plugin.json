@@ -1,6 +1,6 @@
 {
   "name": "cabin-window",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "displayName": "Cabin Window",
   "description": "A pixel-art window onto a lake in the woods above your Claude Code prompt in the terminal, and a log cabin on the welcome card, following the season, the sun and your real weather",
   "author": {
