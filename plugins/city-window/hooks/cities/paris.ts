@@ -1,6 +1,6 @@
-// Paris across the rooftops to the Seine: Sacré-Coeur white on its hill, the towers and spire
-// of Notre-Dame, the Eiffel Tower standing over the city, dark Montparnasse and the towers of
-// La Defense beyond, with the river out to the right and the bateaux on it.
+// Paris across the rooftops: Sacré-Coeur white on its hill, the towers and spire of
+// Notre-Dame, the Eiffel Tower standing over the city, dark Montparnasse and the towers of
+// La Defense beyond. No open water, so the view runs on into the haze instead of a shore.
 
 import type { City } from '../shared/city'
 
@@ -8,7 +8,6 @@ export const PARIS: City = {
   name: 'Paris',
   title: 'PARIS',
   home: { lat: 48.8566, lon: 2.3522, timeZone: 'Europe/Paris', country: 'FR' },
-  water: { from: 0.74, freezes: false },
   facades: [0x6a6256, 0x7a7262, 0x8a7e6a, 0x5a564c, 0x9a8e78, 0x6a6a5e, 0x4a4840, 0x7e7464],
   landmarks: [
     {
@@ -35,14 +34,11 @@ export const PARIS: City = {
       ],
     },
     {
-      // The Eiffel Tower: an iron lattice spreading from four feet to a needle over the city.
+      // The Eiffel Tower: an iron lattice on four arched legs, narrowing to a needle.
       name: 'Eiffel Tower',
       at: 0.45,
       color: 0x8a6c4a,
-      parts: [
-        { kind: 'taper', x: -4, w: 8, wTop: 1.5, h: 0.82, xbrace: true },
-        { kind: 'spire', x: -0.5, w: 1, from: 0.82, len: 0.08 },
-      ],
+      parts: [{ kind: 'eiffel', x: -4, w: 8, h: 0.9 }],
     },
     {
       // The Tour Montparnasse: the one dark modern slab on the skyline.
@@ -62,5 +58,5 @@ export const PARIS: City = {
       ],
     },
   ],
-  movers: [{ kind: 'sailboats' }, { kind: 'planes' }],
+  movers: [{ kind: 'planes' }],
 }

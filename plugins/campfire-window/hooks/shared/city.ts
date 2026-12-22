@@ -27,6 +27,12 @@ export type Part =
   | { kind: 'bridge'; x: number; w: number; at: number }
   /** A holographic screen on a facade: `w` wide, from height `from` up `h`. */
   | { kind: 'screen'; x: number; w: number; from: number; h: number }
+  /**
+   * The Eiffel Tower: a curved iron lattice on four arched legs, two platforms and a mast to a
+   * point. `w` is the splay of its feet and `h` the tip's height. Draws its own spire; a city
+   * using it needs no separate spire part.
+   */
+  | { kind: 'eiffel'; x: number; w: number; h: number; color?: number }
 
 /** How a facade's windows are laid out: a grid, long horizontal bands, or vertical ribs. */
 export type Windows = 'grid' | 'bands' | 'ribs' | 'none'
@@ -50,6 +56,14 @@ export type Mover =
   | { kind: 'sailboats' }
   /** Planes crossing the sky, blinking at night. */
   | { kind: 'planes' }
+  /**
+   * A bridge across the water, its middle at `at` (a share of the width). `suspension` draws
+   * towers and swooping cables, like the Golden Gate; `arch` a single steel arch with hangers,
+   * like Sydney's Harbour Bridge. `color` is its ironwork.
+   */
+  | { kind: 'bridge'; style: 'suspension' | 'arch'; at: number; color: number }
+  /** Sydney's Opera House: white sail-shells on a point at the water's edge, its middle at `at`. */
+  | { kind: 'opera'; at: number }
   /** Fireworks over the water on summer nights, on the weekdays given (0 is Sunday). */
   | { kind: 'fireworks'; at: number; days: readonly number[] }
 

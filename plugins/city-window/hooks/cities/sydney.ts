@@ -1,6 +1,7 @@
 // Sydney toward the harbour: the Sydney Tower's golden turret on its spindle, the twisting
-// crown of Crown Sydney, the towers of the CBD, and the harbour out to the right with the
-// sailboats on it. South of the equator, so its seasons run opposite yours.
+// crown of Crown Sydney, the towers of the CBD, and on the harbour the white shells of the
+// Opera House with the steel arch of the Harbour Bridge beyond. South of the equator, so its
+// seasons run opposite yours.
 
 import type { City } from '../shared/city'
 
@@ -57,5 +58,11 @@ export const SYDNEY: City = {
       ],
     },
   ],
-  movers: [{ kind: 'sailboats' }, { kind: 'planes' }],
+  movers: [
+    // The Opera House on its point, the Harbour Bridge arching over the water beyond it.
+    { kind: 'opera', at: 0.77 },
+    { kind: 'bridge', style: 'arch', at: 0.88, color: 0x9aa0a8 },
+    { kind: 'sailboats' },
+    { kind: 'planes' },
+  ],
 }

@@ -85,13 +85,13 @@
   id: paris
   slide: paris-hero.png
   accent: "#c9a0e0"
-  tagline: Paris across the rooftops to the Seine.
+  tagline: Paris across the rooftops, Montmartre to La Defense.
   hero: paris-hero.png
   shot: paris-window.png
   shot_alt: Paris's skyline through the seasons
   points:
     - Sacre-Coeur, Notre-Dame, the Eiffel Tower, Montparnasse and La Defense
-    - The Seine out to the right with the bateaux on it, and planes crossing the sky
+    - No open water, so the city runs off into the haze, with planes crossing the sky
     - Windows lighting up after dark, beacons blinking, the seasons over the city
 
 - name: Toronto
@@ -165,14 +165,14 @@
   id: san-francisco
   slide: sanfrancisco-hero.png
   accent: "#e0a860"
-  tagline: San Francisco toward the Bay, the Pyramid on the skyline.
+  tagline: San Francisco and the Golden Gate across the strait.
   hero: sanfrancisco-hero.png
   shot: sanfrancisco-window.png
   shot_alt: San Francisco's skyline through the seasons
   points:
     - The Transamerica Pyramid's white needle, the tapering Salesforce Tower, and Coit Tower on its hill
-    - The Bay out to the right with the sailboats on it
-    - Windows lighting up after dark, beacons blinking, the seasons over the Bay
+    - The Golden Gate Bridge in international orange across the water, sailboats on the Bay
+    - Windows lighting up after dark, the bridge lamps lit, the seasons over the Bay
 
 - name: Sydney
   plugin: city-window
@@ -181,13 +181,13 @@
   id: sydney
   slide: sydney-hero.png
   accent: "#4aa8d8"
-  tagline: Sydney toward the harbour, seasons running opposite yours.
+  tagline: Sydney, the Opera House and the Harbour Bridge on the water.
   hero: sydney-hero.png
   shot: sydney-window.png
   shot_alt: Sydney's skyline through the seasons
   points:
     - The Sydney Tower's golden turret, Crown Sydney's twist, and the CBD banks
-    - Sydney Harbour out to the right with the sailboats, summer at Christmas south of the equator
+    - The Opera House's white shells and the Harbour Bridge's steel arch on the water, summer at Christmas south of the equator
     - Windows lighting up after dark, beacons blinking, the seasons over the harbour
 
 - name: Space Station

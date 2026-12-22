@@ -1,6 +1,6 @@
-// San Francisco toward the Bay: the Transamerica Pyramid's white needle, the tapering
+// San Francisco toward the Golden Gate: the Transamerica Pyramid's white needle, the tapering
 // Salesforce Tower over the skyline, the bank towers of the Financial District, Coit Tower
-// on its hill, and the Bay out to the right.
+// on its hill, and the Golden Gate Bridge standing in international orange across the strait.
 
 import type { City } from '../shared/city'
 
@@ -60,5 +60,10 @@ export const SAN_FRANCISCO: City = {
       parts: [{ kind: 'block', x: -2, w: 4, h: 0.44, windows: 'grid' }],
     },
   ],
-  movers: [{ kind: 'sailboats' }, { kind: 'planes' }],
+  movers: [
+    // The Golden Gate Bridge across the strait, in international orange.
+    { kind: 'bridge', style: 'suspension', at: 0.85, color: 0xc24a2c },
+    { kind: 'sailboats' },
+    { kind: 'planes' },
+  ],
 }
