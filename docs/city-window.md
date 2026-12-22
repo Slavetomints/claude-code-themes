@@ -1,6 +1,6 @@
 # City
 
-A high-rise window above the [Claude Code](https://claude.com/claude-code) prompt looking out at a city skyline, part of [claude-code-themes](../README.md). Chicago first; more cities to come.
+A high-rise window above the [Claude Code](https://claude.com/claude-code) prompt looking out at a city skyline, part of [claude-code-themes](../README.md). Eleven cities so far, from Chicago to Sydney; more to come.
 
 ![Chicago on a snowy night](../assets/city-window/chicago/hero.png)
 
@@ -39,10 +39,10 @@ Everything in the [repository README's options](../README.md#options), plus:
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| `city` | Which city's skyline to look out on. | `chicago` |
+| `city` | Which city's skyline to look out on: `chicago`, `new-york`, `los-angeles`, `seattle`, `san-francisco`, `london`, `paris`, `tokyo`, `hong-kong`, `toronto` or `sydney`. | required (pick one) |
 | `clock` | `place` shows the city's own local time on the welcome card (labeled "local time") and its own sun; `mine` shows your clock, with the city's sky on your hours. | `place` |
 | `title` | The big letters across the welcome card. Empty uses the city's name. | empty |
 
 ## Adding a city
 
-A city is a data file in `plugins/city-window/hooks/cities/`: where its water is, the colors of its ordinary buildings, its landmarks built from a few parts (blocks, tapers, cylinders, spires and antennas), and what moves through it (an elevated train, a wheel on a pier, sailboats, planes, fireworks). Add the file, list it in `cities/index.ts` and in the `city` option's choices in `plugin.json`, and the engine draws the rest. See `cities/chicago.ts` for a full example.
+A city is a data file in `plugins/city-window/hooks/cities/`: where its water is (left out when a river or bay isn't a defining feature, like Paris or Los Angeles), the colors of its ordinary buildings, its landmarks built from parts (blocks, tapers, cylinders, spires, antennas, pyramids, rings, a flat bridge, a facade screen, and the Eiffel Tower's lattice), and what moves through it (an elevated train, a wheel on a pier, sailboats, planes, fireworks, a suspension or arch bridge across the water like San Francisco's Golden Gate or Sydney's Harbour Bridge, and the Opera House's shells). Add the file, list it in `cities/index.ts` and in the `city` option's choices in `plugin.json`, and the engine draws the rest. [CONTRIBUTING](../CONTRIBUTING.md#add-a-city) walks through it; `cities/chicago.ts` is a full example.
