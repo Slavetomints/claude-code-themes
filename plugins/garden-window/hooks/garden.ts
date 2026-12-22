@@ -1,8 +1,9 @@
 // The Garden theme's scene: a Japanese garden through the seasons, drawn two ways (a wide
 // strip above the prompt and the welcome card). A maple that blossoms pink in spring, greens
-// in summer, turns red in autumn and stands bare under snow in winter; a koi pond that ripples
-// in the rain with the carp turning under the surface; a stone lantern, snow-capped in winter
-// and lit at night; and an arched red bridge. The season, sun and weather are the real ones.
+// in summer, turns red in autumn and stands bare under snow in winter; a koi pond dotted with
+// lily pads and crossed by stepping stones, the carp turning under the surface; a stone
+// lantern, snow-capped in winter and lit at night; an arched red bridge; and a bamboo grove
+// and pagoda behind. The season, sun and weather are the real ones.
 
 import { CLEAR, mixColor } from './shared/conditions'
 import type { Conditions } from './shared/conditions'
@@ -13,8 +14,10 @@ import { isSnowy } from './shared/weather-fx'
 
 export type Kind = 'view' | 'card'
 
-type Koi = { x: number; y: number; dir: 1 | -1; speed: number; phase: number; color: number }
+type Koi = { x: number; y: number; dir: 1 | -1; speed: number; phase: number; color: number; len: number }
 type Petal = { x: number; y: number; vy: number; vx: number; phase: number; color: number }
+type Lily = { x: number; y: number; r: number; flower: number }
+type Bug = { x: number; y: number; phase: number; vx: number; color: number }
 
 export type Scene = {
   kind: Kind
@@ -37,6 +40,9 @@ export type Scene = {
   lantern: { x: number; y: number; lit: number }
   koi: Koi[]
   petals: Petal[]
+  lilies: Lily[]
+  fireflies: Bug[]
+  dragonflies: Bug[]
   flash: number
   isNight: boolean
   hasTitle: boolean
@@ -76,6 +82,9 @@ export const makeScene = (kind: Kind, columns: number, rows: number, season: Sea
     lantern: { x: 0, y: 0, lit: cond.phase === 'night' ? 1 : cond.phase === 'dusk' || cond.phase === 'dawn' ? 0.5 : 0 },
     koi: [],
     petals: [],
+    lilies: [],
+    fireflies: [],
+    dragonflies: [],
     flash: 0,
     isNight: cond.phase === 'night',
     hasTitle: false,
@@ -123,8 +132,10 @@ const build = (r: Scene) => {
   const at = (x: number, y: number) => y * w + x
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
   const put = (x: number, y: number, c: number) => { x = Math.round(x); y = Math.round(y); if (isIn(x, y)) base[at(x, y)] = c }
+  const fill = (x0: number, y0: number, x1: number, y1: number, c: number) => { for (let y = Math.round(y0); y <= Math.round(y1); y++) for (let x = Math.round(x0); x <= Math.round(x1); x++) put(x, y, c) }
   const overcast = cond.cloud === 'overcast' ? 0.5 : 0
   const gray = night ? 0x1c1e26 : 0xb2b6bc
+  const dk = (c: number, a = night ? 0.5 : 0) => mixColor(c, 0x0a0e18, a)
 
   // Sky.
   const skyBottom = Math.round(h * (isCard ? 0.34 : 0.4))
@@ -137,12 +148,57 @@ const build = (r: Scene) => {
     const rand = rng(11 + w)
     for (let k = 0; k < (w * skyBottom) / (80 * S); k++) { const x = Math.floor(rand() * w), y = Math.floor(rand() * skyBottom * 0.8); base[at(x, y)] = mix(base[at(x, y)]!, 0xe6ecff, 0.4 + rand() * 0.5) }
     // The moon.
-    const mx = Math.round(w * 0.8), my = Math.round(skyBottom * 0.4), rr = U(2)
+    const mx = Math.round(w * 0.82), my = Math.round(skyBottom * 0.36), rr = U(2.4)
     for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) if (dx * dx + dy * dy <= rr * rr) put(mx + dx, my + dy, 0xf0f0d8)
   }
 
-  // Distant hills behind the garden.
   const hillTop = skyBottom
+
+  // A pagoda set back in the middle: three storeys stacked up from the hill, each with a
+  // swept tiled roof, narrowing toward the top.
+  {
+    const px0 = Math.round(w * 0.52)
+    const roof = dk(night ? 0x3a2630 : 0x8a4038)
+    const roofHi = dk(night ? 0x4a3038 : 0xa05048)
+    const body = dk(night ? 0x2a2026 : 0x5a4642)
+    let y = hillTop + U(2) // base sits on the hill
+    let tw = U(6)
+    for (let tier = 0; tier < 3; tier++) {
+      const storeyH = U(2)
+      fill(px0 - tw * 0.5, y - storeyH, px0 + tw * 0.5, y, body) // the storey
+      if (tier === 0) for (let dy = 1; dy < storeyH; dy++) put(px0, y - dy, night ? 0xffcf7a : 0xd8c0a0) // a lit doorway on the ground floor
+      // a solid tiled roof, widest at the eaves and narrowing to a ridge, corners turned up
+      const ry = y - storeyH
+      const roofH = Math.max(2, U(1.5))
+      for (let dyr = 0; dyr < roofH; dyr++) {
+        const ww = Math.round(tw * (1 - dyr / roofH))
+        for (let dx = -ww; dx <= ww; dx++) put(px0 + dx, ry - dyr, dyr === 0 ? roofHi : roof)
+      }
+      put(px0 - tw, ry - 1, roofHi); put(px0 + tw, ry - 1, roofHi) // up-turned eave tips
+      y = ry - roofH + 1; tw = Math.max(U(2.5), tw * 0.68)
+    }
+    put(px0, y - 1, body); put(px0, y - 2, roofHi) // finial
+  }
+
+  // A bamboo grove on the far right, slender stalks with leaf tufts.
+  {
+    const bcol = snow ? (night ? 0x4a5a56 : 0xaebfb2) : night ? 0x24402c : 0x4a8a46
+    const leaf = snow ? (night ? 0x5a6a66 : 0xc2d2c6) : night ? 0x2e5236 : 0x62a850
+    const brand = rng(53 + w)
+    for (let k = 0; k < (isCard ? 6 : 9); k++) {
+      const sx = Math.round(w * (isCard ? 0.78 : 0.82) + k * U(1.6) - U(5))
+      const sh = U(10 + brand() * 5)
+      const topY = hillTop - sh + U(2)
+      for (let y = hillTop + U(2); y > topY; y--) {
+        put(sx, y, bcol)
+        if ((hillTop + U(2) - y) % Math.max(2, U(2.4) | 0) === 0) put(sx, y, mix(bcol, 0xffffff, 0.25)) // node
+      }
+      // a couple of leaf tufts near the top
+      for (let l = 0; l < 3; l++) { const ly = topY + U(l * 1.4); for (let d = 0; d < U(2.5); d++) { put(sx + d, ly - d, leaf); put(sx - d, ly - d - 1, leaf) } }
+    }
+  }
+
+  // Distant hills behind the garden.
   const hillColor = snow ? (night ? 0x2a3242 : 0xdce6ee) : night ? 0x18241c : season === 'autumn' ? 0x4a5236 : 0x3a5a36
   for (let x = 0; x < w; x++) {
     const ridge = hillTop + Math.round(Math.sin(x * 0.03) * U(2) + Math.sin(x * 0.09 + 1) * U(1.2))
@@ -158,9 +214,10 @@ const build = (r: Scene) => {
   for (let y = groundTop; y < h; y++) for (let x = 0; x < w; x++) base[at(x, y)] = mix(ground, 0x000000, Math.min(0.35, (y - groundTop) / h * 0.5))
   const pondDeep = night ? 0x0c1a24 : 0x244a52
   const pondLow = night ? 0x060f16 : 0x152e34
+  const pondL = Math.round(w * 0.1), pondR = Math.round(w * 0.92)
   for (let y = waterTop; y < waterBottom; y++) {
     const t = (y - waterTop) / Math.max(1, waterBottom - waterTop)
-    for (let x = Math.round(w * 0.1); x < Math.round(w * 0.92); x++) {
+    for (let x = pondL; x < pondR; x++) {
       // The pond is an ellipse-ish basin, narrowing at the ends.
       const edge = Math.abs(x - w * 0.5) / (w * 0.42)
       if (edge > 1 - t * 0.2 && t < 0.5) continue
@@ -172,45 +229,115 @@ const build = (r: Scene) => {
   // A stone edging around the pond.
   for (let x = 0; x < w; x++) for (let y = waterTop - U(1); y <= waterTop; y++) if (isIn(x, y) && r.pond[at(x, y + 1)]) put(x, y, snow ? 0xd8dee6 : 0x8a847a)
 
-  // The arched red bridge over the near end of the pond.
-  const bx = Math.round(w * (isCard ? 0.28 : 0.3))
-  const bw = U(isCard ? 20 : 18)
-  const byBase = waterTop + U(2)
-  for (let dx = -bw / 2; dx <= bw / 2; dx++) {
-    const t = dx / (bw / 2)
-    const arch = byBase - Math.round((1 - t * t) * U(5))
-    for (let k = 0; k < U(2); k++) put(bx + dx, arch + k, mixColor(0xc0402a, 0x101018, night ? 0.5 : 0))
-    // posts
-    if (Math.abs(dx) > bw / 2 - U(1)) for (let y = arch; y < byBase + U(3); y++) put(bx + dx, y, mixColor(0xa0381f, 0x101018, night ? 0.5 : 0))
+  // Stepping stones across the water, a path from the near bank.
+  {
+    const stoneC = snow ? 0xdfe6ee : night ? 0x4a4e54 : 0x8e887e
+    const sxs = [0.5, 0.58, 0.66, 0.74]
+    for (let i = 0; i < sxs.length; i++) {
+      const sx = Math.round(w * sxs[i]!)
+      const sy = waterTop + U(2) + Math.round((i % 2 === 0 ? 0 : 1.6) * U(1) + i * U(1.1))
+      const rw = U(2.4), rh = U(1.3)
+      for (let dy = -rh; dy <= rh; dy++) for (let dx = -rw; dx <= rw; dx++) if ((dx * dx) / (rw * rw) + (dy * dy) / (rh * rh) <= 1) {
+        put(sx + dx, sy + dy, dy < 0 ? mix(stoneC, 0xffffff, 0.2) : mix(stoneC, 0x000000, 0.3))
+        r.pond[at(((sx + dx) % w + w) % w, ((sy + dy) % h + h) % h)] = 0
+      }
+    }
   }
 
-  // The stone lantern (yukimi-doro) on the far bank, snow-capped in winter.
-  const lx = Math.round(w * (isCard ? 0.68 : 0.72))
-  const ly = waterTop - U(1)
-  r.lantern = { x: lx, y: ly - U(5), lit: r.lantern.lit }
-  const stone = night ? 0x5a5852 : 0x9a948a
-  for (let k = 0; k < U(3); k++) put(lx, ly - k, stone) // the shaft
-  for (let dx = -U(2); dx <= U(2); dx++) put(lx + dx, ly - U(3), stone) // the platform
-  for (let dx = -U(2); dx <= U(2); dx++) for (let dy = U(3); dy < U(6); dy++) { const c = (dx === 0 && dy === U(4)) ? (night ? 0xffd27a : 0xf4e8c0) : stone; put(lx + dx, ly - dy, c) } // the fire box
-  for (let dx = -U(3); dx <= U(3); dx++) put(lx + dx, ly - U(6), stone) // the roof
-  put(lx, ly - U(7), stone) // the finial
-  if (snow) { for (let dx = -U(3); dx <= U(3); dx++) put(lx + dx, ly - U(6) - 1, 0xf4f8fc); for (let dx = -U(2); dx <= U(2); dx++) put(lx + dx, ly - U(3) - 1, 0xf4f8fc) }
+  // Lily pads scattered on the pond, a few with a lotus flower.
+  {
+    const lrand = rng(71 + w)
+    const pad = night ? 0x1c3a24 : 0x2e6a36
+    const padHi = night ? 0x2a4e30 : 0x3f8a46
+    r.lilies = []
+    const nL = isCard ? 7 : 9
+    for (let k = 0; k < nL; k++) {
+      const lx = Math.round(w * (0.14 + lrand() * 0.74))
+      const ly = Math.round(waterTop + U(3) + lrand() * (waterBottom - waterTop - U(5)))
+      if (!r.pond[at(lx, ly)]) continue
+      const rr = U(1.4 + lrand() * 1.2)
+      const flower = lrand() < 0.4 ? (season === 'summer' ? 0xff8ab0 : 0xf0e0ec) : 0
+      r.lilies.push({ x: lx, y: ly, r: rr, flower })
+      for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) {
+        if (dx * dx + dy * dy > rr * rr) continue
+        // a notch so it reads as a lily pad
+        if (dx > rr * 0.3 && Math.abs(dy) < rr * 0.35) continue
+        put(lx + dx, ly + dy, dy < 0 ? padHi : pad)
+        r.pond[at(((lx + dx) % w + w) % w, ((ly + dy) % h + h) % h)] = 0
+      }
+      if (flower) { put(lx, ly - 1, flower); put(lx - 1, ly - 1, mix(flower, 0xffffff, 0.3)); put(lx, ly - 2, mix(flower, 0xffffff, 0.3)); put(lx, ly, night ? 0xd8c870 : 0xffe88a) }
+    }
+  }
+
+  // The arched red bridge over the near end of the pond, with a railing and a reflection.
+  const bx = Math.round(w * (isCard ? 0.3 : 0.32))
+  const bw = U(isCard ? 24 : 22)
+  const byBase = waterTop + U(3)
+  const red = mixColor(0xc84230, 0x101018, night ? 0.5 : 0)
+  const redDk = mixColor(0x92301c, 0x101018, night ? 0.5 : 0)
+  for (let dx = -bw / 2; dx <= bw / 2; dx++) {
+    const t = dx / (bw / 2)
+    const arch = byBase - Math.round((1 - t * t) * U(6))
+    for (let k = 0; k < U(2.2); k++) put(bx + dx, arch + k, k === 0 ? red : redDk) // deck
+    put(bx + dx, arch - U(2), red) // railing top
+    if (Math.round(dx) % Math.max(2, U(2) | 0) === 0) put(bx + dx, arch - U(1), redDk) // balusters
+    if (Math.abs(dx) > bw / 2 - U(1)) for (let y = arch; y < byBase + U(4); y++) put(bx + dx, y, redDk) // posts
+    // reflection
+    if (r.pond[at(((bx + Math.round(dx)) % w + w) % w, Math.min(h - 1, byBase + U(3)))]) for (let k = 1; k <= U(3); k++) { const ry = byBase + U(3) + k; if (isIn(bx + dx, ry) && r.pond[at(bx + Math.round(dx), ry)] && hash(bx + dx, ry) < 0.5) put(bx + dx, ry, mix(base[at(bx + Math.round(dx), ry)]!, red, 0.25)) }
+  }
+
+  // The stone lantern (yukimi-doro) on the far bank: a wide snow-viewing lantern, clearly tiered.
+  {
+    const lx = Math.round(w * (isCard ? 0.7 : 0.74))
+    const ground2 = waterTop - U(1)
+    const stone = night ? 0x6a6860 : 0xa49c90
+    const stoneHi = mix(stone, 0xffffff, 0.22)
+    const stoneLo = mix(stone, 0x000000, 0.3)
+    const legH = U(3)
+    const boxY = ground2 - legH - U(3)
+    r.lantern = { x: lx, y: boxY + U(1), lit: r.lantern.lit }
+    // three short legs
+    for (const dx of [-U(2), 0, U(2)]) for (let y = ground2; y > ground2 - legH; y--) put(lx + dx, y, dx < 0 ? stoneHi : dx > 0 ? stoneLo : stone)
+    // the fire box with a lit window
+    for (let dy = 0; dy < U(3); dy++) for (let dx = -U(2.2); dx <= U(2.2); dx++) {
+      const win = Math.abs(dx) <= U(1) && dy >= U(0.6) && dy <= U(2.2)
+      put(lx + dx, boxY + dy, win ? (night ? 0xffd27a : 0xf6ead0) : dx < -U(1.5) ? stoneHi : dx > U(1.5) ? stoneLo : stone)
+    }
+    // the wide curved roof with up-swept eaves
+    const roofY = boxY - U(1)
+    for (let dx = -U(4.5); dx <= U(4.5); dx++) {
+      const lift = Math.round((Math.abs(dx) / U(4.5)) ** 2 * U(1.4))
+      put(lx + dx, roofY - lift, stone); put(lx + dx, roofY - lift - 1, stoneHi)
+    }
+    put(lx, roofY - U(2), stone); put(lx, roofY - U(3), stoneHi) // finial
+    if (snow) { for (let dx = -U(4.5); dx <= U(4.5); dx++) { const lift = Math.round((Math.abs(dx) / U(4.5)) ** 2 * U(1.4)); put(lx + dx, roofY - lift - 2, 0xf4f8fc) } }
+  }
 
   // The maple, on the near bank to the left, its crown over the pond.
-  const tx = Math.round(w * (isCard ? 0.16 : 0.14))
+  const tx = Math.round(w * (isCard ? 0.15 : 0.13))
   const groundY = waterTop + U(1)
   const fol = foliageOf(season)
-  // trunk and a couple of boughs
-  for (let y = groundY; y > groundY - U(12); y--) put(tx + Math.round(Math.sin((groundY - y) * 0.3) * U(1)), y, mixColor(0x5a4030, 0x101018, night ? 0.5 : 0))
-  const crownY = groundY - U(12)
-  const crownR = U(isCard ? 9 : 8)
+  const bark = mixColor(0x5a4030, 0x101018, night ? 0.5 : 0)
+  for (let y = groundY; y > groundY - U(13); y--) { const xx = tx + Math.round(Math.sin((groundY - y) * 0.3) * U(1)); put(xx, y, bark); put(xx + 1, y, mix(bark, 0x000000, 0.3)) }
+  const crownY = groundY - U(13)
+  const crownR = U(isCard ? 10 : 9)
   for (let dy = -crownR; dy <= crownR * 0.7; dy++) for (let dx = -crownR; dx <= crownR; dx++) {
     const d = Math.hypot(dx, dy * 1.3)
     if (d > crownR) continue
     const x = tx + dx + U(3), y = crownY + dy
     if (!isIn(x, y)) continue
-    if (fol.bare) { if (hash(x, y) < 0.12) put(x, y, mixColor(0x6a5038, 0x101018, night ? 0.4 : 0)); if (snow && hash(x + 3, y) < 0.06) put(x, y, 0xf4f8fc) }
-    else if (hash(x, y) < 0.78) put(x, y, mixColor(fol.leaves[Math.floor(hash(x, y + 5) * fol.leaves.length)]!, 0x101820, night ? 0.45 : 0))
+    if (fol.bare) { if (hash(x, y) < 0.14) put(x, y, bark); if (snow && hash(x + 3, y) < 0.07) put(x, y, 0xf4f8fc) }
+    else if (hash(x, y) < 0.82) { const c = fol.leaves[Math.floor(hash(x, y + 5) * fol.leaves.length)]!; put(x, y, mixColor(d > crownR * 0.8 ? mix(c, 0x000000, 0.2) : c, 0x101820, night ? 0.45 : 0)) }
+  }
+
+  // A clipped shrub and a rock on the near bank, for a foreground anchor.
+  {
+    const rx = Math.round(w * 0.9)
+    const rockC = snow ? 0xcfd6de : night ? 0x30343a : 0x6e6a64
+    for (let dy = 0; dy < U(2.5); dy++) for (let dx = -U(2.5); dx <= U(2.5); dx++) if ((dx * dx) / (U(2.5) ** 2) + (dy * dy) / (U(2.5) ** 2) <= 1 && dy >= -dx * 0.2) put(rx + dx, groundY + U(1) + dy, dy < U(1) ? mix(rockC, 0xffffff, 0.15) : mix(rockC, 0x000000, 0.25))
+    const shrubC = snow ? 0xdfe8ee : night ? 0x1e3622 : season === 'autumn' ? 0x8a6a30 : 0x2e6a32
+    const sx = Math.round(w * 0.04)
+    for (let dy = -U(2); dy <= U(1.5); dy++) for (let dx = -U(2.5); dx <= U(2.5); dx++) if (Math.hypot(dx, dy * 1.3) <= U(2.3) && hash(sx + dx, groundY + dy) < 0.85) put(sx + dx, groundY + U(1) + dy, mix(shrubC, 0x000000, dy > 0 ? 0.3 : 0))
   }
 
   // The card's title across the sky.
@@ -221,20 +348,29 @@ const build = (r: Scene) => {
     if (f > 0) { drawTitle(r, r.title, Math.round(w * 0.5), U(3), f); r.hasTitle = true }
   }
 
-  // Koi in the pond.
+  // Koi in the pond: more of them, bigger, bright against the dark water.
   const krand = rng(19 + w)
-  const nk = Math.max(3, Math.round((w * (waterBottom - waterTop)) / (2000 * S)))
+  const nk = Math.max(5, Math.round((w * (waterBottom - waterTop)) / (900 * S)))
   r.koi = Array.from({ length: nk }, () => ({
-    x: w * (0.2 + krand() * 0.6), y: waterTop + U(2) + krand() * (waterBottom - waterTop - U(4)),
-    dir: krand() < 0.5 ? -1 : 1, speed: (0.15 + krand() * 0.2) * S, phase: krand() * 6,
-    color: krand() < 0.4 ? 0xf4f0e8 : krand() < 0.8 ? 0xf08038 : 0xe85028,
+    x: w * (0.14 + krand() * 0.74), y: waterTop + U(2.5) + krand() * (waterBottom - waterTop - U(5)),
+    dir: krand() < 0.5 ? -1 : 1, speed: (0.14 + krand() * 0.2) * S, phase: krand() * 6, len: 7 + Math.floor(krand() * 3),
+    color: krand() < 0.4 ? 0xf6f2ea : krand() < 0.78 ? 0xf2802e : 0xe64824,
   }))
 
   // Falling petals, leaves or snow.
   const drift = fol.drift ?? (snow ? [0xffffff] : undefined)
-  const count = drift ? Math.round((w * skyBottom) / (cond.precip !== 'none' ? 900 : 1600)) : 0
+  const count = drift ? Math.round((w * skyBottom) / (cond.precip !== 'none' ? 700 : 1200)) : 0
   const prand = rng(31 + w)
   r.petals = drift ? Array.from({ length: count }, () => ({ x: prand() * w, y: prand() * h, vy: (0.15 + prand() * 0.25) * S, vx: (prand() - 0.5) * 0.3 * S, phase: prand() * 6, color: drift[Math.floor(prand() * drift.length)]! })) : []
+
+  // Fireflies on clear summer and autumn nights; dragonflies on clear summer days.
+  const frand = rng(43 + w)
+  r.fireflies = (night && !snow && (season === 'summer' || season === 'autumn') && cond.precip === 'none')
+    ? Array.from({ length: isCard ? 10 : 14 }, () => ({ x: frand() * w, y: hillTop + frand() * (waterTop - hillTop), phase: frand() * 6, vx: (frand() - 0.5) * 0.2 * S, color: 0xcfff8a }))
+    : []
+  r.dragonflies = (!night && season === 'summer' && cond.precip === 'none')
+    ? Array.from({ length: 3 }, () => ({ x: frand() * w, y: waterTop - U(3) - frand() * U(4), phase: frand() * 6, vx: (0.2 + frand() * 0.2) * S * (frand() < 0.5 ? 1 : -1), color: night ? 0x6a8aa0 : 0x3a6a8a }))
+    : []
 }
 
 export const stepScene = (r: Scene, rand: () => number = Math.random) => {
@@ -242,7 +378,7 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   for (const k of r.koi) {
     k.x += k.dir * k.speed
     k.y += Math.sin(r.tick * 0.05 + k.phase) * 0.15 * r.S
-    if (k.x < r.w * 0.14 || k.x > r.w * 0.88) k.dir = -k.dir as 1 | -1
+    if (k.x < r.w * 0.13 || k.x > r.w * 0.89) k.dir = -k.dir as 1 | -1
   }
   const windy = r.cond.wind === 'windy' ? 1.6 : r.cond.wind === 'breezy' ? 0.8 : 0.3
   const rainy = r.cond.precip === 'rain' || r.cond.precip === 'drizzle' || r.cond.precip === 'freezing'
@@ -252,6 +388,16 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
     if (p.y > r.h) { p.y = 0; p.x = rand() * r.w }
     if (p.x > r.w) p.x = 0
     if (p.x < 0) p.x = r.w
+  }
+  for (const f of r.fireflies) {
+    f.x += f.vx + Math.sin(r.tick * 0.03 + f.phase) * 0.15 * r.S
+    f.y += Math.cos(r.tick * 0.04 + f.phase * 1.3) * 0.12 * r.S
+    if (f.x > r.w) f.x = 0; if (f.x < 0) f.x = r.w
+  }
+  for (const d of r.dragonflies) {
+    d.x += d.vx
+    d.y += Math.sin(r.tick * 0.08 + d.phase) * 0.2 * r.S
+    if (d.x < r.w * 0.12 || d.x > r.w * 0.9) d.vx = -d.vx
   }
   if (r.flash > 0) r.flash--
   else if (r.cond.lightning !== 'none' && rand() < (r.cond.lightning === 'near' ? 0.02 : 0.008)) r.flash = r.cond.lightning === 'near' ? 4 : 2
@@ -276,36 +422,55 @@ export const paintScene = (r: Scene): Uint32Array => {
   // The koi, each a bright body with a tapering tail turning just under the surface.
   for (const k of r.koi) {
     const x = Math.round(k.x), y = Math.round(k.y)
-    for (let s = 0; s < 6; s++) {
+    for (let s = 0; s < k.len; s++) {
       const xx = x + k.dir * -s
-      const wob = Math.round(Math.sin(s * 0.8 + r.tick * 0.12) * (0.4 + s * 0.12))
-      const thick = s < 2 ? 1 : s < 4 ? 0 : -1 // head fat, tail thin
-      for (let t = 0; t <= Math.max(0, thick); t++) {
+      const wob = Math.round(Math.sin(s * 0.7 + r.tick * 0.12) * (0.4 + s * 0.12))
+      const half = s < 2 ? 1 : s < k.len - 3 ? 1 : s < k.len - 1 ? 0 : -1 // body thick, tail tapers
+      for (let t = -Math.max(0, half); t <= Math.max(0, half); t++) {
         const yy = y + wob + t
-        if (isIn(xx, yy) && r.pond[yy * w + xx]) px[yy * w + xx] = mix(px[yy * w + xx]!, k.color, 0.92 - s * 0.1)
+        if (isIn(xx, yy) && r.pond[yy * w + xx]) px[yy * w + xx] = mix(px[yy * w + xx]!, k.color, 0.94 - s * (0.6 / k.len))
       }
+      // a white/dark marking near the head
+      if (s === 1 && isIn(xx, y + wob) && r.pond[(y + wob) * w + xx]) px[(y + wob) * w + xx] = mix(px[(y + wob) * w + xx]!, k.color === 0xf6f2ea ? 0xe64824 : 0xf6f2ea, 0.5)
     }
-    // a dark eye just ahead of the body
     const ex = x + k.dir, ey = y
-    if (isIn(ex, ey) && r.pond[ey * w + ex]) px[ey * w + ex] = mix(px[ey * w + ex]!, 0x1a1010, 0.4)
+    if (isIn(ex, ey) && r.pond[ey * w + ex]) px[ey * w + ex] = mix(px[ey * w + ex]!, 0x1a1010, 0.5)
   }
 
   // The lantern's warm light at night and dusk.
   if (r.lantern.lit > 0) {
-    const gx = r.lantern.x, gy = r.lantern.y
-    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+    const gx = r.lantern.x, gy = r.lantern.y, R = 5
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
       const d = Math.hypot(dx, dy)
-      if (d <= 3 && isIn(gx + dx, gy + dy)) px[(gy + dy) * w + gx + dx] = mix(px[(gy + dy) * w + gx + dx]!, 0xffcf7a, Math.max(0, 1 - d / 3) * 0.4 * r.lantern.lit)
+      if (d <= R && isIn(gx + dx, gy + dy)) px[(gy + dy) * w + gx + dx] = mix(px[(gy + dy) * w + gx + dx]!, 0xffcf7a, Math.max(0, 1 - d / R) * 0.4 * r.lantern.lit)
     }
-    // a reflection in the pond below
-    for (let yy = r.waterline; yy < r.waterline + 8; yy++) if (isIn(gx, yy) && r.pond[yy * w + gx] && hash(gx, yy + (r.tick >> 2)) < 0.5) px[yy * w + gx] = mix(px[yy * w + gx]!, 0xffcf7a, 0.3 * r.lantern.lit * (1 - (yy - r.waterline) / 8))
+    // a wavering reflection in the pond below
+    for (let yy = r.waterline; yy < r.waterline + 10; yy++) if (isIn(gx, yy) && r.pond[yy * w + gx] && hash(gx + (r.tick >> 2), yy) < 0.6) px[yy * w + gx] = mix(px[yy * w + gx]!, 0xffcf7a, 0.32 * r.lantern.lit * (1 - (yy - r.waterline) / 10))
   }
 
-  // Petals, leaves or snow drifting down (not over the pond's reflections too strongly).
+  // Dragonflies skimming the water (summer days).
+  for (const d of r.dragonflies) {
+    const x = Math.round(d.x), y = Math.round(d.y)
+    if (isIn(x, y)) px[y * w + x] = d.color
+    if (isIn(x - 1, y)) px[y * w + (x - 1)] = mix(px[isIn(x - 1, y) ? y * w + (x - 1) : 0]!, d.color, 0.7)
+    // wings
+    const wy = y + (r.tick % 2 === 0 ? -1 : 0)
+    if (isIn(x, wy)) px[wy * w + x] = mix(px[wy * w + x]!, 0xbfe0ee, 0.5)
+  }
+
+  // Petals, leaves or snow drifting down (softer over the pond).
   for (const p of r.petals) {
     const x = Math.round(p.x), y = Math.round(p.y)
     if (isIn(x, y)) px[y * w + x] = mix(px[y * w + x]!, p.color, r.pond[y * w + x] ? 0.4 : 0.85)
   }
+
+  // Fireflies: a soft glow with a bright core.
+  for (const f of r.fireflies) {
+    const x = Math.round(f.x), y = Math.round(f.y)
+    const b = 0.5 + 0.5 * Math.sin(r.tick * 0.12 + f.phase)
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isIn(x + dx, y + dy)) px[(y + dy) * w + x + dx] = mix(px[(y + dy) * w + x + dx]!, f.color, (dx || dy ? 0.18 : 0.75) * b)
+  }
+
   // Rain streaks.
   if (rainy) { const rr = rng(r.tick); for (let k = 0; k < (w * h) / 600; k++) { const x = Math.floor(rr() * w), y = Math.floor(rr() * h); for (let s = 0; s < 3; s++) if (isIn(x, y + s) && !r.pond[(y + s) * w + x]) px[(y + s) * w + x] = mix(px[(y + s) * w + x]!, r.isNight ? 0x8a9ab8 : 0xd8e4f0, 0.4 - s * 0.12) } }
 
