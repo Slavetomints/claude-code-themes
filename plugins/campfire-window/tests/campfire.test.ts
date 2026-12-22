@@ -38,6 +38,42 @@ test('the Geminids light up mid-December, and an ordinary night has none', async
   expect(showerAt(Date.parse('2026-03-01T06:00:00Z'))).toBe(undefined)
 })
 
+test('the Quadrantids run on January 3, with a radiant, and not in July', async () => {
+  const q = showerAt(Date.parse('2027-01-03T06:00:00Z'))
+  expect(q?.name).toBe('Quadrantids')
+  expect(typeof q?.ra === 'number' && typeof q?.dec === 'number').toBe(true)
+  expect(showerAt(Date.parse('2027-07-15T06:00:00Z'))?.name === 'Quadrantids').toBe(false)
+})
+
+test('shower meteors streak outward from the radiant', async () => {
+  // The night of the Quadrantid peak, over Bozeman.
+  const c = makeCamp('view', 120, 10, 'winter', { ...CLEAR, phase: 'night' }, { where: BOZEMAN, now: () => Date.parse('2027-01-04T09:00:00Z') })
+  expect(c.radiant !== undefined).toBe(true)
+  expect(c.showerShare > 0.5).toBe(true)
+  c.showerShare = 1 // every meteor belongs to the shower, to check the geometry
+  c.meteorChance = 0.5 // spawn freely so the test sees plenty
+  let seen = 0
+  for (let i = 0; i < 300; i++) {
+    stepCamp(c)
+    // Each live meteor streaks away from the radiant: velocity points along (position - radiant).
+    for (const m of c.meteors) {
+      seen++
+      expect((m.x - c.radiant!.x) * m.vx + (m.y - c.radiant!.y) * m.vy >= 0).toBe(true)
+    }
+  }
+  expect(seen > 0).toBe(true)
+})
+
+test('no meteors by day or under overcast', async () => {
+  const peak = () => Date.parse('2027-01-04T09:00:00Z')
+  const day = makeCamp('view', 120, 10, 'winter', { ...CLEAR, phase: 'day' }, { where: BOZEMAN, now: peak })
+  for (let i = 0; i < 400; i++) stepCamp(day)
+  expect(day.meteors.length).toBe(0)
+  const overcast = makeCamp('view', 120, 10, 'winter', { ...CLEAR, ...PRESETS['overcast'], phase: 'night' }, { where: BOZEMAN, now: peak })
+  for (let i = 0; i < 400; i++) stepCamp(overcast)
+  expect(overcast.meteors.length).toBe(0)
+})
+
 test('the card faces the equator and the strip shows the whole horizon', async () => {
   const card = makeCamp('card', 120, 18, 'winter', { ...CLEAR, phase: 'night' }, { where: BOZEMAN, now: () => 0 })
   expect(near(whereInSky(card, 10, 180).x, card.w / 2, 1)).toBe(true)

@@ -7,7 +7,7 @@
 // now for your coordinates (see heavens.ts), the Milky Way on a dark night, and shooting
 // stars. The weather and the season are the same as every theme's.
 
-import { chartSky, guessPlace, makeDome, project, showerAt } from './heavens'
+import { chartSky, guessPlace, makeDome, project, showerAt, siderealAt, toHorizon } from './heavens'
 import type { Chart, Dome, Place } from './heavens'
 import { makeFire, makeGlow, paintFire, stepFire } from './shared/fire'
 import type { Fire } from './shared/fire'
@@ -159,6 +159,10 @@ export type Camp = {
   gusts: Gust[]
   meteors: Meteor[]
   meteorChance: number
+  /** During a shower, where its radiant sits on the picture; meteors streak away from it. */
+  radiant: { x: number; y: number } | undefined
+  /** The share of meteors that belong to the shower (the rest stay sporadic, random). */
+  showerShare: number
   flash: number
   bolt: Bolt
   letter: Uint8Array
@@ -429,6 +433,15 @@ export const makeCamp = (kind: Kind, columns: number, rows: number, season: Seas
   const shower = showerAt(now())
   const ms = now()
   const chart = chartSky(dome, h, place, ms, isCard)
+  // Where the shower's radiant falls on the picture, so its meteors can streak away from it.
+  const sporadic = 0.004
+  const showerAdd = (shower?.rate ?? 0) / 4000
+  let radiant: { x: number; y: number } | undefined
+  if (shower) {
+    const hz = toHorizon(shower.ra, shower.dec, place.lat, siderealAt(ms, place.lon))
+    const rp = project(dome, hz.alt, hz.az)
+    radiant = { x: rp.x, y: rp.y }
+  }
 
   const camp: Camp = {
     kind,
@@ -461,7 +474,9 @@ export const makeCamp = (kind: Kind, columns: number, rows: number, season: Seas
     gusts: cond.wind === 'windy' ? makeGusts(Math.max(3, Math.round(columns / 18)), rand, w, 2 * S, horizon, S) : [],
     meteors: [],
     // A sporadic meteor every half minute or so; many more on a shower's peak night.
-    meteorChance: 0.004 + (shower?.rate ?? 0) / 4000,
+    meteorChance: sporadic + showerAdd,
+    radiant,
+    showerShare: showerAdd / (sporadic + showerAdd),
     flash: 0,
     bolt: [],
     letter,
@@ -524,9 +539,21 @@ export const stepCamp = (c: Camp, rand: () => number = Math.random) => {
 
   // Shooting stars, on a dark enough night.
   if (c.cond.phase === 'night' && c.pal.starAmt > 0 && rand() < c.meteorChance) {
-    const dir = rand() < 0.5 ? -1 : 1
     const speed = (1.6 + rand() * 1.6) * (c.S / 2)
-    c.meteors.push({ x: rand() * c.w, y: rand() * c.dome.horizon * 0.55, vx: dir * speed, vy: speed * (0.35 + rand() * 0.35), age: 0, life: 7 + Math.floor(rand() * 7) })
+    const x = rand() * c.w
+    const y = rand() * c.dome.horizon * 0.55
+    const life = 7 + Math.floor(rand() * 7)
+    if (c.radiant && rand() < c.showerShare) {
+      // A shower meteor: it streaks directly away from the radiant.
+      const dx = x - c.radiant.x
+      const dy = y - c.radiant.y
+      const len = Math.hypot(dx, dy) || 1
+      c.meteors.push({ x, y, vx: (dx / len) * speed, vy: (dy / len) * speed, age: 0, life })
+    } else {
+      // A sporadic meteor: any direction, slanting down.
+      const dir = rand() < 0.5 ? -1 : 1
+      c.meteors.push({ x, y, vx: dir * speed, vy: speed * (0.35 + rand() * 0.35), age: 0, life })
+    }
   }
   for (const m of c.meteors) {
     m.x += m.vx

@@ -149,28 +149,30 @@ export const milkyWayAt = (l: number, b: number) => {
   return band * strength * rift * clouds
 }
 
-// The big annual meteor showers: month, day of peak, and roughly how many an hour at best.
+// The big annual meteor showers: month, day of peak, roughly how many an hour at best, and the
+// radiant they stream from (right ascension and declination, degrees, J2000): Boötes for the
+// Quadrantids, Perseus for the Perseids, Gemini for the Geminids, and so on.
 const SHOWERS = [
-  ['Quadrantids', 1, 3, 80],
-  ['Lyrids', 4, 22, 18],
-  ['Eta Aquariids', 5, 6, 50],
-  ['Delta Aquariids', 7, 30, 25],
-  ['Perseids', 8, 12, 100],
-  ['Orionids', 10, 21, 20],
-  ['Leonids', 11, 17, 15],
-  ['Geminids', 12, 14, 150],
-  ['Ursids', 12, 22, 10],
+  ['Quadrantids', 1, 3, 80, 230, 49],
+  ['Lyrids', 4, 22, 18, 271, 34],
+  ['Eta Aquariids', 5, 6, 50, 338, -1],
+  ['Delta Aquariids', 7, 30, 25, 340, -16],
+  ['Perseids', 8, 12, 100, 48, 58],
+  ['Orionids', 10, 21, 20, 95, 16],
+  ['Leonids', 11, 17, 15, 152, 22],
+  ['Geminids', 12, 14, 150, 112, 33],
+  ['Ursids', 12, 22, 10, 217, 76],
 ] as const
 
-/** The meteor shower going on at a moment, if any, and how strong it is now (per hour). */
-export const showerAt = (ms: number): { name: string; rate: number } | undefined => {
+/** The meteor shower going on at a moment, if any, how strong it is now (per hour), and its radiant. */
+export const showerAt = (ms: number): { name: string; rate: number; ra: number; dec: number } | undefined => {
   const year = new Date(ms).getUTCFullYear()
-  let best: { name: string; rate: number } | undefined
-  for (const [name, month, day, peak] of SHOWERS) {
+  let best: { name: string; rate: number; ra: number; dec: number } | undefined
+  for (const [name, month, day, peak, ra, dec] of SHOWERS) {
     for (const y of [year - 1, year, year + 1]) {
       const off = (ms - Date.UTC(y, month - 1, day)) / 86_400_000
       const rate = peak * Math.exp(-((off / 1.6) ** 2))
-      if (rate > 2 && (!best || rate > best.rate)) best = { name, rate }
+      if (rate > 2 && (!best || rate > best.rate)) best = { name, rate, ra, dec }
     }
   }
   return best
