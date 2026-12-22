@@ -375,12 +375,13 @@ const build = (r: Scene) => {
     if (f > 0) { drawTitle(r, r.title, Math.round(w * 0.5), U(3), f); r.hasTitle = true }
   }
 
-  // Koi in the pond: a few big, clearly-shaped carp with two-tone markings.
+  // Koi in the pond: a few slender carp, mostly a solid natural colour, some a white koi with
+  // a single red head spot (tancho). `spot` is 0 for a plain koi.
   const krand = rng(19 + w)
   const nk = Math.max(3, Math.round((w * (waterBottom - waterTop)) / (2800 * S)))
   r.koi = Array.from({ length: nk }, (_, i) => {
     const roll = krand()
-    const [color, spot] = roll < 0.4 ? [0xf6f2ea, 0xe6482c] : roll < 0.74 ? [0xf4842e, 0xf6f2ea] : [0xe6482c, 0xf6f2ea]
+    const [color, spot] = roll < 0.34 ? [0xe9e0cf, 0xcf3a22] : roll < 0.62 ? [0xe0762a, 0] : roll < 0.82 ? [0xd6a636, 0] : [0xc9512a, 0]
     return {
       // spread across the pond in bands so they do not overlap, each in its own depth
       x: w * (0.17 + (i + 0.2 + krand() * 0.6) / nk * 0.66),
@@ -459,21 +460,25 @@ export const paintScene = (r: Scene): Uint32Array => {
   const koiSpan = (xx: number, yc: number, half: number, c: number, a: number) => { for (let t = -half; t <= half; t++) koiAt(xx, yc + t, c, a) }
   for (const k of r.koi) {
     const x = Math.round(k.x), y = Math.round(k.y)
-    const maxHalf = Math.max(2, Math.round(k.len * 0.3))
-    const tailLen = Math.max(2, Math.round(k.len * 0.4))
+    const maxHalf = Math.max(1, Math.round(k.len * 0.22))
+    const tailLen = Math.max(3, Math.round(k.len * 0.45))
     const sway = (s: number) => Math.round(Math.sin(r.tick * 0.1 + k.phase + s * 0.3) * (s / (k.len + tailLen)) * 2.2) // whole body sways, more toward the tail
-    // body: a rounded head that tapers to the tail base
+    // body: a slender ellipse, solid colour, pointed at head and tail
     for (let s = 0; s <= k.len; s++) {
       const u2 = s / k.len
-      const half = Math.max(0, Math.round(maxHalf * Math.sqrt(Math.max(0, 1 - ((u2 - 0.42) / 0.52) ** 2)))) // an ellipse: fat in the middle, pointed at head and tail
-      const xx = x - k.dir * s
-      const yc = y + sway(s)
-      koiSpan(xx, yc, half, (u2 > 0.22 && u2 < 0.52) ? k.spot : k.color, 0.95) // a clean patch across the middle
+      const half = Math.max(0, Math.round(maxHalf * Math.sqrt(Math.max(0, 1 - ((u2 - 0.4) / 0.56) ** 2))))
+      koiSpan(x - k.dir * s, y + sway(s), half, k.color, 0.95)
     }
-    // the tail: a solid fan that flares out from the tail base
+    // a single round red head spot (tancho) on the white koi, not a stripe
+    if (k.spot) {
+      const hs = Math.round(k.len * 0.2), hh = Math.max(1, Math.round(maxHalf * 0.7))
+      const hx = x - k.dir * hs, hyc = y + sway(hs)
+      for (let dy = -hh; dy <= hh; dy++) for (let dx = -hh; dx <= hh; dx++) if (dx * dx + dy * dy <= hh * hh) koiAt(hx + dx, hyc + dy, k.spot, 0.9)
+    }
+    // the tail: a solid fan that flares from the tail base
     for (let f = 1; f <= tailLen; f++) {
-      const half = Math.max(1, Math.round((f / tailLen) * maxHalf * 1.15))
-      koiSpan(x - k.dir * (k.len + f), y + sway(k.len + f), half, mix(k.color, 0x101018, 0.12), 0.92)
+      const half = Math.max(1, Math.round((f / tailLen) * maxHalf * 1.4))
+      koiSpan(x - k.dir * (k.len + f), y + sway(k.len + f), half, mix(k.color, 0x101018, 0.12), 0.9)
     }
     // a notch forks the tail tip
     koiAt(x - k.dir * (k.len + tailLen), y + sway(k.len + tailLen), r.isNight ? 0x0c1a24 : 0x244a52, 0.7)
