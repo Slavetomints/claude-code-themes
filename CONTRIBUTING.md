@@ -7,6 +7,10 @@ Thanks for wanting to help. There are two easy ways in:
 
 Ideas you don't want to build yourself are welcome as [issues](https://github.com/Slavetomints/claude-code-themes/issues/new/choose).
 
+## Issues come first
+
+Before you open a pull request, there should be an issue, and the PR should link it (`Closes #123`). This applies to a new theme or city, a bug fix, or any non-trivial change. It prevents duplicate work, lets us agree on direction before you build, and gives the change a paper trail. If an issue already exists, comment that you're taking it; if not, open one; if you're unsure, open one and ask. A typo fix or other tiny change can skip this. Automated PRs (dependabot, releases) are exempt, and a maintainer can waive the rule on a one-off with the `no-linked-issue-required` label.
+
 ## Getting set up
 
 You need:
