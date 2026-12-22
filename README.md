@@ -13,7 +13,7 @@
 
 <sub>They draw above the prompt of the Claude Code CLI. They are not themes for the Claude desktop app.</sub>
 
-[![Themes](https://img.shields.io/badge/themes-9-ff79c6?style=for-the-badge)](#the-themes)
+[![Themes](https://img.shields.io/badge/themes-10-ff79c6?style=for-the-badge)](#the-themes)
 [![Claude Code plugins](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-d97757?style=for-the-badge)](#install)
 [![Site](https://img.shields.io/badge/site-claude--themes.slavetomints.com-ffa04a?style=for-the-badge)](https://claude-themes.slavetomints.com)
 [![License](https://img.shields.io/github/license/Slavetomints/claude-code-themes?style=for-the-badge&color=6ee7a0)](LICENSE)
@@ -128,7 +128,12 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 <p>A lighthouse on a rocky coast: a banded tower on the headland, the sea rolling to the horizon, and the moon glittering on the swell. The surf builds with the real wind and crashes on the rocks in a storm, fog rolls in off the water, and at night the beam sweeps the sky.</p>
 <p><code>lighthouse-window</code> · <a href="docs/lighthouse-window.md">docs</a></p>
 </td>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top">
+<a href="docs/garden-window.md"><img src="assets/showcase/garden-window.png" alt="A Japanese garden with cherry blossom over a koi pond" width="100%"></a>
+<h3>Garden</h3>
+<p>A Japanese garden through the seasons: a maple that blossoms pink in spring, greens in summer, reddens in autumn and stands bare under snow in winter, a koi pond that ripples in the rain, a stone lantern lit at night, and an arched red bridge.</p>
+<p><code>garden-window</code> · <a href="docs/garden-window.md">docs</a></p>
+</td>
 </tr>
 </table>
 
@@ -216,17 +221,18 @@ Or inside Claude Code:
 | Christmas | `christmas-window@slavetomints-themes` | **Christmas** |
 | New Year | `newyear-window@slavetomints-themes` | **New Year** |
 | Lighthouse | `lighthouse-window@slavetomints-themes` | **Lighthouse** |
+| Garden | `garden-window@slavetomints-themes` | **Garden** |
 
 Want them all?
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window; do claude plugin install $t@slavetomints-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window; do claude plugin install $t@slavetomints-themes; done
 ```
 
 In PowerShell:
 
 ```powershell
-claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window','lighthouse-window') { claude plugin install "$t@slavetomints-themes" }
+claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window','lighthouse-window','garden-window') { claude plugin install "$t@slavetomints-themes" }
 ```
 
 A theme starts drawing in your next session, or right away after `/reload-plugins`.
@@ -396,7 +402,7 @@ What does leave your machine, host by host:
 | `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
 | `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
 
-- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas, New Year and the Lighthouse send nothing at all. The Space Station and the city still do: the station asks where the ISS is, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
+- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas, New Year, the Lighthouse and the Garden send nothing at all. The Space Station and the city still do: the station asks where the ISS is, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
 - Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 

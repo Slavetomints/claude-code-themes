@@ -27,6 +27,9 @@
 'theme: lighthouse':
   - changed-files:
       - any-glob-to-any-file: [plugins/lighthouse-window/**, docs/lighthouse-window.md, assets/lighthouse-window/**]
+'theme: garden':
+  - changed-files:
+      - any-glob-to-any-file: [plugins/garden-window/**, docs/garden-window.md, assets/garden-window/**]
 'area: shared engine':
   - changed-files:
       - any-glob-to-any-file: shared/**

@@ -280,3 +280,16 @@
     - A banded tower on the headland, the sea rolling to the horizon, and the moon glittering on the swell
     - Surf that builds with the real wind and crashes on the rocks in a storm, with fog rolling in off the water
     - At night the lantern turns and the beam sweeps out across the sky and the sea
+
+- name: Garden
+  plugin: garden-window
+  color: Garden
+  accent: "#e08aa8"
+  tagline: A Japanese garden through the seasons, koi under the blossom.
+  hero: garden-hero.png
+  shot: garden-window.png
+  shot_alt: The garden through the four seasons above the prompt
+  points:
+    - A maple that blossoms in spring, greens in summer, reddens in autumn and goes bare in winter
+    - A koi pond that ripples in the rain, an arched red bridge, and a stone lantern on the far bank
+    - The lantern lit at night and snow-capped in winter, the weather over the garden your own
