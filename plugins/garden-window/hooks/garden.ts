@@ -377,14 +377,16 @@ const build = (r: Scene) => {
 
   // Koi in the pond: a few big, clearly-shaped carp with two-tone markings.
   const krand = rng(19 + w)
-  const nk = Math.max(3, Math.round((w * (waterBottom - waterTop)) / (2600 * S)))
-  r.koi = Array.from({ length: nk }, () => {
+  const nk = Math.max(3, Math.round((w * (waterBottom - waterTop)) / (2800 * S)))
+  r.koi = Array.from({ length: nk }, (_, i) => {
     const roll = krand()
     const [color, spot] = roll < 0.4 ? [0xf6f2ea, 0xe6482c] : roll < 0.74 ? [0xf4842e, 0xf6f2ea] : [0xe6482c, 0xf6f2ea]
     return {
-      x: w * (0.14 + krand() * 0.72), y: waterTop + U(3.5) + krand() * (waterBottom - waterTop - U(7)),
+      // spread across the pond in bands so they do not overlap, each in its own depth
+      x: w * (0.17 + (i + 0.2 + krand() * 0.6) / nk * 0.66),
+      y: waterTop + U(3.5) + ((i % 2) * 0.5 + krand() * 0.4) * (waterBottom - waterTop - U(7)),
       dir: krand() < 0.5 ? -1 : 1, speed: (0.12 + krand() * 0.16) * S, phase: krand() * 6,
-      len: Math.round(U(10) + krand() * U(6)), color, spot,
+      len: Math.round(U(9) + krand() * U(5)), color, spot,
     }
   })
 
@@ -450,32 +452,33 @@ export const paintScene = (r: Scene): Uint32Array => {
     if (rainy && hash(x + (r.tick >> 1) * 3, y + (r.tick >> 2)) < 0.04) px[i] = mix(px[i]!, r.isNight ? 0x8a97b0 : 0xd0e8f2, 0.5)
   }
 
-  // The koi: a lens-shaped body that tapers to the head, a forked tail fin, a dorsal fin,
-  // an eye, and a patch of the second colour, all swimming just under the surface.
-  const koiAt = (xx: number, yy: number, c: number, a: number) => { if (isIn(xx, yy) && r.pond[yy * w + xx]) px[yy * w + xx] = mix(px[yy * w + xx]!, c, a) }
+  // The koi, seen from above: a rounded head tapering down a solid body to the tail, then a
+  // solid fan tail that flares out. A clean two-tone patch and an eye. Head at (x,y), the body
+  // trailing behind the swim direction.
+  const koiAt = (xx: number, yy: number, c: number, a: number) => { xx = Math.round(xx); yy = Math.round(yy); if (isIn(xx, yy) && r.pond[yy * w + xx]) px[yy * w + xx] = mix(px[yy * w + xx]!, c, a) }
+  const koiSpan = (xx: number, yc: number, half: number, c: number, a: number) => { for (let t = -half; t <= half; t++) koiAt(xx, yc + t, c, a) }
   for (const k of r.koi) {
     const x = Math.round(k.x), y = Math.round(k.y)
-    const bend = (s: number) => Math.round(Math.sin(s * (2.6 / k.len) + r.tick * 0.12) * (0.3 + (s / k.len) * 1.2)) // the swim curve, bigger toward the tail
+    const maxHalf = Math.max(2, Math.round(k.len * 0.3))
+    const tailLen = Math.max(2, Math.round(k.len * 0.4))
+    const sway = (s: number) => Math.round(Math.sin(r.tick * 0.1 + k.phase + s * 0.3) * (s / (k.len + tailLen)) * 2.2) // whole body sways, more toward the tail
+    // body: a rounded head that tapers to the tail base
     for (let s = 0; s <= k.len; s++) {
-      const xx = x + k.dir * -s
-      const yc = y + bend(s)
-      // lens body: thickest a third back from the head, tapering both ways
       const u2 = s / k.len
-      const half = Math.max(0, Math.round(Math.sin(Math.min(1, u2 / 0.78) * Math.PI) * (k.len * 0.24)))
-      for (let t = -half; t <= half; t++) {
-        const c = (u2 > 0.35 && u2 < 0.62 && Math.abs(t) <= half - 0 ? k.spot : k.color) // a colour patch mid-body
-        koiAt(xx, yc + t, c, 0.95)
-      }
-      // a small dorsal fin on top mid-body
-      if (u2 > 0.4 && u2 < 0.55) koiAt(xx, yc - half - 1, mix(k.color, 0x000000, 0.1), 0.6)
+      const half = Math.max(0, Math.round(maxHalf * Math.sqrt(Math.max(0, 1 - ((u2 - 0.42) / 0.52) ** 2)))) // an ellipse: fat in the middle, pointed at head and tail
+      const xx = x - k.dir * s
+      const yc = y + sway(s)
+      koiSpan(xx, yc, half, (u2 > 0.22 && u2 < 0.52) ? k.spot : k.color, 0.95) // a clean patch across the middle
     }
-    // the forked tail fin at the back
-    const txx = x + k.dir * -k.len, tyc = y + bend(k.len)
-    const fan = Math.max(1, Math.round(k.len * 0.18))
-    for (let f = 1; f <= fan; f++) { koiAt(txx - k.dir * f, tyc - f, k.color, 0.75 - f * 0.08); koiAt(txx - k.dir * f, tyc + f, k.color, 0.75 - f * 0.08) }
-    // head highlight and an eye just behind the nose
-    koiAt(x + k.dir, y + bend(0), mix(k.color, 0xffffff, 0.2), 0.5)
-    koiAt(x, y + bend(0), 0x141010, 0.6)
+    // the tail: a solid fan that flares out from the tail base
+    for (let f = 1; f <= tailLen; f++) {
+      const half = Math.max(1, Math.round((f / tailLen) * maxHalf * 1.15))
+      koiSpan(x - k.dir * (k.len + f), y + sway(k.len + f), half, mix(k.color, 0x101018, 0.12), 0.92)
+    }
+    // a notch forks the tail tip
+    koiAt(x - k.dir * (k.len + tailLen), y + sway(k.len + tailLen), r.isNight ? 0x0c1a24 : 0x244a52, 0.7)
+    // the eye, just behind the nose
+    koiAt(x + k.dir, y + sway(0), 0x120e0e, 0.75)
   }
 
   // The lantern's warm light at night and dusk.
