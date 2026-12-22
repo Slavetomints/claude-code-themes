@@ -136,6 +136,7 @@ const COLOR_THEMES: Record<string, readonly string[]> = {
   'lighthouse-window': ['lighthouse'],
   'campfire-window': ['campfire'],
   'christmas-window': ['christmas'],
+  'newyear-window': ['newyear'],
 }
 const MARKETPLACE = '@slavetomints-themes'
 
@@ -173,6 +174,7 @@ export const sharedOption = (settings: Record<string, unknown>, plugin: string, 
  */
 const TAKEOVERS: Record<string, (d: Date) => boolean> = {
   'christmas-window': d => d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25),
+  'newyear-window': d => (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1),
 }
 
 /** The holiday theme taking over right now, if any. */

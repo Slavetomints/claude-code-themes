@@ -1,6 +1,6 @@
 {
   "name": "neon-window",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Neon City",
   "description": "An invented neon megacity's skyline above your Claude Code prompt in the terminal, and its whole panorama on the welcome card, following the season, the hour and your real weather",
   "author": {

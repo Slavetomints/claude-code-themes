@@ -83,6 +83,8 @@ export type HolidayFx = {
   horizon: number
   S: number
   isNight: boolean
+  /** How often a new rocket launches each step, 0 to 1. A scene lowers it to thin fireworks out. */
+  rate: number
   sparks: Spark[]
   bats: Bat[]
   hearts: Heart[]
@@ -99,6 +101,7 @@ export const makeHolidayFx = (holiday: Holiday | undefined, w: number, h: number
   horizon,
   S,
   isNight,
+  rate: 0.07,
   sparks: [],
   bats:
     holiday === 'halloween'
@@ -115,7 +118,7 @@ export const stepHolidayFx = (fx: HolidayFx, rand: () => number = Math.random) =
   const { S } = fx
   if (fx.isNight && (fx.holiday === 'new-year' || fx.holiday === 'independence-day')) {
     // A rocket climbs from the horizon and bursts into a ring of sparks that fall and fade.
-    if (rand() < 0.07) {
+    if (rand() < fx.rate) {
       const colors = LIGHTS[fx.holiday]
       fx.sparks.push({ x: fx.w * (0.05 + rand() * 0.9), y: fx.horizon, vx: (rand() - 0.5) * 0.2, vy: -(0.9 + rand() * 0.5) * S, age: 0, life: 60, color: colors[Math.floor(rand() * colors.length)]!, isRocket: true, burstAt: fx.horizon * (0.15 + rand() * 0.45) })
     }
@@ -127,8 +130,8 @@ export const stepHolidayFx = (fx: HolidayFx, rand: () => number = Math.random) =
       if (s.isRocket) {
         if (s.y <= s.burstAt) {
           s.age = s.life
-          const n = 14 + Math.floor(rand() * 10)
-          const speed = (0.5 + rand() * 0.4) * S
+          const n = 20 + Math.floor(rand() * 14)
+          const speed = (0.6 + rand() * 0.5) * S
           for (let k = 0; k < n; k++) {
             const a = (k / n) * Math.PI * 2
             born.push({ x: s.x, y: s.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, age: 0, life: 14 + Math.floor(rand() * 8), color: rand() < 0.15 ? 0xfff8e0 : s.color, isRocket: false, burstAt: 0 })
@@ -199,8 +202,11 @@ export const paintHolidayFx = (px: Uint32Array, fx: HolidayFx, isOpen: (i: numbe
       continue
     }
     const fade = 1 - s.age / s.life
-    put(s.x, s.y, s.color, Math.min(1, fade * 1.4))
-    put(s.x - s.vx, s.y - s.vy, s.color, fade * 0.45)
+    // A soft glow around the spark, then the spark itself, then its trailing streak.
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) put(s.x + dx, s.y + dy, s.color, fade * 0.4)
+    put(s.x, s.y, mix(s.color, 0xffffff, fade * 0.5), Math.min(1, fade * 1.5))
+    put(s.x - s.vx, s.y - s.vy, s.color, fade * 0.5)
+    put(s.x - s.vx * 2, s.y - s.vy * 2, s.color, fade * 0.25)
   }
   for (const b of fx.bats) {
     const up = Math.floor(fx.tick / 3 + b.phase) % 2 === 0
