@@ -107,3 +107,16 @@
     - A skyline of lit towers under the stars, with a window onto your real weather over the city
     - A countdown by your own clock, a one-minute count to midnight, then fireworks and the new year
     - Takes over on New Year's Eve and New Year's Day, or pick New Year in /theme any other day
+
+- name: Lighthouse
+  plugin: lighthouse-window
+  color: Lighthouse
+  accent: "#f4c05a"
+  tagline: A lighthouse on a rocky coast, the beam sweeping the night.
+  hero: lighthouse-hero.png
+  shot: lighthouse-window.png
+  shot_alt: The coast above the prompt by day, at dusk, and at night with the beam sweeping the sky
+  points:
+    - A banded tower on the headland, the sea rolling to the horizon, and the moon glittering on the swell
+    - Surf that builds with the real wind and crashes on the rocks in a storm, with fog rolling in off the water
+    - At night the lantern turns and the beam sweeps out across the sky and the sea
