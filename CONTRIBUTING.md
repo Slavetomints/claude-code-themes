@@ -102,7 +102,7 @@ The site has a page per theme, so a new city needs one or the site build fails o
 ### 8. Update the README and docs
 
 - Add a row to the install table in `README.md` and to the gallery and the install-them-all loops if present.
-- City docs live in the city theme's docs; add your city where the others are listed.
+- Give the city its own page at `docs/cities/<key>.md` (copy another city's: a blurb, an at-a-glance list, the previews, and how to pick it), and add a row to the table in `docs/city-window.md`, which is the index.
 
 ### 9. Open a pull request
 
