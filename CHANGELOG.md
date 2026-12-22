@@ -2,6 +2,10 @@
 
 Every theme shares one version. Each release lists what changed in each theme.
 
+## 1.3.0
+
+- **Garden** (`garden-window`): a Japanese garden through the seasons, a maple that blossoms in spring and reddens in autumn, a koi pond that ripples in the rain, a stone lantern lit at night and snow-capped in winter, and an arched red bridge.
+
 ## 1.2.0
 
 - **Lighthouse** (`lighthouse-window`): a lighthouse on a rocky coast, the sea rolling to the horizon with surf that builds in the real wind and crashes on the rocks in a storm, fog off the water, and the beam sweeping the sky at night.

@@ -137,6 +137,7 @@ const COLOR_THEMES: Record<string, readonly string[]> = {
   'campfire-window': ['campfire'],
   'christmas-window': ['christmas'],
   'newyear-window': ['newyear'],
+  'garden-window': ['garden'],
 }
 const MARKETPLACE = '@slavetomints-themes'
 

@@ -21,6 +21,7 @@ import { campCells, makeCamp, paintCamp, stepCamp } from './.heroes/campfire-win
 import { makeRoom, paintRoom, roomCells, stepRoom } from './.heroes/christmas-window/room.ts'
 import { makeScene, paintScene, sceneCells, stepScene } from './.heroes/newyear-window/skyline.ts'
 import { makeScene as makeLighthouse, paintScene as paintLighthouse, sceneCells as lighthouseCells, stepScene as stepLighthouse } from './.heroes/lighthouse-window/lighthouse.ts'
+import { makeScene as makeGarden, paintScene as paintGarden, sceneCells as gardenCells, stepScene as stepGarden } from './.heroes/garden-window/garden.ts'
 
 const OUT = join(import.meta.dirname, '..', 'site', 'assets', 'img')
 const SHOWCASE = join(import.meta.dirname, '..', 'assets', 'showcase')
@@ -133,6 +134,11 @@ const light = makeLighthouse('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'n
 for (let i = 0; i < 55; i++) stepLighthouse(light, rand)
 save('lighthouse-window', () => lighthouseCells(light, paintLighthouse(light)), () => stepLighthouse(light, rand))
 
+// The garden in spring: cherry blossom over the koi pond.
+const garden = makeGarden('card', COLS, ROWS, 'spring', { ...CLEAR, phase: 'day' }, { title: 'GARDEN' })
+for (let i = 0; i < 40; i++) stepGarden(garden, rand)
+save('garden-window', () => gardenCells(garden, paintGarden(garden)), () => stepGarden(garden, rand))
+
 // Each plugin's icon: its welcome card drawn square (64 by 32 cells) with no title, scaled up
 // four times, pixel for pixel, into plugins/<plugin>/.claude-plugin/icon.png.
 const ICON_COLS = 64
@@ -173,6 +179,9 @@ const icon = (name: string, cells: string) => {
   const lightIcon = makeLighthouse('card', ICON_COLS, ICON_ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: '' })
   for (let i = 0; i < 55; i++) stepLighthouse(lightIcon, r)
   icon('lighthouse-window', lighthouseCells(lightIcon, paintLighthouse(lightIcon)))
+  const gardenIcon = makeGarden('card', ICON_COLS, ICON_ROWS, 'spring', { ...CLEAR, phase: 'day' }, { title: '' })
+  for (let i = 0; i < 40; i++) stepGarden(gardenIcon, r)
+  icon('garden-window', gardenCells(gardenIcon, paintGarden(gardenIcon)))
 }
 
 // The showcase: every card in turn, cutting to the next. Twelve centiseconds a frame,

@@ -1,6 +1,6 @@
 {
   "name": "christmas-window",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "displayName": "Christmas",
   "description": "A living room on Christmas Eve above your Claude Code prompt in the terminal: a tree, a fire and stockings, a window onto your real weather, and Santa's visit at midnight by your own clock; it takes over on December 24 and 25",
   "author": {

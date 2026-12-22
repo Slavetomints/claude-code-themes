@@ -50,6 +50,11 @@
       "name": "lighthouse-window",
       "source": "./plugins/lighthouse-window",
       "description": "A lighthouse on a rocky coast above your Claude Code prompt in the terminal: the sea rolling to the horizon, surf that builds with the real wind and crashes on the rocks in a storm, fog off the water, and the beam sweeping the sky at night"
+    },
+    {
+      "name": "garden-window",
+      "source": "./plugins/garden-window",
+      "description": "A Japanese garden above your Claude Code prompt in the terminal: a maple that blossoms in spring, greens in summer, reddens in autumn and stands bare under snow in winter, a koi pond that ripples in the rain, a stone lantern and an arched red bridge, all following the real season and weather"
     }
   ]
 }

@@ -47,3 +47,6 @@ rm -rf "$build"
 copy lighthouse-window
 node "$here/lighthouse.ts"
 rm -rf "$build"
+copy garden-window
+node "$here/garden.ts"
+rm -rf "$build"
