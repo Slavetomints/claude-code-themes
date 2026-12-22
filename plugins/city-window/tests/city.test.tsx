@@ -6,6 +6,8 @@ import { NEW_YORK } from '../hooks/cities/newyork'
 import { LONDON } from '../hooks/cities/london'
 import { TOKYO } from '../hooks/cities/tokyo'
 import { PARIS } from '../hooks/cities/paris'
+import { TORONTO } from '../hooks/cities/toronto'
+import { HONG_KONG } from '../hooks/cities/hongkong'
 import { cityNamed } from '../hooks/cities'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
 import { zoneOffset } from '../hooks/shared/info'
@@ -92,6 +94,22 @@ test('Tokyo and Paris draw every landmark and weather, each on its own clock', a
     for (const name of Object.keys(PRESETS)) {
       for (const phase of ['day', 'night'] as const) {
         const s = makeSkyline(city, 80, 10, 'summer', { ...CLEAR, ...PRESETS[name], phase })
+        for (let i = 0; i < 5; i++) stepSkyline(s)
+        expect(paintSkyline(s).length).toBe(s.w * s.h)
+      }
+    }
+  }
+})
+
+test('Toronto and Hong Kong draw every landmark and weather, each on its own clock', async () => {
+  expect(cityNamed('toronto').name).toBe('Toronto')
+  expect(cityNamed('hong-kong').name).toBe('Hong Kong')
+  expect(TORONTO.home?.timeZone).toBe('America/Toronto')
+  expect(HONG_KONG.home?.timeZone).toBe('Asia/Hong_Kong')
+  for (const city of [TORONTO, HONG_KONG]) {
+    for (const name of Object.keys(PRESETS)) {
+      for (const phase of ['day', 'night'] as const) {
+        const s = makeSkyline(city, 80, 10, 'autumn', { ...CLEAR, ...PRESETS[name], phase })
         for (let i = 0; i < 5; i++) stepSkyline(s)
         expect(paintSkyline(s).length).toBe(s.w * s.h)
       }

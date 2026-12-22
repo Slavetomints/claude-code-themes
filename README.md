@@ -194,6 +194,8 @@ Or inside Claude Code:
 | London | `city-window@slavetomints-themes`, city `london` | **London** |
 | Tokyo | `city-window@slavetomints-themes`, city `tokyo` | **Tokyo** |
 | Paris | `city-window@slavetomints-themes`, city `paris` | **Paris** |
+| Toronto | `city-window@slavetomints-themes`, city `toronto` | **Toronto** |
+| Hong Kong | `city-window@slavetomints-themes`, city `hong-kong` | **Hong Kong** |
 | Space Station | `space-window@slavetomints-themes` | **Space Station** |
 | Halcyon | `neon-window@slavetomints-themes` | **Halcyon** |
 | Train | `train-window@slavetomints-themes` | **Train** |
@@ -290,7 +292,7 @@ Every theme has these options, with a few exceptions: the Space Station has no `
 | `weather` | `auto` shows the real weather. Pick any condition to preview it: `clear`, `partly`, `overcast`, `drizzle`, `rain`, `heavy-rain`, `freezing-rain`, `sleet`, `hail`, `snow`, `heavy-snow`, `blizzard`, `blowing-snow`, `mix`, `thunderstorm`, `distant-storm`, `fog`, `mist`, `haze`, `smoke`, `dust`, `ash`, `windy`, `tornado`. | `auto` |
 | `timeOfDay` | `auto` follows the sun. Pick `dawn`, `day`, `dusk` or `night` to preview it. | `auto` |
 
-The city and neon themes also have `city`: `chicago`, `new-york`, `london`, `tokyo` or `paris` for the city, `halcyon` for the neon city. The city also has `clock`: `place` (the default) shows the city's own local time on the welcome card, labeled "local time", with its own sun in the sky; `mine` shows your clock, with the city's sky on your hours.
+The city and neon themes also have `city`: `chicago`, `new-york`, `london`, `tokyo`, `paris`, `toronto` or `hong-kong` for the city, `halcyon` for the neon city. The city also has `clock`: `place` (the default) shows the city's own local time on the welcome card, labeled "local time", with its own sun in the sky; `mine` shows your clock, with the city's sky on your hours.
 
 Christmas has two more: `takeOver` (`on` by default) shows it on December 24 and 25 by your clock, instead of whichever theme is picked in `/theme`; set it to `off` to leave it to `/theme`. `scene` (`auto` by default) follows your clock through the night, and `eve`, `visit` or `morning` preview one moment of it.
 

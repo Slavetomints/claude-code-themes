@@ -2,10 +2,12 @@
 
 import type { City } from '../shared/city'
 import { CHICAGO } from './chicago'
+import { HONG_KONG } from './hongkong'
 import { LONDON } from './london'
 import { NEW_YORK } from './newyork'
 import { PARIS } from './paris'
 import { TOKYO } from './tokyo'
+import { TORONTO } from './toronto'
 
 export const CITIES: Record<string, City> = {
   chicago: CHICAGO,
@@ -13,6 +15,8 @@ export const CITIES: Record<string, City> = {
   london: LONDON,
   tokyo: TOKYO,
   paris: PARIS,
+  toronto: TORONTO,
+  'hong-kong': HONG_KONG,
 }
 
 export const DEFAULT_CITY = 'chicago'

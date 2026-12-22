@@ -28,7 +28,9 @@
         "new-york",
         "london",
         "tokyo",
-        "paris"
+        "paris",
+        "toronto",
+        "hong-kong"
       ],
       "default": "chicago"
     },

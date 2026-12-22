@@ -94,6 +94,38 @@
     - The Seine out to the right with the bateaux on it, and planes crossing the sky
     - Windows lighting up after dark, beacons blinking, the seasons over the city
 
+- name: Toronto
+  plugin: city-window
+  color: Toronto
+  city: toronto
+  id: toronto
+  slide: toronto-hero.png
+  accent: "#e05a5a"
+  tagline: Toronto toward the lake, the CN Tower over the city.
+  hero: toronto-hero.png
+  shot: toronto-window.png
+  shot_alt: Toronto's skyline through the seasons
+  points:
+    - First Canadian Place, Scotia Plaza, the CN Tower with its pod and mast, and Commerce Court
+    - Lake Ontario out to the right, icing along the harbourfront in winter
+    - Windows lighting up after dark, beacons blinking, the seasons over the city
+
+- name: Hong Kong
+  plugin: city-window
+  color: Hong Kong
+  city: hong-kong
+  id: hong-kong
+  slide: hongkong-hero.png
+  accent: "#5fd0c0"
+  tagline: Hong Kong across Victoria Harbour, dense with towers.
+  hero: hongkong-hero.png
+  shot: hongkong-window.png
+  shot_alt: Hong Kong's skyline through the seasons
+  points:
+    - The ICC, Two IFC, the X-braced Bank of China Tower and Central Plaza's lit crown
+    - Victoria Harbour out to the right with the ferries and junks, and fireworks on weekend nights
+    - Windows lighting up after dark, beacons blinking, the seasons over the harbour
+
 - name: Space Station
   plugin: space-window
   color: Space Station
