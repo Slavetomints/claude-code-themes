@@ -2,6 +2,8 @@ import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
 import { CHICAGO } from '../hooks/cities/chicago'
+import { NEW_YORK } from '../hooks/cities/newyork'
+import { cityNamed } from '../hooks/cities'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
 import { zoneOffset } from '../hooks/shared/info'
 import { makeSkyline, paintSkyline, stepSkyline } from '../hooks/shared/skyline'
@@ -51,6 +53,18 @@ test('a storm shows only when one is reported', async () => {
   expect(clear.cond.lightning).toBe('none')
   expect(clear.drops.length).toBe(0)
   expect(storm.drops.length).toBeGreaterThan(0)
+})
+
+test('New York draws every landmark and weather, and keeps its own clock', async () => {
+  expect(cityNamed('new-york').name).toBe('New York')
+  expect(NEW_YORK.home?.timeZone).toBe('America/New_York')
+  for (const name of Object.keys(PRESETS)) {
+    for (const phase of ['day', 'night'] as const) {
+      const s = makeSkyline(NEW_YORK, 80, 10, 'autumn', { ...CLEAR, ...PRESETS[name], phase })
+      for (let i = 0; i < 5; i++) stepSkyline(s)
+      expect(paintSkyline(s).length).toBe(s.w * s.h)
+    }
+  }
 })
 
 test('a real city keeps its own clock, daylight saving and all', async () => {
