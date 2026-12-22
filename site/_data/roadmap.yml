@@ -1,0 +1,36 @@
+# What is ahead, shown on the site's roadmap. "Shipped" is built from _data/themes.yml.
+# Each item can link to its GitHub issue by number, or to a label.
+repo: Slavetomints/claude-code-themes
+
+lanes:
+  - name: Holidays ahead
+    note: A takeover theme for each, as the day comes around
+    items:
+      - { name: "Valentine's Day", issue: 31 }
+      - { name: "St. Patrick's Day", issue: 32 }
+      - { name: Easter, issue: 33 }
+      - { name: Independence Day, issue: 34 }
+      - { name: Halloween, issue: 35 }
+      - { name: Thanksgiving, issue: 36 }
+
+  - name: Planned
+    note: Scenes and cities on the build list
+    items:
+      - { name: Lighthouse, issue: 8 }
+      - { name: Japanese garden, issue: 9 }
+      - { name: Wrigleyville, issue: 7 }
+      - { name: More cities, label: "type: city request" }
+
+  - name: On the wish list
+    note: Ideas that could come next
+    items:
+      - { name: Harbor, issue: 41 }
+      - { name: Desert, issue: 42 }
+      - { name: Summit, issue: 43 }
+      - { name: Reef, issue: 44 }
+      - { name: Farm, issue: 45 }
+      - { name: Sailboat, issue: 46 }
+      - { name: Greenhouse, issue: 47 }
+      - { name: Tundra, issue: 48 }
+      - { name: Observatory, issue: 49 }
+      - { name: Lunar base, issue: 50 }

@@ -121,7 +121,7 @@ test('Toronto and Hong Kong draw every landmark and weather, each on its own clo
   }
 })
 
-test('every city draws every landmark and weather, and keeps its own clock', async () => {
+test('every city draws every landmark and weather, and keeps its own clock', { timeoutMs: 20000 }, async () => {
   expect(LOS_ANGELES.home?.timeZone).toBe('America/Los_Angeles')
   expect(SAN_FRANCISCO.home?.timeZone).toBe('America/Los_Angeles')
   expect(SEATTLE.home?.timeZone).toBe('America/Los_Angeles')

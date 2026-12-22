@@ -1,133 +1,128 @@
 ---
 layout: default
+permalink: /
 ---
 {%- assign repo = site.repo -%}
 {%- assign market = site.marketplace -%}
 
-<header class="hero">
-  <div class="hero-text">
-    <h1>claude-code-themes</h1>
-    <p class="lede">Pixel-art themes for <a href="https://claude.com/claude-code">Claude Code</a> that follow the real world: the season, where the sun is right now, and the weather outside your door.</p>
-    <p class="sub">A living window above your prompt, a welcome card at the start of every session, and a terminal color theme to match. It only storms on screen when it's storming outside.</p>
+<section class="hero wrap">
+  <div class="hero-text reveal">
+    <span class="eyebrow">{{ site.data.themes | size }} themes · real weather · zero tracking</span>
+    <h1>Your terminal,<br><span class="grad-text">alive with the weather.</span></h1>
+    <p class="lede">Pixel-art themes for <a href="https://claude.com/claude-code">Claude Code</a> that follow the real world: the season, the sun's real position, and the weather outside your door.</p>
+    <p class="sub">A living window above your prompt, a welcome card each session, and a terminal color theme to match. It only storms on screen when it's storming outside.</p>
     <div class="cmd">
       <span class="cmd-label">Add the themes</span>
       <code>claude plugin marketplace add {{ repo }}</code>
       <button class="copy" data-copy="claude plugin marketplace add {{ repo }}">copy</button>
     </div>
-    <p class="links"><a href="https://github.com/{{ repo }}">GitHub</a> · <a href="#themes">The themes</a> · <a href="#how">How it works</a></p>
-  </div>
-  <div class="rotator" aria-roledescription="carousel" aria-label="The themes">
-    <div class="slides">
-      {%- for t in site.data.themes %}
-      {%- assign tid = t.id | default: t.plugin -%}
-      {%- assign slide = 'rotate-' | append: tid | append: '.png' -%}
-      {%- if t.slide %}{% assign slide = t.slide %}{% endif %}
-      <img class="slide{% if forloop.first %} on{% endif %}" src="{{ '/assets/img/' | append: slide | relative_url }}" alt="The {{ t.name }} theme's welcome card" data-name="{{ t.name }}" data-accent="{{ t.accent }}" data-link="#{{ tid }}">
-      {%- endfor %}
+    {%- capture slugs %}{% for t in site.data.themes %}{{ t.id | default: t.plugin }}{% unless forloop.last %},{% endunless %}{% endfor %}{% endcapture -%}
+    {%- assign firstslug = site.data.themes[0].id | default: site.data.themes[0].plugin -%}
+    <div class="hero-cta">
+      <a class="btn" href="{{ '/themes/' | relative_url }}">Browse the themes</a>
+      <a class="btn ghost random-theme" data-base="{{ '/themes/' | relative_url }}" data-slugs="{{ slugs }}" href="{{ '/themes/' | append: firstslug | append: '/' | relative_url }}">Surprise me</a>
     </div>
-    <div class="rotator-bar">
-      <a class="slide-name" href="#{{ site.data.themes[0].id | default: site.data.themes[0].plugin }}" style="color: {{ site.data.themes[0].accent }}">{{ site.data.themes[0].name }}</a>
-      <div class="dots">
+  </div>
+  <div class="showcase reveal">
+    <div class="rotator" aria-roledescription="carousel" aria-label="The themes">
+      <div class="rotator-glow" aria-hidden="true"></div>
+      <div class="slides">
         {%- for t in site.data.themes %}
-        <button class="dot{% if forloop.first %} on{% endif %}" aria-label="Show {{ t.name }}"></button>
+        {%- assign tid = t.id | default: t.plugin -%}
+        {%- assign slide = 'rotate-' | append: tid | append: '.png' -%}
+        {%- if t.slide %}{% assign slide = t.slide %}{% endif %}
+        <img class="slide{% if forloop.first %} on{% endif %}" src="{{ '/assets/img/' | append: slide | relative_url }}" alt="The {{ t.name }} theme's welcome card" data-name="{{ t.name }}" data-accent="{{ t.accent }}" data-link="{{ '/themes/' | append: tid | append: '/' | relative_url }}">
         {%- endfor %}
       </div>
+      <div class="rotator-bar">
+        <a class="slide-name" href="{{ '/themes/' | append: site.data.themes[0].plugin | append: '/' | relative_url }}" style="color: {{ site.data.themes[0].accent }}">{{ site.data.themes[0].name }}</a>
+        <div class="dots">
+          {%- for t in site.data.themes %}
+          <button class="dot{% if forloop.first %} on{% endif %}" aria-label="Show {{ t.name }}"></button>
+          {%- endfor %}
+        </div>
+      </div>
     </div>
   </div>
-</header>
+</section>
 
-<main>
-  <section id="themes" class="themes">
-    {%- for t in site.data.themes %}
+<div class="wrap">
+  <div class="stats reveal">
+    <div class="stat"><span class="stat-n grad-text">{{ site.data.themes | size }}</span><span class="stat-l">themes, one engine</span></div>
+    <div class="stat"><span class="stat-n grad-text">24</span><span class="stat-l">weathers, each its own</span></div>
+    <div class="stat"><span class="stat-n grad-text">1,600</span><span class="stat-l">real stars over the camp</span></div>
+    <div class="stat"><span class="stat-n grad-text">0</span><span class="stat-l">accounts, keys or tracking</span></div>
+  </div>
+</div>
+
+<section class="wrap">
+  <div class="sec-head reveal">
+    <span class="kicker">How it works</span>
+    <h2>Nothing is faked.</h2>
+    <p>The scene is drawn from where you are and what the sky is actually doing.</p>
+  </div>
+  <div class="grid">
+    <div class="card reveal"><h3>Real weather</h3><p>Set your town once with <code>/plugin configure</code>. The National Weather Service reports what it's doing outside (Open-Meteo beyond the US), checked every 15 minutes. 24 weathers, each its own look.</p></div>
+    <div class="card reveal"><h3>The real sun</h3><p>Dawn, day, dusk and night come from the sun's actual height where you are. The stars come out, the windows light up, and the seasons turn for your hemisphere.</p></div>
+    <div class="card reveal"><h3>Switch with /theme</h3><p>Install as many as you like. Each draws only while its own color theme is picked, so <code>/theme</code> is the switch. <code>/welcome</code> brings the card back any time.</p></div>
+    <div class="card reveal"><h3>Private by design</h3><p>No accounts, no keys, no tracking. With a location set, the place name and its coordinates go to public weather services. Nothing about you is sent.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-head reveal">
+    <span class="kicker">The collection</span>
+    <h2>Eight scenes, one engine.</h2>
+    <p>A window onto the real world, drawn in pixels above your prompt.</p>
+  </div>
+  <div class="gallery">
+    {%- for t in site.data.themes limit: 3 %}
     {%- assign tid = t.id | default: t.plugin %}
-    <article class="theme" id="{{ tid }}" style="--accent: {{ t.accent }}">
-      <div class="theme-head">
-        <h2>{{ t.name }}</h2>
+    <article class="tcard reveal" style="--accent: {{ t.accent }}">
+      <a class="card-cover" href="{{ '/themes/' | append: tid | append: '/' | relative_url }}" aria-label="Open the {{ t.name }} theme"></a>
+      <div class="tcard-shine" aria-hidden="true"></div>
+      <img class="tcard-img" src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} welcome card" loading="lazy">
+      <div class="tcard-body">
+        <h3>{{ t.name }} <span class="tcard-go" aria-hidden="true">→</span></h3>
         <p class="tagline">{{ t.tagline }}</p>
+        <p class="tcard-foot"><a href="{{ '/themes/' | append: tid | append: '/' | relative_url }}">Read more →</a></p>
       </div>
-      <img class="theme-hero" src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} welcome card" loading="lazy">
-      <div class="theme-body">
-        <ul>
-          {%- for p in t.points %}
-          <li>{{ p }}</li>
-          {%- endfor %}
-        </ul>
-        <div class="cmd">
-          <span class="cmd-label">Install, in your shell</span>
-          <code>claude plugin marketplace add {{ repo }} &amp;&amp; claude plugin install {{ t.plugin }}@{{ market }}</code>
-          <button class="copy" data-copy="claude plugin marketplace add {{ repo }} &amp;&amp; claude plugin install {{ t.plugin }}@{{ market }}">copy</button>
-        </div>
-        <div class="cmd">
-          <span class="cmd-label">Or inside Claude Code</span>
-          <code>/plugin install {{ t.plugin }}@{{ market }}</code>
-          <button class="copy" data-copy="/plugin install {{ t.plugin }}@{{ market }}">copy</button>
-        </div>
-        {%- if t.city %}
-        <p class="then">Set <code>city</code> to <code>{{ t.city }}</code> with <code>/plugin configure {{ t.plugin }}@{{ market }}</code>, then pick <strong>{{ t.color }}</strong> in <code>/theme</code>.</p>
-        {%- else %}
-        <p class="then">Then pick <strong>{{ t.color }}</strong> in <code>/theme</code>.</p>
-        {%- endif %}
-      </div>
-      <img class="theme-shot" src="{{ '/assets/img/' | append: t.shot | relative_url }}" alt="{{ t.shot_alt }}" loading="lazy">
     </article>
     {%- endfor %}
-  </section>
+  </div>
+  <p style="margin-top: 22px;"><a class="btn ghost" href="{{ '/themes/' | relative_url }}">See all {{ site.data.themes | size }} themes →</a></p>
+</section>
 
-  <section class="all">
-    <h2>Want them all?</h2>
-    <p>Install every theme, then switch between them with <code>/theme</code>.</p>
-    {%- assign plugins = site.data.themes | map: 'plugin' | uniq -%}
-    {%- capture all -%}claude plugin marketplace add {{ repo }} && for t in{% for p in plugins %} {{ p }}{% endfor %}; do claude plugin install $t@{{ market }}; done{%- endcapture -%}
-    <div class="cmd">
-      <span class="cmd-label">Every theme, in your shell</span>
-      <code>{{ all | xml_escape }}</code>
-      <button class="copy" data-copy="{{ all | xml_escape }}">copy</button>
-    </div>
-  </section>
-
-  <section id="how" class="how">
-    <h2>How it works</h2>
-    <div class="grid">
-      <div>
-        <h3>Real weather</h3>
-        <p>Set your town once with <code>/plugin configure</code>. The National Weather Service reports what it's doing outside (Open-Meteo outside the US), checked every 15 minutes. Rain, sleet, hail, snow, fog, smoke, thunderstorms, even a funnel cloud: each has its own look.</p>
-      </div>
-      <div>
-        <h3>The real sun</h3>
-        <p>Dawn, day, dusk and night come from the sun's actual height where you are. The stars come out, the windows light up, and the seasons turn with the calendar for your hemisphere.</p>
-      </div>
-      <div>
-        <h3>Switch with /theme</h3>
-        <p>Install as many as you like. Each theme draws only while its own color theme is picked, so <code>/theme</code> is the switch. <code>/welcome</code> brings the welcome card back any time.</p>
-      </div>
-      <div>
-        <h3>Private by design</h3>
-        <p>No accounts, no keys, no tracking. With a location set, the place name and its coordinates go to public weather services (the National Weather Service and Open-Meteo). The Space Station also checks where the ISS is and the aurora forecast, with or without a location. Nothing about you is sent.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="setup">
-    <h2>Set your location</h2>
-    <p>So the weather and the sun are yours:</p>
-    <div class="cmd">
-      <span class="cmd-label">Inside Claude Code</span>
-      <code>/plugin configure cabin-window@{{ market }}</code>
-      <button class="copy" data-copy="/plugin configure cabin-window@{{ market }}">copy</button>
-    </div>
-    <p class="fine">Swap in the theme you installed. Your terminal needs true color and should draw block characters itself: Alacritty, kitty, WezTerm, Ghostty, foot and iTerm2 all do.</p>
-  </section>
-
-  <section class="coming">
-    <h2>On the way</h2>
-    <ul>
-      {%- for c in site.data.coming %}
-      <li>{{ c }}</li>
+<section class="wrap">
+  <div class="sec-head reveal">
+    <span class="kicker">Roadmap</span>
+    <h2>Where it's going.</h2>
+    <p>Everything shipped is live today; the rest is on the list.</p>
+  </div>
+  <div class="lane shipped reveal">
+    <div class="lane-head"><h3 class="pixel">Shipped</h3><span class="lane-note">Install today</span></div>
+    <div class="chips">
+      {%- for t in site.data.themes %}
+      {%- assign tid = t.id | default: t.plugin -%}
+      <a class="chip on" href="{{ '/themes/' | append: tid | append: '/' | relative_url }}" style="--accent: {{ t.accent }}">{{ t.name }}</a>
       {%- endfor %}
-    </ul>
-  </section>
-</main>
+    </div>
+  </div>
+  <p style="margin-top: 20px;"><a class="btn ghost" href="{{ '/roadmap/' | relative_url }}">See the full roadmap →</a></p>
+</section>
 
-<footer>
-  <p>Made by <a href="https://slavetomints.com">Slavetomints</a>. MIT licensed. <a href="https://github.com/{{ repo }}">Source on GitHub</a>.</p>
-</footer>
+<section class="wrap">
+  <div class="cta reveal">
+    <h2>Make your terminal yours.</h2>
+    <p>Add the marketplace, install a theme, set your town. The weather and the sky do the rest.</p>
+    <div class="cmd" style="max-width: 640px; margin: 0 auto 22px; text-align: left;">
+      <span class="cmd-label">In your shell</span>
+      <code>claude plugin marketplace add {{ repo }}</code>
+      <button class="copy" data-copy="claude plugin marketplace add {{ repo }}">copy</button>
+    </div>
+    <div class="hero-cta" style="justify-content: center;">
+      <a class="btn" href="{{ '/themes/' | relative_url }}">Pick a theme</a>
+      <a class="btn ghost" href="https://github.com/{{ repo }}">GitHub</a>
+    </div>
+  </div>
+</section>
