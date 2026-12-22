@@ -24,6 +24,9 @@
 'theme: newyear':
   - changed-files:
       - any-glob-to-any-file: [plugins/newyear-window/**, docs/newyear-window.md, assets/newyear-window/**]
+'theme: lighthouse':
+  - changed-files:
+      - any-glob-to-any-file: [plugins/lighthouse-window/**, docs/lighthouse-window.md, assets/lighthouse-window/**]
 'area: shared engine':
   - changed-files:
       - any-glob-to-any-file: shared/**
