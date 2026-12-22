@@ -46,6 +46,150 @@
     - The harbor out to the right with ferries and sailboats, and planes crossing the sky
     - Windows lighting up after dark, beacons blinking, harbor fireworks on summer weekend nights
 
+- name: London
+  plugin: city-window
+  color: London
+  city: london
+  id: london
+  slide: london-hero.png
+  accent: "#d84a4a"
+  tagline: London along the Thames, the Eye turning on the bank.
+  hero: london-hero.png
+  shot: london-window.png
+  shot_alt: London's skyline through the seasons
+  points:
+    - Big Ben, St Paul's, the Gherkin, the Cheesegrater, the Walkie-Talkie and the Shard
+    - The London Eye turning over the Thames, with sailboats on the river and planes overhead
+    - Windows lighting up after dark, beacons blinking, the seasons turning along the bank
+
+- name: Tokyo
+  plugin: city-window
+  color: Tokyo
+  city: tokyo
+  id: tokyo
+  slide: tokyo-hero.png
+  accent: "#d8483a"
+  tagline: Tokyo toward the bay, red Tokyo Tower and the Skytree.
+  hero: tokyo-hero.png
+  shot: tokyo-window.png
+  shot_alt: Tokyo's skyline through the seasons
+  points:
+    - The twin-towered Government Building, red Tokyo Tower, Mori Tower and the Skytree
+    - Tokyo Bay out to the right, sailboats on it and fireworks on summer weekend nights
+    - Windows lighting up after dark, beacons blinking, the seasons turning over the city
+
+- name: Paris
+  plugin: city-window
+  color: Paris
+  city: paris
+  id: paris
+  slide: paris-hero.png
+  accent: "#c9a0e0"
+  tagline: Paris across the rooftops, Montmartre to La Defense.
+  hero: paris-hero.png
+  shot: paris-window.png
+  shot_alt: Paris's skyline through the seasons
+  points:
+    - Sacre-Coeur, Notre-Dame, the Eiffel Tower, Montparnasse and La Defense
+    - No open water, so the city runs off into the haze, with planes crossing the sky
+    - Windows lighting up after dark, beacons blinking, the seasons over the city
+
+- name: Toronto
+  plugin: city-window
+  color: Toronto
+  city: toronto
+  id: toronto
+  slide: toronto-hero.png
+  accent: "#e05a5a"
+  tagline: Toronto toward the lake, the CN Tower over the city.
+  hero: toronto-hero.png
+  shot: toronto-window.png
+  shot_alt: Toronto's skyline through the seasons
+  points:
+    - First Canadian Place, Scotia Plaza, the CN Tower with its pod and mast, and Commerce Court
+    - Lake Ontario out to the right, icing along the harbourfront in winter
+    - Windows lighting up after dark, beacons blinking, the seasons over the city
+
+- name: Hong Kong
+  plugin: city-window
+  color: Hong Kong
+  city: hong-kong
+  id: hong-kong
+  slide: hongkong-hero.png
+  accent: "#5fd0c0"
+  tagline: Hong Kong across Victoria Harbour, dense with towers.
+  hero: hongkong-hero.png
+  shot: hongkong-window.png
+  shot_alt: Hong Kong's skyline through the seasons
+  points:
+    - The ICC, Two IFC, the X-braced Bank of China Tower and Central Plaza's lit crown
+    - Victoria Harbour out to the right with the ferries and junks, and fireworks on weekend nights
+    - Windows lighting up after dark, beacons blinking, the seasons over the harbour
+
+- name: Los Angeles
+  plugin: city-window
+  color: Los Angeles
+  city: los-angeles
+  id: los-angeles
+  slide: losangeles-hero.png
+  accent: "#f0905a"
+  tagline: Downtown LA under a wide sky, sprawling into the haze.
+  hero: losangeles-hero.png
+  shot: losangeles-window.png
+  shot_alt: Los Angeles's skyline through the seasons
+  points:
+    - The Wilshire Grand, the round-crowned US Bank Tower, Aon Center and the Bunker Hill banks
+    - No water in sight, the city running off into the haze toward the hills
+    - Windows lighting up after dark, beacons blinking, the seasons over the city
+
+- name: Seattle
+  plugin: city-window
+  color: Seattle
+  city: seattle
+  id: seattle
+  slide: seattle-hero.png
+  accent: "#5aa0a0"
+  tagline: Seattle toward the Sound, the Space Needle on the skyline.
+  hero: seattle-hero.png
+  shot: seattle-window.png
+  shot_alt: Seattle's skyline through the seasons
+  points:
+    - The Space Needle's saucer, dark Columbia Center, and the Smith Tower's pyramid cap
+    - Puget Sound out to the right under the big grey Northwest sky
+    - Windows lighting up after dark, beacons blinking, the seasons over the Sound
+
+- name: San Francisco
+  plugin: city-window
+  color: San Francisco
+  city: san-francisco
+  id: san-francisco
+  slide: sanfrancisco-hero.png
+  accent: "#e0a860"
+  tagline: San Francisco and the Golden Gate across the strait.
+  hero: sanfrancisco-hero.png
+  shot: sanfrancisco-window.png
+  shot_alt: San Francisco's skyline through the seasons
+  points:
+    - The Transamerica Pyramid's white needle, the tapering Salesforce Tower, and Coit Tower on its hill
+    - The Golden Gate Bridge in international orange across the water, sailboats on the Bay
+    - Windows lighting up after dark, the bridge lamps lit, the seasons over the Bay
+
+- name: Sydney
+  plugin: city-window
+  color: Sydney
+  city: sydney
+  id: sydney
+  slide: sydney-hero.png
+  accent: "#4aa8d8"
+  tagline: Sydney, the Opera House and the Harbour Bridge on the water.
+  hero: sydney-hero.png
+  shot: sydney-window.png
+  shot_alt: Sydney's skyline through the seasons
+  points:
+    - The Sydney Tower's golden turret, Crown Sydney's twist, and the CBD banks
+    - The Opera House's white shells and the Harbour Bridge's steel arch on the water, summer at Christmas south of the equator
+    - Windows lighting up after dark, beacons blinking, the seasons over the harbour
+
 - name: Space Station
   plugin: space-window
   color: Space Station

@@ -15,19 +15,27 @@
     "seasons",
     "pixel-art",
     "terminal",
-    "city",
-    "chicago"
+    "city"
   ],
   "userConfig": {
     "city": {
       "type": "string",
       "title": "City",
-      "description": "Which city's skyline to look out on.",
+      "description": "Which city's skyline to look out on. Until you pick one, it shows a random city each session.",
       "options": [
         "chicago",
-        "new-york"
+        "new-york",
+        "los-angeles",
+        "seattle",
+        "san-francisco",
+        "london",
+        "paris",
+        "tokyo",
+        "hong-kong",
+        "toronto",
+        "sydney"
       ],
-      "default": "chicago"
+      "required": true
     },
     "clock": {
       "type": "string",
