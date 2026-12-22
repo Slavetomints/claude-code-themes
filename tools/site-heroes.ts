@@ -19,6 +19,7 @@ import { makePanorama, panoramaCells, paintPanorama, stepPanorama } from './.her
 import { makeViaduct, paintViaduct, stepViaduct, viaductCells } from './.heroes/train-window/viaduct.ts'
 import { campCells, makeCamp, paintCamp, stepCamp } from './.heroes/campfire-window/camp.ts'
 import { makeRoom, paintRoom, roomCells, stepRoom } from './.heroes/christmas-window/room.ts'
+import { makeScene, paintScene, sceneCells, stepScene } from './.heroes/newyear-window/skyline.ts'
 
 const OUT = join(import.meta.dirname, '..', 'site', 'assets', 'img')
 const SHOWCASE = join(import.meta.dirname, '..', 'assets', 'showcase')
@@ -120,6 +121,12 @@ const room = makeRoom('card', COLS, ROWS, 'winter', { ...CLEAR, ...PRESETS['snow
 for (let i = 0; i < 40; i++) stepRoom(room, rand)
 save('christmas-window', () => roomCells(room, paintRoom(room)), () => stepRoom(room, rand))
 
+// Midnight on New Year's: fireworks over the city, and the greeting across the sky.
+const midnight = Date.parse('2027-01-01T00:00:20')
+const nye = makeScene('card', COLS, ROWS, 'winter', { ...CLEAR, phase: 'night' }, { title: 'HAPPY NEW YEAR', now: () => midnight, scene: 'midnight' })
+for (let i = 0; i < 60; i++) stepScene(nye, rand)
+save('newyear-window', () => sceneCells(nye, paintScene(nye)), () => stepScene(nye, rand))
+
 // Each plugin's icon: its welcome card drawn square (64 by 32 cells) with no title, scaled up
 // four times, pixel for pixel, into plugins/<plugin>/.claude-plugin/icon.png.
 const ICON_COLS = 64
@@ -154,6 +161,9 @@ const icon = (name: string, cells: string) => {
   const roomIcon = makeRoom('card', ICON_COLS, ICON_ROWS, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' }, { title: '', now: () => morning, scene: 'morning' })
   for (let i = 0; i < 40; i++) stepRoom(roomIcon, r)
   icon('christmas-window', roomCells(roomIcon, paintRoom(roomIcon)))
+  const nyeIcon = makeScene('card', ICON_COLS, ICON_ROWS, 'winter', { ...CLEAR, phase: 'night' }, { title: '', now: () => midnight, scene: 'midnight' })
+  for (let i = 0; i < 60; i++) stepScene(nyeIcon, r)
+  icon('newyear-window', sceneCells(nyeIcon, paintScene(nyeIcon)))
 }
 
 // The showcase: every card in turn, cutting to the next. Twelve centiseconds a frame,

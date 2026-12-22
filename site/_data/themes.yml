@@ -94,3 +94,16 @@
     - A tree with twinkling lights, a fire under a mantel of stockings, and a window onto your real weather
     - The night unfolds by your own clock, empty stockings before midnight, the sleigh at midnight, presents after
     - Takes over on December 24 and 25, or pick Christmas in /theme any other day
+
+- name: New Year
+  plugin: newyear-window
+  color: New Year
+  accent: "#ffd86a"
+  tagline: A city skyline at midnight, counting down to the fireworks.
+  hero: newyear-hero.png
+  shot: newyear-window.png
+  shot_alt: The three stages above the prompt, the countdown clock, the last-minute count, and fireworks over the city
+  points:
+    - A skyline of lit towers under the stars, with a window onto your real weather over the city
+    - A countdown by your own clock, a one-minute count to midnight, then fireworks and the new year
+    - Takes over on New Year's Eve and New Year's Day, or pick New Year in /theme any other day

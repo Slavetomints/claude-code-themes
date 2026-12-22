@@ -21,6 +21,9 @@
 'theme: christmas':
   - changed-files:
       - any-glob-to-any-file: [plugins/christmas-window/**, docs/christmas-window.md, assets/christmas-window/**]
+'theme: newyear':
+  - changed-files:
+      - any-glob-to-any-file: [plugins/newyear-window/**, docs/newyear-window.md, assets/newyear-window/**]
 'area: shared engine':
   - changed-files:
       - any-glob-to-any-file: shared/**

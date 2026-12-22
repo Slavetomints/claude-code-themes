@@ -13,7 +13,7 @@
 
 <sub>They draw above the prompt of the Claude Code CLI. They are not themes for the Claude desktop app.</sub>
 
-[![Themes](https://img.shields.io/badge/themes-7-ff79c6?style=for-the-badge)](#the-themes)
+[![Themes](https://img.shields.io/badge/themes-8-ff79c6?style=for-the-badge)](#the-themes)
 [![Claude Code plugins](https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-d97757?style=for-the-badge)](#install)
 [![Site](https://img.shields.io/badge/site-claude--themes.slavetomints.com-ffa04a?style=for-the-badge)](https://claude-themes.slavetomints.com)
 [![License](https://img.shields.io/github/license/Slavetomints/claude-code-themes?style=for-the-badge&color=6ee7a0)](LICENSE)
@@ -114,7 +114,12 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 <p>A living room on Christmas Eve: a tree with twinkling lights, a fire under a mantel of stockings, milk and cookies, and a window onto your real weather. The night unfolds by your own clock, with Santa's sleigh at midnight. It takes over on December 24 and 25.</p>
 <p><code>christmas-window</code> · <a href="docs/christmas-window.md">docs</a></p>
 </td>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top">
+<a href="docs/newyear-window.md"><img src="assets/showcase/newyear-window.png" alt="A city skyline under fireworks at midnight" width="100%"></a>
+<h3>New Year</h3>
+<p>A city skyline at night: lit towers under the stars, a window onto your real weather, and a countdown to midnight by your own clock. The last minute counts down, then fireworks fill the sky over the new year. It takes over on New Year's Eve and New Year's Day.</p>
+<p><code>newyear-window</code> · <a href="docs/newyear-window.md">docs</a></p>
+</td>
 </tr>
 </table>
 
@@ -190,17 +195,18 @@ Or inside Claude Code:
 | Train | `train-window@slavetomints-themes` | **Train** |
 | Campfire | `campfire-window@slavetomints-themes` | **Campfire** |
 | Christmas | `christmas-window@slavetomints-themes` | **Christmas** |
+| New Year | `newyear-window@slavetomints-themes` | **New Year** |
 
 Want them all?
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window; do claude plugin install $t@slavetomints-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window; do claude plugin install $t@slavetomints-themes; done
 ```
 
 In PowerShell:
 
 ```powershell
-claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window') { claude plugin install "$t@slavetomints-themes" }
+claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window') { claude plugin install "$t@slavetomints-themes" }
 ```
 
 A theme starts drawing in your next session, or right away after `/reload-plugins`.
@@ -269,7 +275,7 @@ Set **title** to put your own name in big pixel letters across the welcome card.
 
 ## Options
 
-Every theme has these options, with a few exceptions: the Space Station has no `season` or `timeOfDay` (its light and its view come from the real station's orbit), the city has no `weatherLocation` (it shows its own city's weather and sun), and Christmas adds two of its own (below) and keeps its own title.
+Every theme has these options, with a few exceptions: the Space Station has no `season` or `timeOfDay` (its light and its view come from the real station's orbit), the city has no `weatherLocation` (it shows its own city's weather and sun), and Christmas and New Year each add two of their own (below) and keep their own title.
 
 | Option | What it does | Default |
 | --- | --- | --- |
@@ -283,6 +289,8 @@ Every theme has these options, with a few exceptions: the Space Station has no `
 The city and neon themes also have `city`: `chicago` for the city (more to come), `halcyon` for the neon city. The city also has `clock`: `place` (the default) shows the city's own local time on the welcome card, labeled "local time", with its own sun in the sky; `mine` shows your clock, with the city's sky on your hours.
 
 Christmas has two more: `takeOver` (`on` by default) shows it on December 24 and 25 by your clock, instead of whichever theme is picked in `/theme`; set it to `off` to leave it to `/theme`. `scene` (`auto` by default) follows your clock through the night, and `eve`, `visit` or `morning` preview one moment of it.
+
+New Year has the same two: `takeOver` (`on` by default) shows it on December 31 and January 1 by your clock; `scene` (`auto` by default) follows your clock from the quiet eve through the countdown to the fireworks, and `eve`, `countdown`, `midnight` or `after` preview one moment of it.
 
 ## Updating and uninstalling
 
@@ -368,7 +376,7 @@ What does leave your machine, host by host:
 | `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
 | `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
 
-- With no location set on any theme, the cabin, Halcyon, the train, the campfire and Christmas send nothing at all. The Space Station and the city still do: the station asks where the ISS is, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
+- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas and New Year send nothing at all. The Space Station and the city still do: the station asks where the ISS is, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
 - Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 

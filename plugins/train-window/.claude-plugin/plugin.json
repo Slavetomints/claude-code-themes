@@ -1,6 +1,6 @@
 {
   "name": "train-window",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Train Window",
   "description": "A steam train's carriage window above your Claude Code prompt in the terminal with the country sliding past, and a locomotive crossing a viaduct on the welcome card, following the season, the hour and your real weather",
   "author": {

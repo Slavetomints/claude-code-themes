@@ -2,6 +2,11 @@
 
 Every theme shares one version. Each release lists what changed in each theme.
 
+## 1.1.0
+
+- **New Year** (`newyear-window`): a city skyline at night, with lit windows and your real weather, that counts down to midnight by your own clock and then fills the sky with fireworks over the new year; it takes over on New Year's Eve and New Year's Day.
+- **Shared engine**: digits in the welcome-card font, and fireworks that a theme can dial up and down.
+
 ## 1.0.0
 
 The first release: seven themes on one shared engine.

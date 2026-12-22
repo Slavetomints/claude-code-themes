@@ -41,3 +41,6 @@ rm -rf "$build"
 copy christmas-window
 node "$here/christmas.ts"
 rm -rf "$build"
+copy newyear-window
+node "$here/newyear.ts"
+rm -rf "$build"
