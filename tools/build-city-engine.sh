@@ -5,14 +5,29 @@
 # Self-hosted output: no third-party requests at runtime. Rerun after changing
 # anything under plugins/city-window/hooks/ (the engine) or cities/.
 # Needs Node and network access for esbuild (fetched via npx, pinned).
+#
+# With --check it builds to a temporary file and compares it to the committed
+# bundle instead of overwriting it, failing if they differ. CI runs this so the
+# committed bundle can't drift from the engine.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/.." && pwd)"
 hooks="$root/plugins/city-window/hooks"
 entry="$hooks/_web-entry.ts"
+committed="$root/site/assets/js/city-engine.js"
 
-cleanup() { rm -f "$entry"; }
+check=false
+[ "${1:-}" = "--check" ] && check=true
+
+out="$committed"
+tmp=""
+if $check; then
+  tmp="$(mktemp)"
+  out="$tmp"
+fi
+
+cleanup() { rm -f "$entry" "$tmp"; }
 trap cleanup EXIT
 
 cat > "$entry" <<'TS'
@@ -29,6 +44,14 @@ TS
 
 npx --yes esbuild@0.25.0 "$entry" \
   --bundle --format=iife --minify --target=es2020 \
-  --outfile="$root/site/assets/js/city-engine.js"
+  --outfile="$out"
 
-echo "wrote site/assets/js/city-engine.js"
+if $check; then
+  if ! diff -q "$committed" "$tmp" >/dev/null 2>&1; then
+    echo "out of date: site/assets/js/city-engine.js (run tools/build-city-engine.sh)" >&2
+    exit 1
+  fi
+  echo "site/assets/js/city-engine.js is up to date"
+else
+  echo "wrote site/assets/js/city-engine.js"
+fi
