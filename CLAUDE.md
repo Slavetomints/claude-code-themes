@@ -51,7 +51,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 
 ## Adding a city
 
-Follow CONTRIBUTING.md "Add a city": data file in `plugins/city-window/hooks/cities/`, register in `cities/index.ts`, add the key to the `city` option in `plugin.json`, a test, previews (`assets/city-window/<key>/`). Then the website: a `site/_data/themes.yml` entry with `city` and `id`, a `site/_themes/<key>.md` page with its gallery (or the themes index links to a page that does not exist and the site build fails), and the previews copied into `site/assets/img/` (`<key>-hero/window/times/weather/card.png`). Then the docs: a README install-table row and the city listed in the city docs. Build the site and run htmlproofer. Adding a city does not bump the version.
+Follow CONTRIBUTING.md "Add a city": data file in `plugins/city-window/hooks/cities/`, register in `cities/index.ts`, add the key to the `city` option in `plugin.json`, a test, previews (`assets/city-window/<key>/`). Then the website: a `site/_data/themes.yml` entry with `city` and `id`, a `site/_themes/<key>.md` page with its gallery (or the themes index links to a page that does not exist and the site build fails), and the previews copied into `site/assets/img/` (`<key>-hero/window/times/weather/card.png`). Then the docs: a README install-table row, a `docs/cities/<key>.md` page, and a row in the table in `docs/city-window.md` (the index). Build the site and run htmlproofer. Adding a city does not bump the version.
 
 ## Adding a theme
 

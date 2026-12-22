@@ -75,7 +75,7 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 <td width="50%" valign="top">
 <a href="docs/city-window.md"><img src="assets/showcase/city-window.png" alt="Chicago's skyline at night" width="100%"></a>
 <h3>Chicago</h3>
-<p>The skyline from a high-rise: Willis Tower, the Hancock, Trump Tower and Marina City, the L on its tracks, Lake Michigan icing over, Navy Pier's wheel and its summer fireworks. More cities to come.</p>
+<p>The skyline from a high-rise: Willis Tower, the Hancock, Trump Tower and Marina City, the L on its tracks, Lake Michigan icing over, Navy Pier's wheel and its summer fireworks. Ten more cities too, from New York to Sydney.</p>
 <p><code>city-window</code> · <a href="docs/city-window.md">docs</a></p>
 </td>
 </tr>
@@ -137,7 +137,7 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 </tr>
 </table>
 
-On the way: a **lighthouse** on a rocky coast, a **Japanese garden**, **Wrigleyville**, and more cities. See the [roadmap](#roadmap).
+On the way: **Wrigleyville** and more cities. See the [roadmap](#roadmap).
 
 ## What every theme does
 
@@ -312,7 +312,7 @@ Every theme has these options, with a few exceptions: the Space Station has no `
 | `weather` | `auto` shows the real weather. Pick any condition to preview it: `clear`, `partly`, `overcast`, `drizzle`, `rain`, `heavy-rain`, `freezing-rain`, `sleet`, `hail`, `snow`, `heavy-snow`, `blizzard`, `blowing-snow`, `mix`, `thunderstorm`, `distant-storm`, `fog`, `mist`, `haze`, `smoke`, `dust`, `ash`, `windy`, `tornado`. | `auto` |
 | `timeOfDay` | `auto` follows the sun. Pick `dawn`, `day`, `dusk` or `night` to preview it. | `auto` |
 
-The city and neon themes also have `city`: `chicago`, `new-york`, `los-angeles`, `seattle`, `san-francisco`, `london`, `paris`, `tokyo`, `hong-kong`, `toronto` or `sydney` for the city, `halcyon` for the neon city. The city also has `clock`: `place` (the default) shows the city's own local time on the welcome card, labeled "local time", with its own sun in the sky; `mine` shows your clock, with the city's sky on your hours.
+The city and neon themes also have `city`: `chicago`, `new-york`, `los-angeles`, `seattle`, `san-francisco`, `london`, `paris`, `tokyo`, `hong-kong`, `toronto` or `sydney` for the city (there is no default, so pick one), `halcyon` for the neon city. The city also has `clock`: `place` (the default) shows the city's own local time on the welcome card, labeled "local time", with its own sun in the sky; `mine` shows your clock, with the city's sky on your hours.
 
 Christmas has two more: `takeOver` (`on` by default) shows it on December 24 and 25 by your clock, instead of whichever theme is picked in `/theme`; set it to `off` to leave it to `/theme`. `scene` (`auto` by default) follows your clock through the night, and `eve`, `visit` or `morning` preview one moment of it.
 
@@ -406,12 +406,13 @@ What does leave your machine, host by host:
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
 - Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 
-## Roadmap
+Shipped since this list started: the **Lighthouse**, the **Japanese garden**, and ten more cities for the city theme (New York, London, Tokyo, Paris, Toronto, Hong Kong, Los Angeles, Seattle, San Francisco and Sydney).
 
-- **Lighthouse** on a rocky coast, its beam sweeping the night, surf building with the real wind.
-- **Japanese garden**: sakura in spring, maples in autumn, a koi pond, snow on a stone lantern.
+Still ahead:
+
 - **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
-- **More cities** for the city theme: New York, Los Angeles, Seattle and others. Each is a data file in `plugins/city-window/hooks/cities/`; [CONTRIBUTING](CONTRIBUTING.md#add-your-city) walks through adding one.
+- **Even more cities** for the city theme. Each is a data file in `plugins/city-window/hooks/cities/`; [CONTRIBUTING](CONTRIBUTING.md#add-a-city) walks through adding one.
+- More theme ideas live in the [issues](https://github.com/Slavetomints/claude-code-themes/issues); open one or vote one up.
 
 ## Development
 
