@@ -3,24 +3,59 @@ description: Ask for a city's skyline in the city theme
 title: "City: "
 labels: ["type: city request", "theme: city"]
 body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you open this
+      options:
+        - label: I searched the [existing issues](https://github.com/Slavetomints/claude-code-themes/issues?q=is%3Aissue) and this city hasn't already been requested.
+          required: true
+        - label: I read the [Contributing guide](https://github.com/Slavetomints/claude-code-themes/blob/main/CONTRIBUTING.md).
+          required: true
+        - label: I agree to follow the [Code of Conduct](https://github.com/Slavetomints/claude-code-themes/blob/main/CODE_OF_CONDUCT.md).
+          required: true
   - type: input
     id: city
     attributes:
       label: City
-      placeholder: Seattle, Washington
+      placeholder: Seattle
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country or region
+      placeholder: USA, Washington
+    validations:
+      required: true
+  - type: dropdown
+    id: water
+    attributes:
+      label: Is water part of the view?
+      options:
+        - "Yes, a river, lake or bay is part of the skyline"
+        - "No, it's inland"
     validations:
       required: true
   - type: textarea
     id: landmarks
     attributes:
       label: Landmarks it must have
-      description: The buildings and sights that make the skyline recognizable, and anything that moves (trains, ferries, a wheel).
+      description: One per line. The towers and sights that make the skyline recognizable.
       placeholder: |
-        - Space Needle
-        - Columbia Center
-        - Ferries on Elliott Bay
+        Space Needle
+        Columbia Center
+        Mount Rainier behind the city
     validations:
       required: true
+  - type: textarea
+    id: movers
+    attributes:
+      label: What moves (optional)
+      description: One per line. Trains, ferries, a wheel, boats, planes.
+      placeholder: |
+        Ferries on Elliott Bay
+        The Great Wheel turning
   - type: textarea
     id: photos
     attributes:
@@ -28,4 +63,4 @@ body:
       description: Links to photos of the skyline from roughly the view you have in mind.
   - type: markdown
     attributes:
-      value: Want to build it yourself? [CONTRIBUTING](https://github.com/Slavetomints/claude-code-themes/blob/main/CONTRIBUTING.md#add-your-city) walks through it.
+      value: Want to build it yourself? The [Add a city](https://github.com/Slavetomints/claude-code-themes/blob/main/docs/development/add-a-city.md) guide walks through it.

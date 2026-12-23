@@ -6,6 +6,15 @@ body:
   - type: markdown
     attributes:
       value: These reports fill in the README's Compatibility table. Working setups are just as useful as broken ones.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you open this
+      options:
+        - label: I searched the [existing issues](https://github.com/Slavetomints/claude-code-themes/issues?q=is%3Aissue) and my OS and terminal aren't already reported.
+          required: true
+        - label: I agree to follow the [Code of Conduct](https://github.com/Slavetomints/claude-code-themes/blob/main/CODE_OF_CONDUCT.md).
+          required: true
   - type: input
     id: os
     attributes:
@@ -30,7 +39,7 @@ body:
     id: theme
     attributes:
       label: Theme
-      options: [Cabin, Chicago, Space Station, Halcyon, Train, Campfire, Several]
+      options: [Cabin, City, Space Station, Halcyon, Train, Campfire, Christmas, New Year, Lighthouse, Garden, Several]
     validations:
       required: true
   - type: dropdown

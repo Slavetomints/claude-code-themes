@@ -3,29 +3,68 @@ description: Suggest a new theme
 title: "Theme idea: "
 labels: ["type: theme idea"]
 body:
-  - type: input
-    id: place
+  - type: checkboxes
+    id: preflight
     attributes:
-      label: The place
-      description: Where the view looks out on, and what's on the welcome card.
+      label: Before you open this
+      options:
+        - label: I searched the [existing issues](https://github.com/Slavetomints/claude-code-themes/issues?q=is%3Aissue) and this theme hasn't already been suggested.
+          required: true
+        - label: I read the [Contributing guide](https://github.com/Slavetomints/claude-code-themes/blob/main/CONTRIBUTING.md).
+          required: true
+        - label: I agree to follow the [Code of Conduct](https://github.com/Slavetomints/claude-code-themes/blob/main/CODE_OF_CONDUCT.md).
+          required: true
+  - type: input
+    id: pitch
+    attributes:
+      label: One-line pitch
+      description: The view in a sentence.
       placeholder: A lighthouse on a rocky coast
+    validations:
+      required: true
+  - type: dropdown
+    id: setting
+    attributes:
+      label: Kind of setting
+      options:
+        - Coast or water
+        - City or town
+        - Nature or landscape
+        - Indoors
+        - Sky or space
+        - Seasonal or holiday
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: view
+    attributes:
+      label: What's in the view
+      description: One per line. The main things you'd see.
+      placeholder: |
+        A banded lighthouse on a headland
+        The sea out to the horizon
+        A beam sweeping at night
     validations:
       required: true
   - type: textarea
     id: seasons
     attributes:
       label: What changes with the season
+      description: Keep it short.
     validations:
       required: true
   - type: textarea
     id: weather
     attributes:
       label: What changes with the weather
+      description: Keep it short.
     validations:
       required: true
   - type: textarea
     id: time
     attributes:
       label: What changes with the time of day
+      description: Keep it short.
     validations:
       required: true

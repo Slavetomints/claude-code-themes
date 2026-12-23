@@ -3,36 +3,63 @@ description: Something's wrong
 labels: ["type: bug"]
 body:
   - type: checkboxes
-    id: read
+    id: preflight
     attributes:
-      label: Troubleshooting
+      label: Before you open this
       options:
+        - label: I searched the [existing issues](https://github.com/Slavetomints/claude-code-themes/issues?q=is%3Aissue) and this isn't a duplicate.
+          required: true
         - label: I read the README's [Troubleshooting](https://github.com/Slavetomints/claude-code-themes#troubleshooting) section first.
           required: true
-  - type: input
+        - label: I agree to follow the [Code of Conduct](https://github.com/Slavetomints/claude-code-themes/blob/main/CODE_OF_CONDUCT.md).
+          required: true
+  - type: dropdown
     id: theme
     attributes:
-      label: Theme and version
-      description: The version is in `/plugin`.
-      placeholder: campfire-window 1.0.0
+      label: Which theme?
+      options:
+        - Cabin
+        - City
+        - Space Station
+        - Halcyon
+        - Train
+        - Campfire
+        - Christmas
+        - New Year
+        - Lighthouse
+        - Garden
+        - Several / not sure
+    validations:
+      required: true
+  - type: input
+    id: theme-version
+    attributes:
+      label: Theme version
+      description: The version shown in `/plugin`.
+      placeholder: "1.3.0"
+    validations:
+      required: true
+  - type: input
+    id: claude-version
+    attributes:
+      label: Claude Code version
+      description: Output of `claude --version`.
+      placeholder: "2.1.0"
     validations:
       required: true
   - type: input
     id: os
     attributes:
-      label: Operating system
+      label: Operating system and version
+      placeholder: "macOS 15.2, Windows 11 24H2, Arch Linux"
     validations:
       required: true
   - type: input
     id: terminal
     attributes:
       label: Terminal and version
-    validations:
-      required: true
-  - type: input
-    id: claude
-    attributes:
-      label: claude --version
+      description: And a terminal multiplexer (tmux, Zellij) if you use one.
+      placeholder: "Alacritty 0.15, iTerm2 3.5, Windows Terminal 1.21"
     validations:
       required: true
   - type: textarea
@@ -48,6 +75,28 @@ body:
     validations:
       required: true
   - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Install ...
+        2. Set ...
+        3. Open a session / run /welcome
+        4. See ...
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output or logs
+      description: Any error text, or the welcome card as it drew. Leave out anything personal.
+      render: shell
+    validations:
+      required: false
+  - type: textarea
     id: screenshot
     attributes:
       label: Screenshot
+      description: Drag one in; it says more than words for a drawing bug.
+    validations:
+      required: false
