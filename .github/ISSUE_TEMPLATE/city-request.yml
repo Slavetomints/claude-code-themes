@@ -18,20 +18,44 @@ body:
     id: city
     attributes:
       label: City
-      placeholder: Seattle, Washington
+      placeholder: Seattle
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country or region
+      placeholder: USA, Washington
+    validations:
+      required: true
+  - type: dropdown
+    id: water
+    attributes:
+      label: Is water part of the view?
+      options:
+        - "Yes, a river, lake or bay is part of the skyline"
+        - "No, it's inland"
     validations:
       required: true
   - type: textarea
     id: landmarks
     attributes:
       label: Landmarks it must have
-      description: The buildings and sights that make the skyline recognizable, and anything that moves (trains, ferries, a wheel).
+      description: One per line. The towers and sights that make the skyline recognizable.
       placeholder: |
-        - Space Needle
-        - Columbia Center
-        - Ferries on Elliott Bay
+        Space Needle
+        Columbia Center
+        Mount Rainier behind the city
     validations:
       required: true
+  - type: textarea
+    id: movers
+    attributes:
+      label: What moves (optional)
+      description: One per line. Trains, ferries, a wheel, boats, planes.
+      placeholder: |
+        Ferries on Elliott Bay
+        The Great Wheel turning
   - type: textarea
     id: photos
     attributes:

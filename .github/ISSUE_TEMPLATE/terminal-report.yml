@@ -39,7 +39,7 @@ body:
     id: theme
     attributes:
       label: Theme
-      options: [Cabin, Chicago, Space Station, Halcyon, Train, Campfire, Several]
+      options: [Cabin, City, Space Station, Halcyon, Train, Campfire, Christmas, New Year, Lighthouse, Garden, Several]
     validations:
       required: true
   - type: dropdown
