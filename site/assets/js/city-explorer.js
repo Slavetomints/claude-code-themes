@@ -38,15 +38,17 @@
     { key: 'dusk', label: 'Dusk' },
     { key: 'night', label: 'Night' },
   ]
-  var WEATHERS = [
-    { key: 'clear', label: 'Clear' },
-    { key: 'partly', label: 'Cloudy' },
-    { key: 'rain', label: 'Rain' },
-    { key: 'thunderstorm', label: 'Storm' },
-    { key: 'snow', label: 'Snow' },
-    { key: 'fog', label: 'Fog' },
-    { key: 'windy', label: 'Windy' },
-  ]
+  // Every weather the engine can draw, read straight from its presets so the
+  // playground never falls behind the engine. Nicer labels where they help.
+  var WLABELS = {
+    clear: 'Clear', partly: 'Partly cloudy', overcast: 'Overcast', drizzle: 'Drizzle',
+    rain: 'Rain', sleet: 'Sleet', hail: 'Hail', snow: 'Snow', blizzard: 'Blizzard',
+    mix: 'Wintry mix', thunderstorm: 'Thunderstorm', fog: 'Fog', mist: 'Mist', haze: 'Haze',
+    smoke: 'Smoke', dust: 'Dust', ash: 'Ash', windy: 'Windy', tornado: 'Tornado',
+  }
+  var WEATHERS = Object.keys(E.PRESETS).map(function (k) {
+    return { key: k, label: WLABELS[k] || (k.charAt(0).toUpperCase() + k.slice(1)).replace(/-/g, ' ') }
+  })
   var SEASONS = [
     { key: 'spring', label: 'Spring' },
     { key: 'summer', label: 'Summer' },
