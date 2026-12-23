@@ -1,0 +1,31 @@
+# Add a whole theme
+
+A theme is a bigger job than [adding a city](add-a-city.md). Build it in `plugins/<theme>/` and work down this checklist; the `cabin-window` and `garden-window` plugins are good references. First make sure your machine is [set up](getting-set-up.md), and that there is an [issue](commits-and-prs.md#issues-come-first) for it.
+
+## The plugin
+
+- `.claude-plugin/plugin.json`: `version`, `displayName`, description, homepage `https://claude-themes.slavetomints.com/#<theme>`, `icon`, `network.hosts`, and any `userConfig`.
+- `hooks/hooks.json` and `hooks/register.tsx` (calls `registerTheme(on, options, SPEC)`), plus your scene file.
+- `palettes/<season>.json` for the four seasons, `tests/`, `tsconfig.json`.
+- Add the plugin's copy of the shared engine with `tools/sync-shared.sh`.
+- Add the theme's color-theme slug to `COLOR_THEMES` in `shared/theme.tsx`, then sync.
+
+## Register it everywhere
+
+- A `marketplace.json` entry with the same description as `plugin.json`.
+- Its scope in `scope-enum` in `commitlint.config.mjs` **and** in `.github/workflows/pr-title.yml` (the two lists must match).
+- A `theme:` label (its accent color) and a rule in `.github/labeler.yml`.
+
+## Previews, website and docs
+
+- A renderer in `tools/` called from `tools/preview.sh`; run it to produce `assets/<theme>/*.png`.
+- Add the theme to `tools/site-heroes.ts` (showcase, rotating hero, icon) and run `tools/site-heroes.sh`.
+- **Website**: a `site/_data/themes.yml` entry, a `site/_themes/<theme>.md` page with its gallery, the preview images copied into `site/assets/img/`, and removal from `site/_data/coming.yml` and the README roadmap if it was listed. Build the site and run htmlproofer.
+- **Docs**: `docs/<theme>.md`, and the plugin's own `README.md` (80+ words of prose, install lines, the `/theme` step, a preview by absolute URL, and a **Network** line naming every host). Running `tools/sync-site-docs.sh` renders the doc on the site.
+- Update the root [README](../../README.md): the gallery, the install table, the install-them-all loops, and the Privacy table if the theme makes new requests.
+
+## Version and changelog
+
+- Every theme shares one version. Bump all plugins' `plugin.json` versions together and add a `CHANGELOG.md` entry; `tools/check-versions.sh` checks both. (Adding a *city* does not bump the version; adding a *theme* does.)
+
+When it is ready, open a pull request following [commits and pull requests](commits-and-prs.md).

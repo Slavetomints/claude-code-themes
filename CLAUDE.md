@@ -21,7 +21,9 @@ A Claude Code plugin marketplace (`slavetomints-themes`) of pixel-art terminal t
   - `assets/<theme>/*.png`: `tools/preview.sh` (`--gallery` for the cabin's full gallery)
   - `assets/showcase/*`, `site/assets/img/rotate-*.png`, `plugins/*/.claude-plugin/icon.png`: `tools/site-heroes.sh`
   - `assets/social-preview.png`, `site/assets/img/og.png`: `node tools/social.ts` (after `tools/site-heroes.sh`)
-- Never commit `plugins/*/.claude-plugin/types/`, `tools/.build/`, `tools/.heroes/`, `tools/.social/`, `site/_site/` or `site/.jekyll-cache/` (all gitignored).
+  - `site/_docs/` and `site/assets/docs/` (the site's `/docs` section, rendered from `docs/`): `tools/sync-site-docs.sh` (gitignored; CI runs it before the site build)
+- Never commit `plugins/*/.claude-plugin/types/`, `tools/.build/`, `tools/.heroes/`, `tools/.social/`, `site/_site/`, `site/.jekyll-cache/`, `site/_docs/` or `site/assets/docs/` (all gitignored).
+- Keep the docs and the showcase current as you go. A change to what a theme draws updates `docs/<theme>.md` and regenerates the showcase GIFs (`tools/site-heroes.sh`); new or split docs live in `docs/` and render on the site automatically.
 
 ## Commands
 
@@ -51,7 +53,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 
 ## Adding a city
 
-Follow CONTRIBUTING.md "Add a city": data file in `plugins/city-window/hooks/cities/`, register in `cities/index.ts`, add the key to the `city` option in `plugin.json`, a test, previews (`assets/city-window/<key>/`). Then the website: a `site/_data/themes.yml` entry with `city` and `id`, a `site/_themes/<key>.md` page with its gallery (or the themes index links to a page that does not exist and the site build fails), and the previews copied into `site/assets/img/` (`<key>-hero/window/times/weather/card.png`). Then the docs: a README install-table row, a `docs/cities/<key>.md` page, and a row in the table in `docs/city-window.md` (the index). Build the site and run htmlproofer. Adding a city does not bump the version.
+Follow `docs/development/add-a-city.md`: data file in `plugins/city-window/hooks/cities/`, register in `cities/index.ts`, add the key to the `city` option in `plugin.json`, a test, previews (`assets/city-window/<key>/`). Then the website: a `site/_data/themes.yml` entry with `city` and `id`, a `site/_themes/<key>.md` page with its gallery (or the themes index links to a page that does not exist and the site build fails), and the previews copied into `site/assets/img/` (`<key>-hero/window/times/weather/card.png`). Then the docs: a README install-table row, a `docs/cities/<key>.md` page, and a row in the table in `docs/city-window.md` (the index). Build the site and run htmlproofer. Adding a city does not bump the version.
 
 ## Adding a theme
 

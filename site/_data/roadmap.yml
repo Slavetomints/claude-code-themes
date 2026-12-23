@@ -16,8 +16,6 @@ lanes:
   - name: Planned
     note: Scenes and cities on the build list
     items:
-      - { name: Lighthouse, issue: 8 }
-      - { name: Japanese garden, issue: 9 }
       - { name: Wrigleyville, issue: 7 }
       - { name: More cities, label: "type: city request" }
 

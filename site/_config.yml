@@ -15,3 +15,6 @@ collections:
   themes:
     output: true
     permalink: /themes/:name/
+  docs:
+    output: true
+    permalink: /docs/:path/
