@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for wanting to help. This page is a map; each answer points to a focused guide in [`docs/`](docs/), which also reads on the website at [claude-themes.slavetomints.com/docs](https://claude-themes.slavetomints.com/docs/).
+Thanks for wanting to help. This page is a map; each answer points to a focused guide in [`docs/`](docs/), which also reads on the website once this ships.
 
 Ideas you don't want to build yourself are welcome as [issues](https://github.com/Slavetomints/claude-code-themes/issues/new/choose).
 

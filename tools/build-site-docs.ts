@@ -39,7 +39,7 @@ const walk = (dir: string): string[] =>
     return statSync(p).isDirectory() ? walk(p) : p.endsWith('.md') ? [p] : []
   })
 
-const esc = (s: string) => s.replace(/"/g, '\\"')
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
 
 const rootGuideSlug = new Map(rootGuides.map((g) => [join(root, g.file), g.slug]))
 const assetsToCopy = new Set<string>()
