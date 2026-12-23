@@ -51,7 +51,11 @@ layout: default
           <button class="copy" data-copy="/plugin install {{ t.plugin }}@{{ market }}">copy</button>
         </div>
         <p class="side-line">Then pick <strong>{{ t.color }}</strong> in <code>/theme</code>{% if t.city %}, city <code>{{ t.city }}</code>{% endif %}.</p>
-        <p class="side-line"><a href="https://github.com/{{ repo }}/blob/main/docs/{{ t.plugin }}.md">Read the docs →</a></p>
+        {%- if t.city %}
+        <p class="side-line"><a href="{{ '/docs/cities/' | append: t.city | append: '/' | relative_url }}">Read the docs →</a></p>
+        {%- else %}
+        <p class="side-line"><a href="{{ '/docs/' | append: t.plugin | append: '/' | relative_url }}">Read the docs →</a></p>
+        {%- endif %}
       </div>
       {%- if t.points %}
       <div class="side-card">

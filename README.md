@@ -411,7 +411,7 @@ Shipped since this list started: the **Lighthouse**, the **Japanese garden**, an
 Still ahead:
 
 - **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
-- **Even more cities** for the city theme. Each is a data file in `plugins/city-window/hooks/cities/`; [CONTRIBUTING](CONTRIBUTING.md#add-a-city) walks through adding one.
+- **Even more cities** for the city theme. Each is a data file in `plugins/city-window/hooks/cities/`; [the add-a-city guide](docs/development/add-a-city.md) walks through adding one.
 - More theme ideas live in the [issues](https://github.com/Slavetomints/claude-code-themes/issues); open one or vote one up.
 
 ## Development

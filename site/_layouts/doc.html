@@ -1,0 +1,14 @@
+---
+layout: default
+---
+<div class="wrap docs-grid">
+  {% include docs-nav.html %}
+
+  <article class="docs-main post-body reveal">
+    <nav class="post-crumb"><a href="{{ '/docs/' | relative_url }}">Docs</a> &middot; {{ page.doc_group_label }}</nav>
+    <h1 class="docs-h1">{{ page.title }}</h1>
+    {{ content }}
+    <p class="docs-source"><a href="https://github.com/{{ site.repo }}/blob/main/{{ page.source }}">Edit this page on GitHub</a></p>
+  </article>
+</div>
+<script src="{{ '/assets/js/docs-search.js' | relative_url }}" defer></script>
