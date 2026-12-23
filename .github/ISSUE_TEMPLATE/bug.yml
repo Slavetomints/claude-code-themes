@@ -3,11 +3,15 @@ description: Something's wrong
 labels: ["type: bug"]
 body:
   - type: checkboxes
-    id: read
+    id: preflight
     attributes:
-      label: Troubleshooting
+      label: Before you open this
       options:
+        - label: I searched the [existing issues](https://github.com/Slavetomints/claude-code-themes/issues?q=is%3Aissue) and this isn't a duplicate.
+          required: true
         - label: I read the README's [Troubleshooting](https://github.com/Slavetomints/claude-code-themes#troubleshooting) section first.
+          required: true
+        - label: I agree to follow the [Code of Conduct](https://github.com/Slavetomints/claude-code-themes/blob/main/CODE_OF_CONDUCT.md).
           required: true
   - type: input
     id: theme

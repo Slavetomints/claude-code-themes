@@ -1,4 +1,7 @@
-blank_issues_enabled: true
+# Blank issues are off so every report goes through a form and its preflight checks
+# (search for duplicates, Code of Conduct). The Feature request form has a "Something
+# else" catch-all. Flip to true to allow blank issues again.
+blank_issues_enabled: false
 contact_links:
   - name: Troubleshooting
     url: https://github.com/Slavetomints/claude-code-themes#troubleshooting

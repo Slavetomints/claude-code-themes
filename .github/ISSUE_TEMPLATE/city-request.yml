@@ -3,6 +3,17 @@ description: Ask for a city's skyline in the city theme
 title: "City: "
 labels: ["type: city request", "theme: city"]
 body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you open this
+      options:
+        - label: I searched the [existing issues](https://github.com/Slavetomints/claude-code-themes/issues?q=is%3Aissue) and this city hasn't already been requested.
+          required: true
+        - label: I read the [Contributing guide](https://github.com/Slavetomints/claude-code-themes/blob/main/CONTRIBUTING.md).
+          required: true
+        - label: I agree to follow the [Code of Conduct](https://github.com/Slavetomints/claude-code-themes/blob/main/CODE_OF_CONDUCT.md).
+          required: true
   - type: input
     id: city
     attributes:
@@ -28,4 +39,4 @@ body:
       description: Links to photos of the skyline from roughly the view you have in mind.
   - type: markdown
     attributes:
-      value: Want to build it yourself? [CONTRIBUTING](https://github.com/Slavetomints/claude-code-themes/blob/main/CONTRIBUTING.md#add-your-city) walks through it.
+      value: Want to build it yourself? The [Add a city](https://github.com/Slavetomints/claude-code-themes/blob/main/docs/development/add-a-city.md) guide walks through it.
