@@ -35,11 +35,13 @@ import { makeRoom, stepRoom, paintRoom, roomCells } from './room'
 import { CLEAR, PRESETS } from './shared/conditions'
 import { rng } from './shared/pixels'
 const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
 ;(globalThis as Record<string, unknown>).ThemeEngine = {
   name: 'Christmas', columns: COLS, rows: ROWS,
   controls: [
     { key: 'stage', label: 'The night', values: [{ v: 'eve', label: 'Eve' }, { v: 'visit', label: 'Midnight' }, { v: 'morning', label: 'Morning' }] },
-    { key: 'weather', label: 'Weather', values: [{ v: 'snow', label: 'Snow' }, { v: 'clear', label: 'Clear' }, { v: 'overcast', label: 'Overcast' }] },
+    { key: 'weather', label: 'Weather', values: weather },
   ],
   defaults: { stage: 'eve', weather: 'snow' },
   make(state: Record<string, string>) {
@@ -58,11 +60,13 @@ import { makeScene, stepScene, paintScene, sceneCells } from './skyline'
 import { CLEAR, PRESETS } from './shared/conditions'
 import { rng } from './shared/pixels'
 const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
 ;(globalThis as Record<string, unknown>).ThemeEngine = {
   name: 'New Year', columns: COLS, rows: ROWS,
   controls: [
     { key: 'stage', label: 'Midnight', values: [{ v: 'eve', label: 'Before' }, { v: 'countdown', label: 'Countdown' }, { v: 'midnight', label: 'Midnight' }, { v: 'after', label: 'After' }] },
-    { key: 'weather', label: 'Weather', values: [{ v: 'clear', label: 'Clear' }, { v: 'snow', label: 'Snow' }, { v: 'overcast', label: 'Overcast' }] },
+    { key: 'weather', label: 'Weather', values: weather },
   ],
   defaults: { stage: 'countdown', weather: 'clear' },
   make(state: Record<string, string>) {
