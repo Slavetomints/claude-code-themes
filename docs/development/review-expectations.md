@@ -18,7 +18,7 @@ A PR to `main` must pass all of these before it can merge. You can push fixes af
 
 ## What a maintainer checks by hand
 
-- **It links an issue.** See [Issues come first](../../CONTRIBUTING.md#issues-come-first).
+- **It links an issue.** See [Issues come first](commits-and-prs.md#issues-come-first).
 - **Screenshots.** A PR that changes what a theme draws embeds the regenerated previews in its description, so the visual change is reviewable without building. A new theme or city shows its full preview set.
 - **The art reads.** Landmarks are recognizable and at sensible relative heights; water isn't forced where a river or bay isn't a defining feature; the scene works across the four seasons, the times of day and the weathers, and at night.
 - **The shared engine stays shared.** Changes to the engine are made in `shared/` at the root and synced, never edited in a plugin's copy.

@@ -1,0 +1,35 @@
+<aside class="docs-side">
+  <form class="docs-search-wrap" role="search" onsubmit="return false">
+    <input class="docs-search" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
+  </form>
+  <p class="docs-side-empty" hidden>No matches.</p>
+  <nav class="docs-nav">
+    <a class="docs-side-home" href="{{ '/docs/' | relative_url }}">All docs</a>
+    {% assign order = "install,themes,guides" | split: "," %}
+    {% assign labels = "Install,Themes,Contributing" | split: "," %}
+    {% assign cities = site.docs | where: "doc_group", "cities" | sort: "title" %}
+    {% for i in (0..2) %}
+      {% assign gkey = order[i] %}
+      {% assign items = site.docs | where: "doc_group", gkey | sort: "title" %}
+      {% if items.size > 0 %}
+      <div class="docs-side-sec">
+        <p class="docs-side-group">{{ labels[i] }}</p>
+        <ul class="docs-side-list">
+          {% for d in items %}
+          <li>
+            <a href="{{ d.url | relative_url }}"{% if d.url == page.url %} class="here"{% endif %}>{{ d.title }}</a>
+            {% if d.slug == 'city-window' %}
+            <ul class="docs-side-list docs-side-sub">
+              {% for c in cities %}
+              <li><a href="{{ c.url | relative_url }}"{% if c.url == page.url %} class="here"{% endif %}>{{ c.title }}</a></li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </nav>
+</aside>
