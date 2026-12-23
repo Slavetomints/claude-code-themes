@@ -8,7 +8,7 @@ oOfoOofOo = "oOfoOofOo"
 extend-exclude = [
   "plugins/*/hooks/stars.ts",
   "plugins/*/hooks/land.ts",
-  "site/assets/js/city-engine.js",
+  "site/assets/js/*-engine.js",
   "site/Gemfile.lock",
   "package-lock.json",
   "*.png",

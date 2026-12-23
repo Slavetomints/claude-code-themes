@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: newyear-window
+playground: true
 title: New Year
 gallery_kicker: Midnight
 gallery_title: "Counting down to the fireworks."
