@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: lighthouse-window
+playground: true
 title: Lighthouse
 gallery_kicker: Through the year
 gallery_title: "Every sea, every sky."

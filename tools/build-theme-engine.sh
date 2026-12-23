@@ -79,6 +79,199 @@ const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
 }
 TS
     ;;
+  cabin-window)
+    cat > "$entry" <<'TS'
+import { makeScene, step, paint, sceneCells } from './scene'
+import { CLEAR, PRESETS } from './shared/conditions'
+import { rng } from './shared/pixels'
+const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Cabin', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { season: 'winter', time: 'night', weather: 'snow' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
+    const s = makeScene(COLS, ROWS, 1, state.season, cond)
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) step(s, rand)
+    return { columns: COLS, rows: ROWS, step: () => step(s, rand), cells: () => sceneCells(s, paint(s)) }
+  },
+}
+TS
+    ;;
+  lighthouse-window)
+    cat > "$entry" <<'TS'
+import { makeScene, stepScene, paintScene, sceneCells } from './lighthouse'
+import { CLEAR, PRESETS } from './shared/conditions'
+import { rng } from './shared/pixels'
+const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Lighthouse', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { season: 'summer', time: 'night', weather: 'clear' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
+    const s = makeScene('view', COLS, ROWS, state.season, cond)
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepScene(s, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepScene(s, rand), cells: () => sceneCells(s, paintScene(s)) }
+  },
+}
+TS
+    ;;
+  garden-window)
+    cat > "$entry" <<'TS'
+import { makeScene, stepScene, paintScene, sceneCells } from './garden'
+import { CLEAR, PRESETS } from './shared/conditions'
+import { rng } from './shared/pixels'
+const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Garden', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { season: 'spring', time: 'day', weather: 'clear' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
+    const s = makeScene('view', COLS, ROWS, state.season, cond)
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepScene(s, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepScene(s, rand), cells: () => sceneCells(s, paintScene(s)) }
+  },
+}
+TS
+    ;;
+  train-window)
+    cat > "$entry" <<'TS'
+import { makeCarriage, stepCarriage, paintCarriage, carriageCells } from './carriage'
+import { CLEAR, PRESETS } from './shared/conditions'
+import { rng } from './shared/pixels'
+const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Train', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { season: 'autumn', time: 'day', weather: 'clear' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
+    const c = makeCarriage(COLS, ROWS, state.season, cond)
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepCarriage(c, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepCarriage(c, rand), cells: () => carriageCells(c, paintCarriage(c)) }
+  },
+}
+TS
+    ;;
+  campfire-window)
+    cat > "$entry" <<'TS'
+import { makeCamp, stepCamp, paintCamp, campCells } from './camp'
+import { CLEAR, PRESETS } from './shared/conditions'
+import { rng } from './shared/pixels'
+const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Campfire', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { season: 'summer', time: 'night', weather: 'clear' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
+    const c = makeCamp('view', COLS, ROWS, state.season, cond, {})
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepCamp(c, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepCamp(c, rand), cells: () => campCells(c, paintCamp(c)) }
+  },
+}
+TS
+    ;;
+  neon-window)
+    cat > "$entry" <<'TS'
+import { makeSkyline, stepSkyline, paintSkyline, skylineCells } from './shared/skyline'
+import { CLEAR, PRESETS } from './shared/conditions'
+import { rng } from './shared/pixels'
+import { HALCYON } from './cities/halcyon'
+const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Halcyon', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { season: 'summer', time: 'night', weather: 'clear' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
+    const s = makeSkyline(HALCYON, COLS, ROWS, state.season, cond)
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepSkyline(s, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepSkyline(s, rand), cells: () => skylineCells(s, paintSkyline(s)) }
+  },
+}
+TS
+    ;;
+  space-window)
+    cat > "$entry" <<'TS'
+import { makeCupola, stepCupola, paintCupola, cupolaCells } from './cupola'
+import { CLEAR, PRESETS } from './shared/conditions'
+import { rng } from './shared/pixels'
+const COLS = 120, ROWS = 13
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Space Station', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'weather', label: 'Weather below', values: weather },
+  ],
+  defaults: { weather: 'partly' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}) }
+    const c = makeCupola(COLS, ROWS, cond)
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepCupola(c, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepCupola(c, rand), cells: () => cupolaCells(c, paintCupola(c)) }
+  },
+}
+TS
+    ;;
   *)
     echo "no web entry defined for $plugin yet" >&2; exit 2 ;;
 esac

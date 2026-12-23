@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: train-window
+playground: true
 title: Train
 gallery_kicker: The journey
 gallery_title: "Country rolling past."

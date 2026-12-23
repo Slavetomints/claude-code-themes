@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: campfire-window
+playground: true
 title: Campfire
 gallery_kicker: The night sky
 gallery_title: "The real sky over your camp."

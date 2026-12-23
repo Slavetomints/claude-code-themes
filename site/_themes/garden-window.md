@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: garden-window
+playground: true
 title: Garden
 gallery_kicker: Through the year
 gallery_title: "Every season in the garden."
