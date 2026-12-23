@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: christmas-window
+playground: true
 title: Christmas
 gallery_kicker: The night
 gallery_title: "Christmas Eve, by your own clock."

@@ -26,6 +26,11 @@ layout: default
       <div class="post-banner"><img src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} window above the prompt"></div>
     </div>
     <p class="cx-note reveal">Live, drawn by the real engine in your browser. Pick the time, weather and season.</p>
+    {%- elsif page.playground %}
+    <div class="theme-explorer reveal">
+      <div class="post-banner"><img src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} window above the prompt"></div>
+    </div>
+    <p class="cx-note reveal">Live, drawn by the real engine in your browser.</p>
     {%- else %}
     <div class="post-banner reveal">
       <img src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} window above the prompt">
@@ -92,4 +97,7 @@ layout: default
 {%- if t.plugin == 'city-window' %}
 <script src="{{ '/assets/js/city-engine.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/city-explorer.js' | relative_url }}" defer></script>
+{%- elsif page.playground %}
+<script src="{{ '/assets/js/' | append: page.key | append: '-engine.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/theme-explorer.js' | relative_url }}" defer></script>
 {%- endif %}
