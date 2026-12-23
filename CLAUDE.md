@@ -65,6 +65,7 @@ Follow `docs/development/add-a-city.md`: data file in `plugins/city-window/hooks
 - `docs/<theme>.md`, previews (a renderer in `tools/` called from `tools/preview.sh`), the showcase and icon in `tools/site-heroes.ts`.
 - README: the themes gallery, the install table, the install-them-all loops (bash and PowerShell), the Privacy table if it makes new requests.
 - The website: a `site/_data/themes.yml` entry, a `site/_themes/<theme>.md` page with its gallery (a theme in `themes.yml` without a page breaks the site build), the previews copied into `site/assets/img/`, and removal from `site/_data/coming.yml` and the README roadmap if it was there. Build the site and run htmlproofer.
+- The live playground: an entry in `tools/build-theme-engine.sh` (its scene mapped into `window.ThemeEngine` with fitting controls), the built `site/assets/js/<theme>-engine.js` bundle, and `playground: true` in its `site/_themes/<theme>.md` page. The city theme uses its own `tools/build-city-engine.sh` and `city-explorer.js` instead.
 - A CHANGELOG entry (adding a theme bumps every plugin's version together).
 - Its scope in `scope-enum` in `commitlint.config.mjs` and in `.github/workflows/pr-title.yml` (the two lists must match).
 

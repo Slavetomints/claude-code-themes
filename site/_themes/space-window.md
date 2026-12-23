@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: space-window
+playground: true
 title: Space Station
 gallery_kicker: What you see
 gallery_title: "Wherever the station is."

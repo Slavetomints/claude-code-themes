@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: neon-window
+playground: true
 title: Halcyon
 gallery_kicker: The city
 gallery_title: "Neon, rain and smog."

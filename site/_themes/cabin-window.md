@@ -1,6 +1,7 @@
 ---
 layout: theme
 key: cabin-window
+playground: true
 title: Cabin
 gallery:
   - { img: cabin-window.png, cap: "The lake through the four seasons, frozen over in winter." }
