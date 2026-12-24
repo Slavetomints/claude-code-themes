@@ -17,7 +17,7 @@ Sources: [submit a plugin](https://claude.com/docs/plugins/submit.md), [publish 
   - under 512 files, and no non-image file over 256 KiB
   - no binaries but the icon
   - a repository under 50 MiB archived
-- Each README names every host it calls (**Network**), and its **What it runs, reads, writes and sends** section lists every hook, program, file, stored value and request. The directory's scan can't follow the shared engine's helpers, so it asks the README to say each of these; without the section, those findings refuse the version.
+- Each README names every host it calls (**Network**), and its **What it runs, reads, writes and sends** section lists every hook, program, file, stored value and request. The scan still reports these as findings that refuse the version, since it can't confirm them from code; the section is what the appeal points the reviewer to (see [Expected findings and the appeal](#expected-findings-and-the-appeal)).
 
 ## Submitting one theme
 
@@ -25,7 +25,7 @@ At [claude.ai/directory/manage](https://claude.ai/directory/manage):
 
 1. **Submit new**, then **Plugin bundle**.
 2. **Repository:** `Slavetomints/claude-code-themes`. **Plugin path:** `plugins/<theme>`, from the table below. **Branch or tag:** the plugin's release tag, like `campfire-window--v1.4.0`. Don't leave it empty: an empty field follows `main`, so every merge, including the ones that land without your review, would reach directory users.
-3. **Validate.** Fix anything blocking, merge, and validate again.
+3. **Validate.** Expect the findings under [Expected findings and the appeal](#expected-findings-and-the-appeal) and nothing else. Anything new: fix it, merge, release, and validate again.
 4. **Listing details** come from the plugin's `plugin.json` and README. Check them.
 5. **Data handling:** the answers are below.
 6. **Compliance:** your contact email, and the four acknowledgements. Those are you agreeing to Anthropic's directory terms, so tick them yourself.
@@ -62,10 +62,54 @@ The same for every theme, adjusted for what the table says it sends.
 - **How long is data kept?** On your machine, the plugin keeps only the latest weather and the nearest station, each replaced on the next refresh. It keeps nothing anywhere else. The weather services' own logs follow their policies.
 - **Is it intended for people under 18?** No, it isn't directed at them. It's a decoration for a developer tool.
 
+## Expected findings and the appeal
+
+Validation of every theme (checked on Starlit Camp at 1807121) shows these, and nothing more. They are known and planned for.
+
+**Blocking: 3, all lifted by Verified status.** Mods, their `.ts`/`.tsx` source, and the `network` field in `plugin.json` are accepted only from Verified organizations. Once Verified, they stop blocking (`network` stays as a warning).
+
+**Will be refused: 8, kept on purpose and appealed.** The scan can't confirm these from code, so it refuses the version until a reviewer agrees. Each is covered in the plugin README's **What it runs, reads, writes and sends** section.
+
+| Finding | Why it stays |
+| --- | --- |
+| Writes a settings file; write the path as fixed text | The color theme goes to `~/.claude/themes/<slug>.json`, the folder `/theme` lists themes from. The path holds the home folder, so it can't be fixed text. Without it the theme can't be picked and its colors can't follow the season. |
+| Says what it sends and where (two of these) | The weather requests. The scan's only answer for them is the README. |
+| Write each address as one fixed https address, or name the hosts | The live-feed fetch, used only by Space Station. Writing Space's hosts into the shared module would make every other theme look like it calls hosts it doesn't declare. |
+| Says which programs it runs and why | `date +%z` and `git status`, for the info box's clock and the branch, `*` and ↑↓ marks. Kept by choice: without `git status` the card loses the dirty mark and the arrows. |
+| Runs only fixed commands | Both commands are already fixed text in the call; the scan reports it anyway. |
+| Write the whole command as fixed text | The same two commands. |
+| A `command.run` hook must return `next(e)` unchanged | `/welcome` answers its own command with `{ text }`, the way the API's documentation says to serve a command a mod registers. It matches only `{ command: 'welcome' }`, and passes the command on when another theme is showing. |
+
+The 2 warnings (`icon` is read only by the directory; `network` is unknown to Claude Code) need nothing.
+
+### Appealing
+
+The portal lets you submit with these findings. The scan then refuses the version, and you appeal it:
+
+1. Open the plugin from **Submissions**, select **Appeal this decision**, paste the statement below, and select **Send appeal**. Replies show on the appeal's case page.
+2. A member who can edit the plugin can appeal each decision once, by the deadline the plugin's page shows.
+3. **Appeal before you change anything.** A new commit replaces the version, and its appeal no longer applies.
+4. **Every release needs its own appeal**, for each theme, since each release is a new version. Eleven per release. The statement is the same each time.
+5. If the page offers no appeal, write to `directory@anthropic.com`.
+
+The statement (the same for every theme; the README it points to is each theme's own):
+
+```
+Each refused finding is disclosed in this plugin's README, under "What it runs, reads, writes and sends":
+
+- Settings file: it writes one file, its terminal color theme at ~/.claude/themes/<slug>.json, which Claude Code's /theme lists. The path holds the user's home folder, so it can't be fixed text. It rewrites the file only when its contents change, and writes nothing else.
+- What it sends and where, and its hosts: only to the https hosts in plugin.json network.hosts, listed in the README with what each request carries and how often. Requests carry the User-Agent "claude-code-themes (a Claude Code plugin)" and nothing that identifies the user. The one fetch whose address isn't fixed text is the live-feed fetch that only the Space Station theme uses; every other theme lists no live feeds, so it never runs.
+- Programs: two fixed commands, written as fixed text at the call, each with a 5-second limit: `date +%z` (the time zone, for the clock) and `git status --porcelain=v1 --branch` in the current repository (the branch and changes in the info box). Their output stays on the machine.
+- command.run: the hook matches only the plugin's own `/welcome` command, registered with $.command.register, and answers it with { text } as the API documentation describes. It passes /welcome on with next(e) when another theme is showing, and never sees another command.
+
+The source is readable TypeScript, every engine call is in hooks/shared/register.tsx, and CI runs strict and directory-profile validation on every change.
+```
+
 ## After approval
 
 - Merges to `main` don't reach the directory. Only a release does.
 - On each release, after `release.yml` adds the new `<plugin>--v<version>` tags, change each listing's tag on its **Settings** tab, then **Check for new commits**. That's eleven edits a release, and it's the gate that keeps unreviewed work out.
 - Raise `version` with every release, as `tools/check-versions.sh` already requires. Keep publishing manual, so each passing version also waits for your publish.
+- Each release's new versions are refused again until appealed: send the [appeal](#appealing) for each theme once its new tag is in.
 - A plugin's repository and folder can't change after submission. Renaming a theme's folder means a new submission.
 - A new theme, once it merges, gets its own submission following this page.
