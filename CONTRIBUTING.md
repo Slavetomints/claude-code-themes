@@ -13,6 +13,7 @@ Ideas you don't want to build yourself are welcome as [issues](https://github.co
 - **Change something every theme shares**: [changing the shared engine](docs/development/shared-engine.md).
 - **Understand how the project is put together**: [how it fits together](docs/development/architecture.md).
 - **Write code that reads like the rest**: the [code standards](docs/development/code-standards.md).
+- **Look up a word** (cell, spec, conditions, drift, takeover): the [glossary](docs/development/glossary.md).
 
 ## Finding something to work on
 

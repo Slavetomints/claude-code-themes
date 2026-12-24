@@ -1,6 +1,6 @@
 # How it fits together
 
-The shape of the project, so you know where each piece lives before you change one.
+The shape of the project, so you know where each piece lives before you change one. The [glossary](glossary.md) defines its words (view, card, spec, cell, conditions and the rest).
 
 - **The marketplace** (`.claude-plugin/marketplace.json`) lists one plugin per theme.
 - **Each theme is a plugin** in `plugins/<theme>/`. Its own code is `hooks/spec.tsx`, which exports `specFor`: the theme's drawings, colors and place, and no calls on the engine. The drawing lives in a scene file next to it (for example `hooks/garden.ts`). The module Claude Code loads is the shared one, `hooks/shared/register.tsx` (its `hooks/hooks.json` names it), which imports the spec.
