@@ -27,6 +27,19 @@ test('rain stops play: the tarp goes on and the players come off', async () => {
   expect(delay.players.length).toBe(0)
 })
 
+test('anything that falls stops play, not only rain; nothing does out of season', async () => {
+  for (const [name, preset] of Object.entries(PRESETS)) {
+    const falls = (preset.precip ?? 'none') !== 'none' || preset.lightning === 'near'
+    const box = makeBox(120, 12, 'summer', { ...CLEAR, ...preset, phase: 'day' }, { now: JULY })
+    expect({ name, isDelay: box.isDelay }).toEqual({ name, isDelay: falls })
+    const winter = makeBox(120, 12, 'winter', { ...CLEAR, ...preset, phase: 'day' }, { now: JANUARY })
+    expect({ name, isDelay: winter.isDelay }).toEqual({ name, isDelay: false })
+  }
+  for (const name of ['sleet', 'hail', 'mix', 'snow', 'heavy-snow', 'blizzard', 'freezing-rain', 'drizzle']) {
+    expect(makeBox(120, 12, 'summer', { ...CLEAR, ...PRESETS[name], phase: 'day' }, { now: JULY }).isDelay).toBe(true)
+  }
+})
+
 test('the pitcher throws: frames change while a game is on', async () => {
   const b = makeBox(120, 12, 'summer', { ...CLEAR, phase: 'night' }, { now: JULY })
   const rand = rng(1)
@@ -35,6 +48,23 @@ test('the pitcher throws: frames change while a game is on', async () => {
     return paintBox(b).join(',')
   })
   expect(new Set(frames).size > 1).toBe(true)
+})
+
+test('the card has its entrance gates under the banner: open and lit on a game night, shut off-season', async () => {
+  for (const columns of [60, 100, 130, 240]) {
+    const rows = Math.max(16, Math.min(26, Math.round(columns / 7)))
+    const night = makeMarquee(columns, rows, 'summer', { ...CLEAR, phase: 'night' }, { title: 'WRIGLEYVILLE', now: JULY })
+    // Tall enough to read as doors: at least a cell of the terminal.
+    expect(night.gates.bottom - night.gates.top + 1).toBeGreaterThanOrEqual(4)
+    const lit = (m: typeof night) => {
+      let n = 0
+      for (let y = m.gates.top; y <= m.gates.bottom; y++) for (let x = 0; x < m.w; x++) n += m.glowing[y * m.w + x]!
+      return n
+    }
+    expect(lit(night)).toBeGreaterThan(0)
+    const winter = makeMarquee(columns, rows, 'winter', { ...CLEAR, phase: 'night' }, { title: 'WRIGLEYVILLE', now: JANUARY })
+    expect(lit(winter)).toBe(0)
+  }
 })
 
 test('the marquee carries the title on its message board, from a narrow card to a wide one', async () => {
