@@ -46,3 +46,20 @@ test('it takes a title set on another theme of the collection', async () => {
   const s = { pluginConfigs: { 'campfire-window@slavetomints-themes': { options: { title: 'MINTS' } } } }
   expect(sharedOption(s, 'garden-window', 'title')).toBe('MINTS')
 })
+
+// The koi stay in the water (#104): head to tail, every fish keeps inside its row of the pond.
+test('the koi never swim out through the bank', async () => {
+  for (const kind of ['view', 'card'] as const) {
+    const r = makeScene(kind, 120, kind === 'card' ? 17 : 10, 'summer', { ...CLEAR, phase: 'day' }, {})
+    for (let t = 0; t < 600; t++) {
+      stepScene(r, () => 0.5)
+      if (t < 60) continue
+      for (const k of r.koi) {
+        const row = r.pondRows[Math.round(k.y)]
+        expect(row !== undefined).toBe(true)
+        const tail = k.x - k.dir * (k.len + Math.max(3, Math.round(k.len * 0.45)))
+        expect(Math.min(k.x, tail) >= row![0] - 1 && Math.max(k.x, tail) <= row![1] + 1).toBe(true)
+      }
+    }
+  }
+})
