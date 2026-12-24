@@ -17,7 +17,7 @@ Sydney** twists up beside the water, and the **CBD** banks fill the core. Down o
 harbour, the white sail-shells of the **Opera House** sit on their point with the
 steel arch of the **Harbour Bridge** rising behind them.
 
-### South of the equator
+## South of the equator
 
 Sydney's seasons run opposite yours: it is high summer there at Christmas and the
 depth of winter in July, and the scene follows its own hemisphere, not yours. Boats

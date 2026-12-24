@@ -22,7 +22,7 @@ A **maple** stands over it all and marks the year: it **blossoms in spring**,
 **koi pond** ripples, crossed by the **arched red bridge**, with a **stone lantern**
 on the far bank.
 
-### The weather over the garden
+## The weather over the garden
 
 The pond **ripples in the rain**, snow caps the lantern and the bridge in winter,
 and at night the **lantern is lit**. Set your town once and the weather over the

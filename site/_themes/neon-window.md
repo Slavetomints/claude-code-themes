@@ -23,7 +23,7 @@ billboards**, **sky-bridges** between the towers, **flying cars** in their lanes
 a **megastructure**, a **holographic jellyfish** drifting past and an **airship**
 crossing it.
 
-### Weather it was made for
+## Weather it was made for
 
 Rain is where it shines: the wet streets and glass catch all that neon and double it.
 By day the city goes **grey and smoggy**, the glow dialed down to just the billboards
