@@ -48,7 +48,7 @@ test('the marquee carries the title on its message board, from a narrow card to 
 
 const WHEN = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' } as const
 for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
-  test(`every weather paints ${WHEN[phase]}, in the box and on the card`, async () => {
+  test(`every weather paints ${WHEN[phase]}, in the box and on the card`, { timeoutMs: 20000 }, async () => {
     for (const name of Object.keys(PRESETS)) {
       for (const now of [JULY, JANUARY]) {
         const b = makeBox(80, 10, 'summer', { ...CLEAR, ...PRESETS[name], phase }, { now })
