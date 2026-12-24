@@ -81,6 +81,10 @@ Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, questi
 
 Git tags: `v<version>` for a release (it triggers `release.yml`), and `<plugin>--v<version>` for each plugin, which the release workflow adds with `claude plugin tag`. No other tags.
 
+## Issues
+
+Every issue follows its form in `.github/ISSUE_TEMPLATE/` (theme idea, city request, bug, feature request, terminal report), including ones filed with `gh issue create`, which skips the forms. The body uses the form's field labels as `### <label>` sections in order, its preflight boxes ticked (`- [X] ...`), its dropdowns answered with one of their options, and the form's title prefix (`Theme idea: `, `Feature: `) and labels. Anything extra, like a starting point or a done-when checklist, goes in a section after the form's own. CI, tooling and docs work uses the feature request form.
+
 ## Privacy
 
 No keys, accounts, analytics or tracking. Any new network request gets named in the root README's Privacy table, that plugin's README Network line, and its `network.hosts`. User-Agent: `claude-code-themes (a Claude Code plugin)`.
