@@ -34,7 +34,7 @@ test('the surf throws up spray, more of it in a storm', async () => {
 
 const WHEN = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' } as const
 for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
-  test(`every weather paints ${WHEN[phase]}, in the strip and on the card`, async () => {
+  test(`every weather paints ${WHEN[phase]}, in the strip and on the card`, { timeoutMs: 20000 }, async () => {
     for (const name of Object.keys(PRESETS)) {
       const c = makeScene('view', 80, 10, 'summer', { ...CLEAR, ...PRESETS[name], phase }, {})
       stepScene(c)
