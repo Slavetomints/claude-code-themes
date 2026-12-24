@@ -80,7 +80,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org): `typ
 
 ## Labels and tags
 
-Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, question, dependencies, city request, theme idea, terminal report), `theme:` (one per built theme: cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden, wrigleyville), `area:` (shared engine, site, tools, ci, accessibility) and `status:` (duplicate, invalid, wontfix, in progress, blocked), and `size:` (xs, s, m, l, xl; set by `size.yml`). `good first issue` and `help wanted` keep GitHub's names. A new theme gets a `theme:` label in its accent color and a rule in `.github/labeler.yml`.
+Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, question, dependencies, city request, theme idea, terminal report), `theme:` (one per built theme: cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden, wrigleyville), `area:` (shared engine, site, tools, ci, accessibility) and `status:` (needs triage, accepting prs, claimed, in progress, awaiting response, needs reproduction, blocked, stale, no linked issue, duplicate, invalid, wontfix; every open issue has one, and the forms add `needs triage`), and `size:` (xs, s, m, l, xl; set by `size.yml`). `good first issue` and `help wanted` keep GitHub's names. A new theme gets a `theme:` label in its accent color and a rule in `.github/labeler.yml`.
 
 Git tags: `v<version>` for a release (it triggers `release.yml`), and `<plugin>--v<version>` for each plugin, which the release workflow adds with `claude plugin tag`. No other tags.
 
