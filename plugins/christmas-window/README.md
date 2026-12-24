@@ -2,7 +2,7 @@
 
 A living room on Christmas Eve above your Claude Code prompt in the terminal, and the whole room on the welcome card: a tree with twinkling lights and a star, a fire crackling under a mantel hung with stockings, milk and cookies on a side table, and a wall clock showing the real time.
 
-The night follows your own clock. Before midnight on Christmas Eve the stockings hang empty and the cookies wait. Around midnight Santa's sleigh crosses the window. From midnight on, the stockings are full, there are presents under the tree and the cookies are half eaten. The window shows your real weather and the neighbors' lights, and a Christmas south of the equator looks like summer outside.
+The night follows your own clock. Before midnight on Christmas Eve the stockings hang empty and the cookies wait. Around midnight the view goes up on the roof, where Santa stands in the chimney and his sleigh and reindeer wait on the snow. From midnight on, the stockings are full, there are presents under the tree and the cookies are half eaten. The window shows your real weather and the neighbors' lights, and a Christmas south of the equator looks like summer outside.
 
 On December 24 and 25 it takes over from whichever theme is showing; set `takeOver` to `off` to leave it to `/theme`. Any other day, pick **Christmas** in `/theme`. The `scene` option previews the eve, the visit or the morning.
 

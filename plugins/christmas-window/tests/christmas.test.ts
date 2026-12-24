@@ -52,6 +52,27 @@ test('it keeps its own greeting instead of a title set on another theme', async 
   expect(sharedOption(own, 'christmas-window', 'title', true)).toBe('HO HO HO')
 })
 
+// At midnight the view goes up on the roof: Santa in the chimney, the sleigh and the reindeer.
+test('during the visit the strip and the card are up on the roof, Santa waving', async () => {
+  for (const [kind, rows] of [['view', 10], ['card', 17]] as const) {
+    const r = makeRoom(kind, 120, rows, 'winter', { ...CLEAR, phase: 'night' }, { scene: 'visit', title: 'MERRY CHRISTMAS' })
+    expect(r.roof !== undefined).toBe(true)
+    const rand = rng(3)
+    const frames = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(() => {
+      stepRoom(r, rand)
+      return paintRoom(r).join(',')
+    })
+    expect(new Set(frames).size > 1).toBe(true)
+    for (const name of Object.keys(PRESETS)) {
+      const w = makeRoom(kind, 120, rows, 'winter', { ...CLEAR, ...PRESETS[name], phase: 'night' }, { scene: 'visit' })
+      stepRoom(w, rand)
+      expect(paintRoom(w).length).toBe(w.w * w.h)
+    }
+  }
+  const morning = makeRoom('view', 120, 10, 'winter', { ...CLEAR, phase: 'night' }, { scene: 'morning' })
+  expect(morning.roof).toBe(undefined)
+})
+
 // Heavy snow used to fill the small window with white noise (#97); it should read as more
 // snow than a light fall, without blanking the glass.
 test('heavy snow falls thicker past the window without whiting it out', async () => {

@@ -249,10 +249,10 @@
   tagline: A living room on Christmas Eve, waiting for Santa.
   hero: christmas-hero.png
   shot: christmas-window.png
-  shot_alt: The three stages of the night above the prompt, the empty eve, Santa's sleigh at midnight, and Christmas morning
+  shot_alt: The three stages of the night above the prompt, the empty eve, Santa on the roof at midnight, and Christmas morning
   points:
     - A tree with twinkling lights, a fire under a mantel of stockings, and a window onto your real weather
-    - The night unfolds by your own clock, empty stockings before midnight, the sleigh at midnight, presents after
+    - The night unfolds by your own clock, empty stockings before midnight, Santa on the roof at midnight, presents after
     - Takes over on December 24 and 25, or pick Christmas in /theme any other day
 
 - name: New Year

@@ -3,16 +3,19 @@
 // mantel hung with stockings, a tree with twinkling lights, milk and cookies on a side
 // table, and a wall clock showing the real time.
 //
-// The night tells a story by your own clock: around midnight on Christmas Eve the sleigh
-// crosses the window, and from midnight the stockings are full, there are presents under
-// the tree and the cookies are half eaten.
+// The night tells a story by your own clock: around midnight on Christmas Eve the view goes
+// up on the roof (rooftop.ts), where Santa stands in the chimney and the sleigh waits; after
+// that the stockings are full, there are presents under the tree and the cookies are half
+// eaten.
 
 import { CLEAR, mixColor, windPush } from './shared/conditions'
 import type { Conditions } from './shared/conditions'
 import { makeFire, makeGlow, paintFire, stepFire } from './shared/fire'
 import type { Fire } from './shared/fire'
+import { makeRooftop, paintRooftop, stepRooftop } from './rooftop'
+import type { Rooftop } from './rooftop'
 import { glyph } from './shared/font'
-import { LIGHTS, paintLights, SLEIGH } from './shared/holidays'
+import { LIGHTS, paintLights } from './shared/holidays'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
 import { makeFall, paintFall, stepFall } from './shared/season'
 import type { Fall, Season } from './shared/season'
@@ -79,7 +82,8 @@ export type Room = {
   /** Clouds, wind, a distant thunderhead or a tornado, and the open sky out the window they show in. */
   skyWx: SkyWeather | undefined
   open: Uint8Array
-  sleighX: number | undefined
+  /** While Santa's about, the view is up on the roof instead of in the room. */
+  roof: Rooftop | undefined
   flash: number
   isNight: boolean
   light: number
@@ -127,7 +131,7 @@ export const makeRoom = (kind: Kind, columns: number, rows: number, season: Seas
     fall: undefined,
     skyWx: undefined,
     open: new Uint8Array(0),
-    sleighX: undefined,
+    roof: undefined,
     flash: 0,
     isNight: cond.phase === 'night',
     light: cond.phase === 'night' ? 0.62 : cond.phase === 'day' ? 0 : 0.3,
@@ -140,6 +144,9 @@ export const makeRoom = (kind: Kind, columns: number, rows: number, season: Seas
 /** Draws everything that holds still, for the current stage of the night. */
 const build = (r: Room) => {
   const { w, h, S, kind, season, cond, title } = r
+  // While Santa's about, the view is up on the roof.
+  r.roof = r.stage.isSleigh ? makeRooftop(kind, w, h, S, season, cond, title) : undefined
+  if (r.roof) return
   const isCard = kind === 'card'
   const u = h / 40
   const U = (n: number) => Math.max(1, Math.round(n * u))
@@ -306,17 +313,33 @@ const build = (r: Room) => {
   r.star = { x: tx, y: treeTop - 1 }
   // Presents, once Santa's been.
   if (r.stage.isAfter) {
-    const boxes = isCard ? 5 : 3
+    const PAPER = [0xd82a2a, 0x2a6ad8, 0xe8c040, 0x2a9a4a, 0xc84ac8, 0xe87a2a, 0x2aa8b8]
+    const RIBBON = [0xffd84a, 0xffffff, 0xd82a2a, 0xffd84a, 0xffffff, 0x2a6ad8, 0xffd84a]
+    // A wrapped box sitting on `base`, a ribbon both ways and a bow on top.
+    const box = (bx: number, base: number, bw: number, bh: number, k: number) => {
+      const paper = PAPER[k % PAPER.length]!
+      const ribbon = RIBBON[k % RIBBON.length]!
+      for (let y = base - bh; y < base; y++)
+        for (let x = bx; x < bx + bw; x++) put(x, y, x === bx + Math.floor(bw / 2) || y === base - Math.ceil(bh / 2) ? ribbon : paper)
+      put(bx + Math.floor(bw / 2) - 1, base - bh - 1, ribbon)
+      put(bx + Math.floor(bw / 2) + 1, base - bh - 1, ribbon)
+    }
+    // A row along the floor round the tree, and a couple of smaller ones stacked on top.
+    const boxes = isCard ? 7 : 5
+    const step = isView ? 9 : U(4.5)
+    const left = Math.round(tx - ((boxes - 1) * step) / 2 - (isView ? 4 : U(2)))
+    const tops: { x: number; w: number; top: number }[] = []
     for (let k = 0; k < boxes; k++) {
-      const bw = isView ? 7 + (k % 2) * 3 : U(4 + (k % 2) * 2)
+      const bw = isView ? 6 + (k % 2) * 3 : U(3.5 + (k % 2) * 1.5)
       const bh = isView ? 5 + ((k + 1) % 3) : U(3 + ((k + 1) % 3))
-      const bx = Math.round(isView ? tx - 15 + k * 11 : tx - U(10) + k * U(5))
-      const paper = [0xd82a2a, 0x2a6ad8, 0xe8c040, 0x2a9a4a, 0xc84ac8][k % 5]!
-      const ribbon = [0xffd84a, 0xffffff, 0xd82a2a, 0xffd84a, 0xffffff][k % 5]!
-      for (let y = floorY + U(1) - bh; y < floorY + U(1); y++)
-        for (let x = bx; x < bx + bw; x++) put(x, y, x === bx + Math.floor(bw / 2) || y === floorY + U(1) - Math.ceil(bh / 2) ? ribbon : paper)
-      put(bx + Math.floor(bw / 2) - 1, floorY - bh, ribbon)
-      put(bx + Math.floor(bw / 2) + 1, floorY - bh, ribbon)
+      const bx = left + k * step
+      box(bx, floorY + U(1), bw, bh, k)
+      tops.push({ x: bx, w: bw, top: floorY + U(1) - bh - 1 })
+    }
+    for (const [n, k] of [[1, boxes], [boxes - 2, boxes + 1]] as const) {
+      const under = tops[n]!
+      const bw = Math.max(3, under.w - (isView ? 3 : U(1.5)))
+      box(under.x + Math.floor((under.w - bw) / 2), under.top, bw, isView ? 4 : U(2.5), k)
     }
   }
 
@@ -328,18 +351,24 @@ const build = (r: Room) => {
   rect(sx - U(5), tableY + U(1), sx + U(5), tableY + U(1) + 1, 0x4a2c18)
   rect(sx - U(1), tableY + U(1), sx + U(1), floorY, 0x5a3418)
   rect(sx - U(3), floorY - 1, sx + U(3), floorY, 0x4a2c18)
-  rect(sx - U(4), tableY - 1, sx + U(1), tableY, 0xf4f0e8) // the plate
-  const cookies = r.stage.isAfter ? 1 : 3
-  for (let k = 0; k < cookies; k++) {
-    const cx = sx - U(3) + k * U(1.5)
-    put(cx, tableY - 2, 0xc8884a)
-    put(cx + 1, tableY - 2, r.stage.isAfter ? 0xf4f0e8 : 0xb87a3a)
-    put(cx, tableY - 3, 0x5a3418)
+  rect(sx - U(5), tableY - 1, sx + U(1), tableY, 0xf4f0e8) // the plate
+  // Round cookies with chocolate chips: three before Santa; after, one left whole, one with a
+  // bite out of it, and crumbs on the plate.
+  const cookie = (cx: number, bitten: boolean) => {
+    for (let dy = 0; dy < 2; dy++)
+      for (let dx = 0; dx < 3; dx++) {
+        if (bitten && dx === 2) continue
+        if (bitten && dx === 1 && dy === 0) continue
+        put(cx + dx, tableY - 2 - dy, (dx + dy) % 2 ? 0xc8884a : 0xd89a58)
+      }
+    put(cx + 1, tableY - 2, 0x4a2a18)
   }
+  const plate0 = sx - U(5) + 1
   if (r.stage.isAfter) {
-    put(sx - U(1), tableY - 1, 0xc8884a)
-    put(sx - U(4), tableY, 0xc8884a)
-  }
+    cookie(plate0, false)
+    cookie(plate0 + 4, true)
+    for (const [dx, c] of [[3, 0xc8884a], [7, 0xd89a58], [8, 0xc8884a]] as const) put(plate0 + dx, tableY - 2, c)
+  } else for (let k = 0; k < 3; k++) cookie(plate0 + k * 4, false)
   const glassH = U(4)
   const milk = r.stage.isAfter ? 0.45 : 0.9
   for (let y = tableY - glassH; y < tableY; y++)
@@ -474,59 +503,32 @@ export const stepRoom = (r: Room, rand: () => number = Math.random) => {
   // Every few seconds: has the night moved on (the sleigh, or Santa having been)?
   if (r.tick % 25 === 0) {
     const next = resolveStage(r.sceneOption, new Date(r.now()))
-    if (next.isAfter !== r.stage.isAfter) {
+    if (next.isAfter !== r.stage.isAfter || next.isSleigh !== r.stage.isSleigh) {
       r.stage = next
       build(r)
     }
     r.stage = next
   }
   stepFire(r.fire, rand)
-  const { win } = r
+  if (r.roof) stepRooftop(r.roof, r.tick, rand)
   if (r.skyWx) stepSkyWeather(r.skyWx)
   if (r.fall) stepFall(r.fall, r.tick, windPush(r.cond.wind), rand)
-  if (r.stage.isSleigh) {
-    if (r.sleighX === undefined) {
-      if (rand() < 0.02) r.sleighX = win.x0 - 34
-    } else {
-      r.sleighX += 0.5 * (r.S / 2)
-      if (r.sleighX > win.x1 + 2) r.sleighX = undefined
-    }
-  } else r.sleighX = undefined
   if (r.flash > 0) r.flash--
   else if (r.cond.lightning !== 'none' && rand() < (r.cond.lightning === 'near' ? 0.02 : 0.008)) r.flash = r.cond.lightning === 'near' ? 4 : 2
 }
 
 export const paintRoom = (r: Room): Uint32Array => {
-  const { w, h, win } = r
+  if (r.roof) return paintRooftop(r.roof, r.tick, r.flash)
+  const { w, h } = r
   const px = r.base.slice()
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
-  // The outdoors, snow or rain falling past, the sleigh, a flash of lightning.
+  // The outdoors, snow or rain falling past, a flash of lightning.
   for (let i = 0; i < px.length; i++) if (r.glass[i]) px[i] = r.outdoors[i]!
   if (r.skyWx) paintSkyWeather(px, w, r.skyWx, r.open, r.tick, r.cond.phase === 'night')
   const glassAt = (x: number, y: number) => isIn(x, y) && r.glass[y * w + x] === 1
   // Freezing rain glazes everything it lands on.
   if (r.cond.precip === 'freezing') paintGlaze(px, r.tick, i => r.glass[i] === 1 && !r.open[i], r.cond.phase === 'night')
   if (r.fall) paintFall(px, w, r.fall, r.cond, windPush(r.cond.wind), glassAt)
-  if (r.sleighX !== undefined) {
-    const y0 = Math.round(win.y0 + (win.y1 - win.y0) * 0.18)
-    const bob = Math.round(Math.sin(r.tick * 0.3))
-    SLEIGH.forEach((row, ry) => {
-      for (let k = 0; k < row.length; k++) {
-        const ch = row[k]!
-        if (ch === '.') continue
-        const isTeam = ry < 4
-        const x = Math.round(r.sleighX! + k + (isTeam ? 6 : 0))
-        const y = y0 + ry + (isTeam ? bob : 0)
-        if (!glassAt(x, y)) continue
-        px[y * w + x] = ch === 'r' ? (Math.floor(r.tick / 4) % 2 ? 0xff3030 : 0xff8080) : ch === 's' ? 0xc8282a : ch === 'g' ? 0xd8b04a : r.isNight ? 0x3a3448 : 0x2a2030
-      }
-    })
-    for (let k = 1; k < 10; k++) {
-      const x = Math.round(r.sleighX - k * 2)
-      const y = y0 + 6 + Math.round(Math.sin(k + r.tick * 0.2))
-      if ((r.tick + k) % 3 === 0 && glassAt(x, y)) px[y * w + x] = mix(px[y * w + x]!, 0xffe8a0, 0.8 - k * 0.07)
-    }
-  }
   if (r.flash > 0) {
     for (let i = 0; i < px.length; i++) px[i] = mix(px[i]!, 0xe8ecff, r.glass[i] ? (r.flash >= 3 ? 0.55 : 0.25) : r.flash >= 3 ? 0.15 : 0.05)
   }

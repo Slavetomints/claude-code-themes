@@ -111,7 +111,7 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 <td width="50%" valign="top">
 <a href="docs/christmas-window.md"><img src="assets/showcase/christmas-window.png" alt="A living room on Christmas Eve" width="100%"></a>
 <h3>Christmas</h3>
-<p>A living room on Christmas Eve: a tree with twinkling lights, a fire under a mantel of stockings, milk and cookies, and a window onto your real weather. The night unfolds by your own clock, with Santa's sleigh at midnight. It takes over on December 24 and 25.</p>
+<p>A living room on Christmas Eve: a tree with twinkling lights, a fire under a mantel of stockings, milk and cookies, and a window onto your real weather. The night unfolds by your own clock, with Santa on the roof at midnight. It takes over on December 24 and 25.</p>
 <p><code>christmas-window</code> · <a href="docs/christmas-window.md">docs</a></p>
 </td>
 <td width="50%" valign="top">
