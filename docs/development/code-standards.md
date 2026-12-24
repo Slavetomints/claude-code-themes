@@ -1,12 +1,12 @@
 # Code standards
 
-How code in this repository is written, so any file reads like the rest and a review can be about what the change does, not how it's spelled. Most of this is meant to be checked by tools, not reviewers: once the formatter or a linter accepts it, that part is settled. One command will run every check, `npm run check` (**new**: [#163](https://github.com/Slavetomints/claude-code-themes/issues/163)).
+How code in this repository is written, so any file reads like the rest and a review can be about what the change does, not how it's spelled. Where a tool can check a rule, it does: once a linter accepts it, that part is settled. One command will run every check, `npm run check` (**new**: [#163](https://github.com/Slavetomints/claude-code-themes/issues/163)).
 
 Where a rule below isn't enforced yet, it says **new** and links the issue that adds the check.
 
 ## The short version
 
-- Let the formatter decide formatting. Don't hand-format, and don't reformat files you aren't otherwise changing.
+- Match the formatting around you, and don't reformat lines you aren't otherwise changing.
 - Engine calls (`$`, `on`) live only in `shared/register.tsx`. Everything else is plain functions.
 - Drawing is deterministic: given its inputs and a random source, a frame is always the same.
 - Every file opens with a comment saying what it is; every export has a doc comment saying what it does.
@@ -15,14 +15,13 @@ Where a rule below isn't enforced yet, it says **new** and links the issue that 
 
 ## TypeScript
 
-### Formatting (Prettier)
+### Formatting
 
-**New**: [#157](https://github.com/Slavetomints/claude-code-themes/issues/157). Settled by Prettier, set to the style the code already has, so adopting it barely moves a line:
+By hand, matching the code around it. There is no formatter: the drawing code is dense on purpose (a short `case` and its `return` on one line, a row of related statements, a one-line loop over pixels), and no formatter keeps that ([#157](https://github.com/Slavetomints/claude-code-themes/issues/157) has the numbers).
 
-- No semicolons. Single quotes. Two-space indents. Trailing commas where valid.
-- Line width 140. Long data tables (palettes, city skylines) may opt out with `// prettier-ignore` on the line above.
-
-The one formatting commit that applies it is listed in `.git-blame-ignore-revs`, so `git blame` skips it.
+- No semicolons. Single quotes. Two-space indents. Trailing commas in multi-line lists.
+- Keep lines readable: most stay under 140 columns. A long signature or data table may run longer rather than wrap awkwardly.
+- Don't reformat lines you aren't changing; a diff should show only what the change does.
 
 ### Linting (ESLint with typescript-eslint)
 
@@ -105,4 +104,4 @@ Never edit them by hand; regenerate them. The list, with the command for each, i
 
 ## Changing these standards
 
-Open an issue with the Feature request form ("Docs"). A style rule changes when a tool can check it or when it removes a real source of confusion, not on taste alone. A change that reformats code lands as its own commit, added to `.git-blame-ignore-revs`.
+Open an issue with the Feature request form ("Docs"). A style rule changes when a tool can check it or when it removes a real source of confusion, not on taste alone. A change that reformats many lines lands as its own commit, listed in `.git-blame-ignore-revs` so `git blame` skips it.
