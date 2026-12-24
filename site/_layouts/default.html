@@ -25,7 +25,7 @@
 
     <header class="nav" id="nav">
       <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true"></span>claude-code-themes</a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Main">
         <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} class="active"{% endif %}>Home</a>
         <a href="{{ '/themes/' | relative_url }}"{% if page.url contains 'themes' %} class="active"{% endif %}>Themes</a>
         <a href="{{ '/docs/' | relative_url }}"{% if page.url contains '/docs' %} class="active"{% endif %}>Docs</a>
