@@ -1,7 +1,7 @@
 // The info box's parsing, in shared/info.ts: what the weather location finds.
 import { expect, test } from 'claude-code/testing'
 
-import { placeFrom } from '../hooks/shared/info'
+import { gridFrom, placeFrom } from '../hooks/shared/info'
 
 // Open-Meteo's geocoding reply, trimmed to the fields it sends for each place, in the order
 // it ranks them (by population).
@@ -50,4 +50,16 @@ test('no qualifier, or one that matches nothing, takes the first result', () => 
   expect(placeFrom(PORTLANDS, '')?.lat).toBe(45.52345)
   expect(placeFrom(PORTLANDS, 'Narnia')?.lat).toBe(45.52345)
   expect(placeFrom(JSON.stringify({ generationtime_ms: 0.3 }), 'ME')).toBeUndefined()
+})
+
+// NWS's /points reply, trimmed to the grid fields.
+const points = (properties: Record<string, unknown> | null) => JSON.stringify({ '@context': [], type: 'Feature', properties })
+
+test('the NWS grid comes from the /points reply, and only whole', () => {
+  expect(gridFrom(points({ gridId: 'TFX', gridX: 100, gridY: 50 }))).toEqual({ id: 'TFX', x: 100, y: 50 })
+  expect(gridFrom(points({ gridId: 'TFX', gridX: 0, gridY: 0 }))).toEqual({ id: 'TFX', x: 0, y: 0 })
+  expect(gridFrom(points({ gridId: 'TFX', gridX: null, gridY: null }))).toBeUndefined()
+  expect(gridFrom(points({ gridId: null, gridX: 100, gridY: 50 }))).toBeUndefined()
+  expect(gridFrom(points({ gridId: 'TFX' }))).toBeUndefined()
+  expect(gridFrom(points(null))).toBeUndefined()
 })

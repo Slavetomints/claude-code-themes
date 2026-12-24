@@ -173,8 +173,11 @@ export const nwsPoint = (lat: number, lon: number) => `${lat.toFixed(4)},${lon.t
 
 /** The forecast office and grid square from NWS's /points reply, which name its station list. */
 export const gridFrom = (text: string) => {
-  const p = JSON.parse(text).properties as { gridId?: string; gridX?: number; gridY?: number } | undefined
-  return p?.gridId && p.gridX !== undefined && p.gridY !== undefined ? { id: p.gridId, x: p.gridX, y: p.gridY } : undefined
+  // A point off the grid (at sea, outside the US) can come back with null grid values.
+  const p = JSON.parse(text).properties as { gridId?: unknown; gridX?: unknown; gridY?: unknown } | null | undefined
+  return typeof p?.gridId === 'string' && p.gridId && typeof p.gridX === 'number' && typeof p.gridY === 'number'
+    ? { id: p.gridId, x: p.gridX, y: p.gridY }
+    : undefined
 }
 
 /** The nearest station's id from NWS's station list: the first is the closest. */
