@@ -33,6 +33,7 @@ claude plugin validate --strict plugins/<theme>        # also: --profile directo
 claude plugin validate --strict .                      # the marketplace
 claude plugin test plugins/<theme>                     # offline, no login needed
 tools/sync-shared.sh && tools/sync-shared.sh --check
+npx eslint .                                           # after npm ci
 tools/typecheck.sh                                     # tools/*.ts, after npm ci
 tools/preview.sh                                       # every theme's previews
 tools/site-heroes.sh                                   # showcase, gallery, icons, site hero
@@ -43,7 +44,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 
 - `test.yml`: sync check, `tools/check-versions.sh`, `tools/typecheck.sh` (the tools' TypeScript), strict and directory validation, tests for all eleven; `test-other-os` reruns the tests on macOS and Windows.
 - `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
-- `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`), markdownlint (`.markdownlint-cli2.jsonc`), yamllint (`.yamllint.yml`), ruff on `tools/*.py` (`ruff.toml`).
+- `lint.yml`: actionlint, shellcheck on `tools/*.sh`, ESLint (`eslint.config.mjs`), typos (`_typos.toml`), markdownlint (`.markdownlint-cli2.jsonc`), yamllint (`.yamllint.yml`), ruff on `tools/*.py` (`ruff.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
 - `check-engine-bundles.yml`: each playground bundle (`site/assets/js/*-engine.js`) matches the engine it's built from.
