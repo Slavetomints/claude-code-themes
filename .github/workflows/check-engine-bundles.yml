@@ -10,6 +10,7 @@ on:
       - shared/**
       - plugins/*/hooks/**
       - site/assets/js/*-engine.js
+      - site/_themes/**
       - tools/build-city-engine.sh
       - tools/build-theme-engine.sh
       - .github/workflows/check-engine-bundles.yml
@@ -29,9 +30,14 @@ jobs:
         run: tools/build-city-engine.sh --check
       - name: Each theme's bundle
         run: |
-          # Every theme with an entry in the build script.
+          # Every theme whose page has a playground (playground: true, keyed by its plugin).
+          themes=$(grep -l '^playground: true' site/_themes/*.md | xargs -n1 basename | sed 's/\.md$//')
+          if [ -z "$themes" ]; then
+            echo "No playground pages found in site/_themes/; nothing was checked." >&2
+            exit 1
+          fi
           status=0
-          for theme in $(grep -oE '^  [a-z]+-window\)' tools/build-theme-engine.sh | tr -d ' )'); do
+          for theme in $themes; do
             tools/build-theme-engine.sh "$theme" --check || status=1
           done
           exit "$status"
