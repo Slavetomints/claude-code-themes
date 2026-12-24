@@ -22,7 +22,7 @@ An invented neon megacity, **Halcyon**, for [Claude Code](https://claude.com/cla
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install neon-window@slavetomints-themes
 /plugin configure neon-window@slavetomints-themes
