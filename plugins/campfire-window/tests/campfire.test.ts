@@ -105,7 +105,7 @@ for (const season of ['winter', 'spring', 'summer', 'autumn'] as const) {
 test('the card paints by day, at dusk and at night', async () => {
   const at = AT
   for (const phase of ['day', 'dusk', 'night'] as const) {
-    const card = makeCamp('card', 120, 17, 'autumn', { ...CLEAR, ...PRESETS['rain'], phase }, { title: 'CAMPFIRE', where: BOZEMAN, now: () => at })
+    const card = makeCamp('card', 120, 17, 'autumn', { ...CLEAR, ...PRESETS['rain'], phase }, { title: 'STARLIT CAMP', where: BOZEMAN, now: () => at })
     for (let i = 0; i < 5; i++) stepCamp(card)
     expect(card.hasTitle).toBe(true)
     expect(paintCamp(card).length).toBe(card.w * card.h)

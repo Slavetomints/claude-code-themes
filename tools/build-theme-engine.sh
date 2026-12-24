@@ -234,7 +234,7 @@ const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
 const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
 const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
 ;(globalThis as Record<string, unknown>).ThemeEngine = {
-  name: 'Campfire', columns: COLS, rows: ROWS,
+  name: 'Starlit Camp', columns: COLS, rows: ROWS,
   controls: [
     { key: 'season', label: 'Season', values: seasons },
     { key: 'time', label: 'Time', values: times },

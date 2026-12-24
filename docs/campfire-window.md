@@ -1,4 +1,4 @@
-# Campfire
+# Starlit Camp
 
 A camp under the real night sky above the [Claude Code](https://claude.com/claude-code) prompt, and a campfire in a mountain clearing on the welcome card. Part of [claude-code-themes](../README.md).
 
@@ -17,7 +17,7 @@ A camp under the real night sky above the [Claude Code](https://claude.com/claud
 - **The fire** flickers, throws sparks and smoke and lights the ground around it. Wind leans the flames and sparks downwind. Rain or snow makes it sputter and hiss steam, and a downpour, a thunderstorm, hail or a blizzard beats it down to smoldering coals.
 - **The seasons**: wildflowers and blossom in spring, fireflies on summer nights and butterflies by day, autumn color in the trees and leaves on the ground, snow on everything in winter (and whenever it's snowing).
 - **The weather**, the same as every theme: clouds drift across the stars, overcast hides them, fog swallows the mountains and glows with firelight, and lightning, funnel clouds, smoke and the rest each look their own.
-- **The Campfire color theme** for the terminal, in firelight on a night sky, shifting with the season.
+- **The Starlit Camp color theme** for the terminal, in firelight on a night sky, shifting with the season.
 
 ![The welcome card through the seasons: a winter night, a spring dusk, a summer night with the Milky Way, an autumn day](../assets/campfire-window/cards.png)
 
@@ -37,11 +37,11 @@ A camp under the real night sky above the [Claude Code](https://claude.com/claud
 /plugin configure campfire-window@slavetomints-themes
 ```
 
-Set `weatherLocation` so the weather, the hour and the sky are yours. Without one, the sky is worked out for a latitude of 40 degrees north at the longitude your clock's time zone implies. Then pick **Campfire** in `/theme`.
+Set `weatherLocation` so the weather, the hour and the sky are yours. Without one, the sky is worked out for a latitude of 40 degrees north at the longitude your clock's time zone implies. Then pick **Starlit Camp** in `/theme`.
 
 ## Options
 
-The same as every theme; see the [repository README's options](../README.md#options). The welcome card's title defaults to `CAMPFIRE`.
+The same as every theme; see the [repository README's options](../README.md#options). The welcome card's title defaults to `STARLIT CAMP`.
 
 ## Where the sky comes from
 

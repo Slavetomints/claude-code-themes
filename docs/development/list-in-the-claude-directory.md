@@ -38,7 +38,7 @@ Review time isn't fixed. A version passes, gets held for a reviewer (not a rejec
 | Plugin path | Listed as | Hosts | What it sends |
 | --- | --- | --- | --- |
 | `plugins/cabin-window` | Cabin Window | `api.weather.gov`, `api.open-meteo.com`, `geocoding-api.open-meteo.com` | The town you set, only if you set one |
-| `plugins/campfire-window` | Campfire | the same three | The town you set, only if you set one |
+| `plugins/campfire-window` | Starlit Camp | the same three | The town you set, only if you set one |
 | `plugins/christmas-window` | Christmas | the same three | The town you set, only if you set one |
 | `plugins/city-window` | City Skyline | `api.weather.gov`, `api.open-meteo.com` | The chosen city's own coordinates, never yours |
 | `plugins/garden-window` | Garden | the same three as Cabin | The town you set, only if you set one |
@@ -49,9 +49,9 @@ Review time isn't fixed. A version passes, gets held for a reviewer (not a rejec
 | `plugins/train-window` | Train Window | the same three as Cabin | The town you set, only if you set one |
 | `plugins/wrigleyville-window` | Wrigleyville | `api.weather.gov`, `api.open-meteo.com` | Wrigley Field's coordinates, never yours |
 
-**Names:** "Campfire" is the display name of an existing directory connector, and only its owner can publish under it, so `campfire-window` needs a different `displayName` before it's submitted.
+**Names:** the directory refuses a display name another listing owns. Campfire was renamed Starlit Camp for that reason (a connector owns "Campfire"); its plugin name stays `campfire-window`.
 
-**Order:** submit the first ten on day one. Leave Wrigleyville for day two, after reading the [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy). Its marquee shows real trademarks (WRIGLEY FIELD, HOME OF CHICAGO CUBS), and the submission pages don't say how brand use is treated. If you're new to the portal, submit one theme first (Campfire is a good one) to learn the form, then the rest.
+**Order:** submit the first ten on day one. Leave Wrigleyville for day two, after reading the [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy). Its marquee shows real trademarks (WRIGLEY FIELD, HOME OF CHICAGO CUBS), and the submission pages don't say how brand use is treated. If you're new to the portal, submit one theme first (Starlit Camp, `plugins/campfire-window`, is a good one) to learn the form, then the rest.
 
 ## Data-handling answers
 
