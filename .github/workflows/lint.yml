@@ -1,7 +1,8 @@
 # Lints the repository itself: the workflows (actionlint, which also runs shellcheck over
-# their scripts), the shell tools (shellcheck), the spelling in code and docs (typos,
-# configured in _typos.toml), the Markdown (markdownlint, .markdownlint-cli2.jsonc), the YAML
-# (yamllint, .yamllint.yml) and the Python generators (ruff, ruff.toml).
+# their scripts), the shell tools (shellcheck), the TypeScript and the site's scripts (ESLint,
+# eslint.config.mjs), the spelling in code and docs (typos, _typos.toml), the Markdown
+# (markdownlint, .markdownlint-cli2.jsonc), the YAML (yamllint, .yamllint.yml) and the Python
+# generators (ruff, ruff.toml).
 name: Lint
 
 on:
@@ -40,6 +41,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+
+  eslint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the pinned CI tools (package-lock.json)
+        run: npm ci
+      - name: Lint the TypeScript and the site's scripts
+        run: npx --no-install eslint --max-warnings 0 .
 
   markdownlint:
     runs-on: ubuntu-latest
