@@ -10,8 +10,9 @@ import type { Conditions, Lighting } from './shared/conditions'
 import { glyph } from './shared/font'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
 import type { Season, Speck } from './shared/season'
-import { driftFor, isFast, makeClouds, moveClouds, moveSpeck, newSpeck, paintClouds, speckDensity } from './shared/season'
+import { driftFor, makeClouds, moveClouds, moveSpeck, newSpeck, paintClouds, paintSpeck, speckDensity } from './shared/season'
 import type { Cloud } from './shared/season'
+import { drawThunderhead, funnelColor, paintFunnel, paintGlaze } from './shared/weather-fx'
 
 type Puff = { x: number; y: number; r: number; age: number; life: number }
 
@@ -38,6 +39,8 @@ export type Viaduct = {
   lighting: Lighting
   country: Country
   cloudColors: { color: number; shade: number }
+  /** What far specks of rain or snow fade toward. */
+  speckFar: number
   tick: number
 }
 
@@ -86,6 +89,8 @@ export const makeViaduct = (columns: number, rows: number, title: string, season
     const y = Math.floor(rand() * h * 0.4)
     base[at(x, y)] = mix(base[at(x, y)]!, 0xd8e0ff, 0.5 + rand() * 0.5)
   }
+  // A distant storm's thunderhead over the far hills.
+  if (cond.lightning === 'distant') drawThunderhead(base, sky, w, Math.round(w * 0.2), Math.round(h * 0.05), Math.round(h * 0.6), pal.isDay ? 0x5a6070 : 0x262a36, pal.isDay ? 0xe8ecf2 : 0x4a5062, S)
 
   // Rolling hills in three ranges, the far ones blue with distance.
   const ranges = [
@@ -193,6 +198,7 @@ export const makeViaduct = (columns: number, rows: number, title: string, season
     lighting,
     country,
     cloudColors: { color: pal.cloud, shade: pal.cloudShade },
+    speckFar: pal.speckFar,
     tick: 0,
   }
 }
@@ -228,6 +234,8 @@ export const paintViaduct = (v: Viaduct): Uint32Array => {
     if (isIn(x, y)) px[at(x, y)] = c
   }
   paintClouds(px, v.sky, w, v.clouds, v.cloudColors.color, v.cloudColors.shade, mix, S)
+  // A tornado twisting down behind the far hills.
+  if (v.cond.isFunnel) paintFunnel(px, w, Math.round(w * 0.45), 0, Math.round(h * 0.6), S, v.tick, funnelColor(v.isNight), i => v.sky[i] === 1)
 
   // The smoke plume, under the train so the train passes in front of its newest puffs.
   for (const p of v.smoke) {
@@ -324,13 +332,18 @@ export const paintViaduct = (v: Viaduct): Uint32Array => {
   }
 
   // What falls; the title over it all.
+  // Freezing rain glazes everything it lands on.
+  if (v.cond.precip === 'freezing') paintGlaze(px, v.tick, i => !v.sky[i] && !v.letter[i], v.isNight)
+  const look = { S, far: v.speckFar, isHeavy: v.cond.intensity === 'heavy', isIcy: v.cond.precip === 'freezing', tail: [0, -1], push: 0 } as const
+  const putSpeck = (x: number, y: number, col: number, t: number) => {
+    if (isIn(x, y)) px[at(x, y)] = t >= 1 ? col : mix(px[at(x, y)]!, col, t)
+  }
   for (const f of v.flakes) {
     const x = Math.floor(f.x * S)
     const y = Math.round(f.y * S)
     if (!isIn(x, y)) continue
-    if (isFast(v.drift) || (v.drift === 'mix' && !f.isSnow)) {
-      for (let k = 0; k < 3 * S; k++) if (isIn(x, y - k)) px[at(x, y - k)] = mix(px[at(x, y - k)]!, 0xd8e4f0, 0.5 * (1 - k / (3 * S)))
-    } else if (v.drift !== 'none') px[at(x, y)] = mix(px[at(x, y)]!, v.drift === 'petal' || v.drift === 'leaf' ? lit(f.color) : f.color, f.isNear ? 0.95 : 0.6)
+    if (paintSpeck(v.drift, f, x, y, look, putSpeck)) continue
+    if (v.drift !== 'none') px[at(x, y)] = mix(px[at(x, y)]!, v.drift === 'petal' || v.drift === 'leaf' ? lit(f.color) : f.color, f.isNear ? 0.95 : 0.6)
   }
   for (let i = 0; i < px.length; i++) {
     if (!v.letter[i]) continue

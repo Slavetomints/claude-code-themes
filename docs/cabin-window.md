@@ -28,11 +28,11 @@ Every condition the National Weather Service reports has a look of its own:
 | Mostly cloudy, overcast | A gray cloud deck across the sky; the sun and moon hide |
 | Drizzle | Fine beads on the glass, a damp gray veil |
 | Rain, heavy rain, showers | Slanted streaks, drops trickling down the glass, ripples on the lake; sheets of rain in a downpour |
-| Freezing rain, freezing drizzle | Icy rain, icicles along the top of the window, glazed trees |
+| Freezing rain, freezing drizzle | Icy rain, each drop beading with ice where it lands, icicles along the top of the window, and a cold glaze glinting on the trees |
 | Sleet, ice pellets | Fast white pellets, gray slush in the pane corners |
 | Hail, snow pellets | Big pellets under a green-tinged sky, piling up white |
 | Flurries, snow, heavy snow, snow grains | Snowflakes, snow settling on the trees and the roof in any season and drifting into the pane corners |
-| Rain and snow, wintry mix | Rain and snowflakes together |
+| Rain and snow, wintry mix | Mostly rain, with wet snowflakes falling through it |
 | Blizzard | A sideways whiteout |
 | Blowing snow | Snow streaming low across the ground under a clear sky |
 | Thunderstorm | A dark sky, heavy rain and real lightning bolts |
@@ -45,7 +45,7 @@ Every condition the National Weather Service reports has a look of its own:
 | Volcanic ash | A charcoal sky with pale ash falling |
 | Blowing dust, duststorm | Grit blowing across the view |
 | Breezy, windy, squalls | Wind lines, whitecaps on the lake, long stretched clouds, smoke leaning from the chimney |
-| Funnel cloud, tornado | A dark funnel under a green sky, debris whirling at its foot |
+| Funnel cloud, tornado | A dark funnel under a green sky that twists as it comes down behind the trees, debris whirling at its foot |
 
 ![Rain, a thunderstorm, heavy snow, a blizzard, sleet, fog, smoke and a tornado](../assets/cabin-window/weather.png)
 

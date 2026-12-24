@@ -16,8 +16,8 @@ import type { Conditions, Lighting, SkyPalette } from './shared/conditions'
 import { glyph } from './shared/font'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
 import type { Cloud, Season, Speck } from './shared/season'
-import { driftFor, isFast, makeClouds, moveClouds, moveSpeck, newSpeck, paintButterfly, paintClouds, speckDensity, speckGlow } from './shared/season'
-import { isSnowy, makeBolt, makeGusts, moveGusts, paintBolt, paintGusts } from './shared/weather-fx'
+import { driftFor, makeClouds, moveClouds, moveSpeck, newSpeck, paintButterfly, paintClouds, paintSpeck, speckDensity, speckGlow } from './shared/season'
+import { drawThunderhead, funnelColor, isSnowy, makeBolt, makeGusts, moveGusts, paintBolt, paintFunnel, paintGlaze, paintGusts } from './shared/weather-fx'
 import type { Bolt, Gust } from './shared/weather-fx'
 
 export type Palette = SkyPalette & {
@@ -145,6 +145,8 @@ export type Camp = {
   front: Uint32Array
   isFront: Uint8Array
   sky: Uint8Array
+  /** A distant storm's thunderhead over the far hills: where it stands, and the sky it covers. */
+  storm: { x: number; top: number; bottom: number; area: Uint8Array } | undefined
   /** Lit from within (the tent's lantern): the night doesn't darken these. */
   isLamp: Uint8Array
   /** Stones in front of the flames, painted again over them. */
@@ -397,6 +399,17 @@ export const makeCamp = (kind: Kind, columns: number, rows: number, season: Seas
   for (const s of stones) s.c = lit(s.c)
   const sky = new Uint8Array(w * h)
   for (let i = 0; i < sky.length; i++) sky[i] = isFront[i] ? 0 : 1
+  // A distant storm: a thunderhead piled up over the far hills, off to the west.
+  let storm: Camp['storm']
+  if (cond.lightning === 'distant') {
+    const open = sky.slice()
+    const x = Math.round(w * 0.14)
+    const top = Math.round(horizon * 0.08)
+    drawThunderhead(new Uint32Array(w * h), sky, w, x, top, horizon, 0, 0, S)
+    const area = new Uint8Array(w * h)
+    for (let i = 0; i < area.length; i++) area[i] = open[i] && !sky[i] ? 1 : 0
+    storm = { x, top, bottom: horizon, area }
+  }
 
   // The title, in the card's sky.
   const letter = new Uint8Array(w * h)
@@ -462,6 +475,7 @@ export const makeCamp = (kind: Kind, columns: number, rows: number, season: Seas
     front,
     isFront,
     sky,
+    storm,
     isLamp,
     stones,
     glowMap: makeGlow(w, h, cx, fireBottom - 3, isCard ? 64 : 36, isCard ? 22 : 11),
@@ -509,6 +523,8 @@ const paintSkyBase = (c: Camp) => {
       out[y * w + x] = col
     }
   }
+  const st = c.storm
+  if (st) drawThunderhead(out, st.area.slice(), w, st.x, st.top, st.bottom, pal.isDay ? 0x5a6070 : 0x262a36, pal.isDay ? 0xe8ecf2 : 0x4a5062, c.S)
   return out
 }
 
@@ -651,13 +667,7 @@ export const paintCamp = (c: Camp): Uint32Array => {
 
   // A funnel cloud, twisting down to the far hills.
   if (c.cond.isFunnel) {
-    const fx = w * 0.8
-    for (let y = 0; y < dome.horizon; y++) {
-      const t = y / dome.horizon
-      const half = (1 - t) * 5 * S + 1
-      const off = Math.sin(y * 0.25 + c.tick * 0.2) * 2 * t * S
-      for (let x = Math.floor(fx + off - half); x <= fx + off + half; x++) if (isIn(x, y)) glow(y * w + x, isNight ? 0x10140e : 0x3a4238, 0.85)
-    }
+    paintFunnel(px, w, w * 0.8, 0, dome.horizon - 1, S, c.tick, funnelColor(isNight), i => c.sky[i] === 1)
   }
   if (c.flash > 0) {
     for (let i = 0; i < px.length; i++) if (c.sky[i]) px[i] = mix(px[i]!, 0xe8ecff, c.flash >= 3 ? 0.32 : 0.14)
@@ -688,6 +698,13 @@ export const paintCamp = (c: Camp): Uint32Array => {
 
   // What falls and blows, over everything.
   paintGusts(px, w, c.gusts, pal.isDay ? 0xf0f4f8 : 0x6a7488, i => !c.letter[i])
+  const push = windPush(c.cond.wind)
+  // Freezing rain glazes everything it lands on.
+  if (c.cond.precip === 'freezing') paintGlaze(px, c.tick, i => c.isFront[i] === 1 && !c.isLamp[i] && c.glowMap[i]! < 0.5 && !c.letter[i], !pal.isDay)
+  const look = { S, far: pal.speckFar, isHeavy: c.cond.intensity === 'heavy', isIcy: c.cond.precip === 'freezing', tail: [0.2 - push * 1.2, -1], push } as const
+  const putSpeck = (x: number, y: number, col: number, t: number) => {
+    if (isIn(x, y)) px[y * w + x] = t >= 1 ? col : mix(px[y * w + x]!, col, t)
+  }
   for (const f of c.flakes) {
     const x = Math.floor(f.x * S)
     const y = Math.round(f.y * S)
@@ -697,8 +714,8 @@ export const paintCamp = (c: Camp): Uint32Array => {
       if (t > 0 && y > dome.horizon - 4 * S) px[y * w + x] = mix(px[y * w + x]!, f.color, t)
     } else if (c.drift === 'butterfly') {
       paintButterfly((bx, by, t) => isIn(bx, by) && by > dome.horizon - 6 * S && (px[by * w + bx] = mix(px[by * w + bx]!, f.color, t)), { ...f, x, y }, c.tick)
-    } else if (isFast(c.drift) || (c.drift === 'mix' && !f.isSnow)) {
-      for (let k = 0; k < 3 * S; k++) if (isIn(x + Math.round(k * 0.2), y - k)) px[(y - k) * w + x + Math.round(k * 0.2)] = mix(px[(y - k) * w + x + Math.round(k * 0.2)]!, isNight ? 0x8a9ab8 : 0xd8e4f0, 0.5 * (1 - k / (3 * S)))
+    } else if (paintSpeck(c.drift, f, x, y, look, putSpeck)) {
+      continue
     } else {
       const col = c.drift === 'petal' || c.drift === 'leaf' ? c.lighting.reduce((acc, [toward, t]) => mixColor(acc, toward, t), f.color) : f.color
       px[y * w + x] = mix(px[y * w + x]!, col, f.isNear ? 0.95 : 0.6)

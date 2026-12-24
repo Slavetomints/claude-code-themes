@@ -7,6 +7,7 @@ import {
   drawIcicles,
   drawPile,
   drawThunderhead,
+  funnelColor,
   isRainy,
   isSnowy,
   makeBolt,
@@ -14,14 +15,17 @@ import {
   makeGusts,
   moveDrops,
   moveGusts,
+  openAir,
   paintBolt,
   paintDebris,
   paintDrops,
+  paintFunnel,
+  paintGlaze,
   paintGusts,
   paintRipples,
 } from './shared/weather-fx'
-import type { Bolt, Drop, Gust } from './shared/weather-fx'
-import { driftFor, isFast, makeClouds, moveClouds, moveSpeck, newSpeck, paintButterfly, paintClouds, speckDensity, speckGlow } from './shared/season'
+import type { Bolt, Drop, Funnel, Gust } from './shared/weather-fx'
+import { driftFor, makeClouds, moveClouds, moveSpeck, newSpeck, paintButterfly, paintClouds, paintSpeck, speckDensity, speckGlow } from './shared/season'
 import type { Cloud, Drift, Season, Speck } from './shared/season'
 
 // A night view out a cabin window: pine tops, something drifting past, a candle on the sill.
@@ -287,8 +291,8 @@ export type Scene = {
   bolt: Bolt
   /** Where a distant storm's lightning lives: its thunderhead. */
   storm: { x: number; top: number; bottom: number } | undefined
-  /** A tornado's foot, for its debris. */
-  funnel: { x: number; y: number } | undefined
+  /** A tornado, drawn each frame so it twists. */
+  funnel: Funnel | undefined
   drops: Drop[]
   gusts: Gust[]
   tick: number
@@ -374,24 +378,10 @@ export const makeScene = (
     storm = { x: stx, top: stTop + Math.round(span * 0.15), bottom: stBottom }
   }
   let funnel: Scene['funnel']
+  const beforeFunnel = cond.isFunnel ? base.slice() : undefined
   if (cond.isFunnel) {
-    // A dark twisting column from the cloud base to the ground, with a lighter rim so it
-    // shows against a night sky too.
-    const fx = Math.floor(w * 0.84)
-    const fTop = paneTop + Math.round(span * 0.2)
-    const fBottom = paneTop + Math.round(span * 0.82)
-    const dark = PAL.isDay ? mix(PAL.skyLow, 0x2a2e36, 0.8) : 0x14161c
-    const rim = PAL.isDay ? mix(dark, PAL.skyLow, 0.45) : 0x5a6272
-    for (let y = fTop; y <= fBottom; y++) {
-      const t = (y - fTop) / (fBottom - fTop)
-      const half = (1 - t) ** 1.5 * 7 * S + 0.8
-      const fcx = fx + Math.sin(t * 5) * 2 * S * t
-      for (let x = Math.floor(fcx - half); x <= Math.ceil(fcx + half); x++) {
-        if (x < 0 || x >= w) continue
-        base[at(x, y)] = Math.abs(x - fcx) > half - 1.2 ? rim : (x + y) % 5 === 0 ? mix(dark, rim, 0.3) : dark
-      }
-    }
-    funnel = { x: fx + Math.round(Math.sin(5) * 2 * S), y: fBottom }
+    // A funnel cloud out of the top of the sky, down behind the far trees; it twists as it's painted.
+    funnel = { x: Math.floor(w * 0.84), top: paneTop, bottom: paneTop + Math.round(span * 0.82), air: new Uint8Array(0) }
   }
 
   // Pines: a layer far off, then a nearer, taller one. Only their tops show.
@@ -541,6 +531,8 @@ export const makeScene = (
   }
 
   // Open sky is whatever still has the plain gradient; clouds draw only there.
+  // The tornado shows wherever the land, trees and buildings left the sky and clouds open.
+  if (funnel && beforeFunnel) funnel.air = openAir(base, beforeFunnel)
   const sky = new Uint8Array(w * h)
   for (let y = paneTop; y <= paneBottom; y++) {
     const c = skyAt(y)
@@ -764,6 +756,8 @@ export const paint = (s: Scene, rand: () => number = Math.random): Uint32Array =
   }
 
   paintClouds(px, s.sky, w, s.clouds, PAL.cloud, PAL.cloudShade, mix, S)
+  // The tornado twists each frame, behind the trees.
+  const foot = s.funnel && paintFunnel(px, w, s.funnel.x, s.funnel.top, s.funnel.bottom, S, s.tick, funnelColor(!PAL.isDay), i => s.funnel!.air[i] === 1 && !s.solid[i], 5)
 
   // Moonlight (or sunlight) on the water: short glints that drift and fade. Ice glints far less often.
   const edge = 0.95
@@ -816,6 +810,13 @@ export const paint = (s: Scene, rand: () => number = Math.random): Uint32Array =
     }
   }
 
+  // Rain, sleet, hail and snow each drawn their own way; the rest below.
+  // Freezing rain glazes everything it lands on.
+  if (s.cond.precip === 'freezing') paintGlaze(px, s.tick, i => i >= s.paneTop * w && i < (s.paneBottom + 1) * w && !s.sky[i] && !s.solid[i], !PAL.isDay)
+  const look = { S, far: PAL.speckFar, isHeavy: s.cond.intensity === 'heavy', isIcy: s.cond.precip === 'freezing', tail: [0.18 - s.push * 1.2, -1], push: s.push } as const
+  const putSpeck = (x: number, y: number, color: number, t: number) => {
+    if (isGlass(x, y)) px[at(x, y)] = t >= 1 ? color : mix(px[at(x, y)]!, color, t)
+  }
   for (const f of s.flakes) {
     const x = Math.floor(f.x * S)
     const y = Math.round(f.y * S)
@@ -827,46 +828,7 @@ export const paint = (s: Scene, rand: () => number = Math.random): Uint32Array =
       }, { ...f, x: f.x * S, y: f.y * S }, s.tick)
       continue
     }
-    if (s.drift === 'snow' || s.drift === 'drift' || s.drift === 'ash' || (s.drift === 'mix' && f.isSnow)) {
-      // Flakes: near ones a soft plus, far ones a point; in a strong wind, streaks.
-      const color = s.drift === 'ash' ? lit(f.color) : f.color
-      const isStreak = s.drift === 'drift' || s.push >= 0.7
-      if (isStreak) {
-        const len = f.isNear ? 3 * S : 2 * S
-        for (let k = 0; k < len; k++) if (isGlass(x - k, y)) px[at(x - k, y)] = mix(px[at(x - k, y)]!, color, (f.isNear ? 0.9 : 0.55) * (1 - k / len))
-        continue
-      }
-      if (!f.isNear) {
-        px[at(x, y)] = mix(px[at(x, y)]!, PAL.speckFar, 0.85)
-        continue
-      }
-      px[at(x, y)] = color
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        if (isGlass(x + dx, y + dy)) px[at(x + dx, y + dy)] = mix(px[at(x + dx, y + dy)]!, color, s.cond.intensity === 'heavy' ? 0.75 : 0.45)
-      }
-      continue
-    }
-    if (s.drift === 'sleet' || s.drift === 'hail' || s.drift === 'dust') {
-      // Pellets: one pixel, two for near hail, with a faint trail.
-      const size = s.drift === 'hail' ? (f.isNear ? 3 : 2) : s.drift === 'sleet' && f.isNear ? 2 : 1
-      const color = s.drift === 'dust' ? lit(f.color) : f.color
-      for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) {
-        if (size === 3 && (dx === 1) === (dy === 1) && dx !== 1) continue
-        if (isGlass(x + dx, y + dy)) px[at(x + dx, y + dy)] = f.isNear ? color : mix(px[at(x + dx, y + dy)]!, PAL.speckFar, 0.8)
-      }
-      if (s.drift !== 'dust' && isGlass(x, y - 1)) px[at(x, y - 1)] = mix(px[at(x, y - 1)]!, color, 0.3)
-      continue
-    }
-    if (isFast(s.drift) || (s.drift === 'mix' && !f.isSnow)) {
-      // A short slanted streak, longer for the near drops; drizzle is barely a dash.
-      const len = s.drift === 'drizzle' ? 1 : (f.isNear ? 3 : 2) * S * (s.cond.intensity === 'heavy' ? 2 : 1)
-      for (let k = 0; k < len; k++) {
-        const rx = x + Math.round((k / S) * (0.18 - s.push * 1.2) * S)
-        const ry = y - k
-        if (isGlass(rx, ry)) px[at(rx, ry)] = mix(px[at(rx, ry)]!, f.isNear ? f.color : PAL.speckFar, (f.isNear ? 0.75 : 0.5) * (1 - k / len))
-      }
-      continue
-    }
+    if (paintSpeck(s.drift, f, x, y, look, putSpeck, s.drift === 'ash' || s.drift === 'dust' ? lit(f.color) : f.color)) continue
     const glow = speckGlow(s.drift, f, s.tick)
     if (glow <= 0) continue
     if (s.drift === 'firefly') {
@@ -905,7 +867,7 @@ export const paint = (s: Scene, rand: () => number = Math.random): Uint32Array =
     }
   }
   if (s.flash > 0 && s.bolt.length) paintBolt(px, w, s.bolt, s.flash >= 2 ? 1 : 0.55)
-  if (s.funnel) paintDebris(px, w, s.funnel.x, s.funnel.y, S, s.tick, isGlass)
+  if (foot) paintDebris(px, w, foot.x, foot.y, S, s.tick, isGlass)
   if (s.gusts.length) paintGusts(px, w, s.gusts, PAL.isDay ? 0xffffff : 0x9aa4b8, isGlass)
   // Drops sit on the glass itself, in front of everything outside.
   if (s.drops.length) paintDrops(px, w, s.drops, isGlass, s.cond.precip === 'freezing')

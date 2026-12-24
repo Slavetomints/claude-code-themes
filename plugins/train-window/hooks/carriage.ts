@@ -12,9 +12,9 @@ import { atmosphere, CLEAR, mixColor } from './shared/conditions'
 import type { Conditions, Lighting, SkyPalette } from './shared/conditions'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
 import type { Season, Speck } from './shared/season'
-import { driftFor, isFast, makeClouds, moveClouds, moveSpeck, newSpeck, paintClouds, speckDensity } from './shared/season'
+import { driftFor, makeClouds, moveClouds, moveSpeck, newSpeck, paintClouds, paintSpeck, speckDensity } from './shared/season'
 import type { Cloud } from './shared/season'
-import { makeBolt, paintBolt } from './shared/weather-fx'
+import { drawThunderhead, funnelColor, makeBolt, paintBolt, paintFunnel, paintGlaze } from './shared/weather-fx'
 import type { Bolt } from './shared/weather-fx'
 
 type Palette = SkyPalette & { star: number }
@@ -280,6 +280,10 @@ export const paintCarriage = (c: Carriage): Uint32Array => {
   }
   for (const s of c.stars) px[at(s.x, s.y)] = mix(px[at(s.x, s.y)]!, pal.star, 0.4 + 0.6 * ((Math.sin(c.tick * 0.05 + s.phase * 5) + 1) / 2))
   paintClouds(px, sky, w, c.clouds, pal.cloud, pal.cloudShade, mix, S)
+  // A distant storm's thunderhead, or a tornado, out past the far ridges: too far off to slide by.
+  const farLand = top + Math.round(span * 0.5)
+  if (c.cond.lightning === 'distant') drawThunderhead(px, sky, w, Math.round(w * 0.22), top + Math.round(span * 0.04), farLand, pal.isDay ? 0x5a6070 : 0x262a36, pal.isDay ? 0xe8ecf2 : 0x4a5062, S)
+  if (c.cond.isFunnel) paintFunnel(px, w, Math.round(w * 0.6), top, farLand, S, c.tick, funnelColor(isNight), i => sky[i] === 1)
 
   // Far ridges, blue with distance (and fog), barely moving.
   const ridgeBase = top + Math.round(span * 0.5)
@@ -486,13 +490,19 @@ export const paintCarriage = (c: Carriage): Uint32Array => {
   const inTunnel = tunnelAt((w / 2 + offMiddle) / S) === 'inside'
 
   // Blossom, leaves, rain and snow, all streaming backwards.
+  // Freezing rain glazes everything it lands on.
+  if (c.cond.precip === 'freezing') paintGlaze(px, c.tick, i => i >= top * w && i < (bottom + 1) * w && !sky[i], isNight)
+  const look = { S, far: pal.speckFar, isHeavy: c.cond.intensity === 'heavy', isIcy: c.cond.precip === 'freezing', tail: [1, -0.4], push: 0 } as const
+  const putSpeck = (x: number, y: number, col: number, t: number) => {
+    if (isIn(x, y)) px[at(x, y)] = t >= 1 ? col : mix(px[at(x, y)]!, col, t)
+  }
   for (const f of c.flakes) {
     const x = Math.floor(f.x * S)
     const y = Math.round(f.y * S)
     if (!isIn(x, y) || inTunnel) continue
-    if (isFast(c.drift) || (c.drift === 'mix' && !f.isSnow)) {
-      for (let k = 0; k < 3 * S; k++) if (isIn(x + k, y - Math.round(k * 0.4))) px[at(x + k, y - Math.round(k * 0.4))] = mix(px[at(x + k, y - Math.round(k * 0.4))]!, f.isNear ? f.color : pal.speckFar, 0.55 * (1 - k / (3 * S)))
-    } else if (c.drift !== 'none') {
+    // Rain streaks back along the train; sleet and hail are pellets; snow and the rest streak by.
+    if (c.drift !== 'snow' && !(c.drift === 'mix' && f.isSnow) && paintSpeck(c.drift, f, x, y, look, putSpeck)) continue
+    if (c.drift !== 'none') {
       for (let k = 0; k < 2 * S; k++) if (isIn(x + k, y)) px[at(x + k, y)] = mix(px[at(x + k, y)]!, c.drift === 'petal' || c.drift === 'leaf' ? lit(f.color) : f.color, (f.isNear ? 0.9 : 0.5) * (1 - k / (2 * S)))
     }
   }

@@ -367,8 +367,10 @@ export const atmosphere = <P extends SkyPalette>(
     lighting.push([p.isDay ? 0x3a4250 : 0x05070c, isStorm ? 0.25 : 0.12 + heavy])
   }
 
-  // What falls takes its color from the sky it falls through.
+  // What falls takes its color from the sky it falls through. Rain is darker than a bright
+  // sky and lighter than a dark one, so it always shows; freezing rain the same, but icy.
   const snowFar = p.isDay ? 0xdfe6ee : 0x9fb0c8
+  p = { ...p, rain: mixColor(p.skyLow, p.isDay ? 0x34405a : 0xd0dcf0, 0.5) }
   switch (c.precip) {
     case 'snow':
     case 'hail':
@@ -378,9 +380,11 @@ export const atmosphere = <P extends SkyPalette>(
     case 'mix':
       p = { ...p, speck: [0xffffff, p.rain], speckFar: snowFar }
       break
-    case 'freezing':
-      p = { ...p, rain: p.isDay ? 0xd8ecf8 : 0x8aa4bc, speck: [p.isDay ? 0xd8ecf8 : 0x8aa4bc], speckFar: mixColor(0xd8ecf8, p.skyLow, 0.5) }
+    case 'freezing': {
+      const ice = mixColor(p.skyLow, p.isDay ? 0x1a6a8a : 0xc8f4ff, 0.55)
+      p = { ...p, rain: ice, speck: [ice], speckFar: mixColor(ice, p.skyLow, 0.5) }
       break
+    }
     case 'rain':
     case 'drizzle':
       p = { ...p, speck: [p.rain], speckFar: mixColor(p.rain, p.skyLow, 0.5) }

@@ -5,12 +5,14 @@
 // lantern, snow-capped in winter and lit at night; an arched red bridge; and a bamboo grove
 // and pagoda behind. The season, sun and weather are the real ones.
 
-import { CLEAR, mixColor } from './shared/conditions'
+import { CLEAR, mixColor, windPush } from './shared/conditions'
 import type { Conditions } from './shared/conditions'
 import { glyph } from './shared/font'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
-import type { Season } from './shared/season'
-import { isSnowy } from './shared/weather-fx'
+import { makeFall, paintFall, stepFall } from './shared/season'
+import type { Fall, Season } from './shared/season'
+import { isSnowy, makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
+import type { SkyWeather } from './shared/weather-fx'
 
 export type Kind = 'view' | 'card'
 
@@ -40,6 +42,11 @@ export type Scene = {
   lantern: { x: number; y: number; lit: number }
   koi: Koi[]
   petals: Petal[]
+  /** What falls when the weather says so: rain, snow, sleet, hail and the rest. */
+  fall: Fall | undefined
+  /** Clouds, wind, a distant thunderhead or a tornado, and the open sky they show in. */
+  skyWx: SkyWeather | undefined
+  open: Uint8Array
   lilies: Lily[]
   fireflies: Bug[]
   dragonflies: Bug[]
@@ -82,6 +89,9 @@ export const makeScene = (kind: Kind, columns: number, rows: number, season: Sea
     lantern: { x: 0, y: 0, lit: cond.phase === 'night' ? 1 : cond.phase === 'dusk' || cond.phase === 'dawn' ? 0.5 : 0 },
     koi: [],
     petals: [],
+    fall: undefined,
+    skyWx: undefined,
+    open: new Uint8Array(0),
     lilies: [],
     fireflies: [],
     dragonflies: [],
@@ -152,6 +162,7 @@ const build = (r: Scene) => {
     for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) if (dx * dx + dy * dy <= rr * rr) put(mx + dx, my + dy, 0xf0f0d8)
   }
 
+  const beforeLand = base.slice()
   const hillTop = skyBottom
 
   // A pagoda set back in the middle: three storeys stacked up from the hill, each with a
@@ -367,6 +378,11 @@ const build = (r: Scene) => {
     for (let dy = -U(2); dy <= U(1.5); dy++) for (let dx = -U(2.5); dx <= U(2.5); dx++) if (Math.hypot(dx, dy * 1.3) <= U(2.3) && hash(sx + dx, groundY + dy) < 0.85) put(sx + dx, groundY + U(1) + dy, mix(shrubC, 0x000000, dy > 0 ? 0.3 : 0))
   }
 
+  // The sky's weather, in whatever sky the hill, the pagoda and the trees leave open.
+  r.open = openAir(base, beforeLand)
+  for (let i = 0; i < r.open.length; i++) if (i >= skyBottom * w) r.open[i] = 0
+  r.skyWx = makeSkyWeather(cond, base, r.open, w, 0, w, 0, skyBottom, S, night, rng(41 + w))
+
   // The card's title across the sky.
   if (isCard && r.title) {
     const cols = r.title.toUpperCase().split('').reduce((s, ch) => s + glyph(ch)[0]!.length, 0) + Math.max(0, r.title.length - 1)
@@ -391,9 +407,11 @@ const build = (r: Scene) => {
     }
   })
 
-  // Falling petals, leaves or snow.
-  const drift = fol.drift ?? (snow ? [0xffffff] : undefined)
-  const count = drift ? Math.round((w * skyBottom) / (cond.precip !== 'none' ? 700 : 1200)) : 0
+  // Falling petals or leaves, or a quiet winter snow; real weather falls instead when it comes.
+  const isWeather = cond.precip !== 'none' || cond.isBlowing
+  r.fall = isWeather ? makeFall(season, cond, 0, 0, w, h, S, night, rng(37 + w)) : undefined
+  const drift = isWeather ? undefined : fol.drift ?? (snow ? [0xffffff] : undefined)
+  const count = drift ? Math.round((w * skyBottom) / 1200) : 0
   const prand = rng(31 + w)
   r.petals = drift ? Array.from({ length: count }, () => ({ x: prand() * w, y: prand() * h, vy: (0.15 + prand() * 0.25) * S, vx: (prand() - 0.5) * 0.3 * S, phase: prand() * 6, color: drift[Math.floor(prand() * drift.length)]! })) : []
 
@@ -415,14 +433,15 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
     if (k.x < r.w * 0.13 || k.x > r.w * 0.89) k.dir = -k.dir as 1 | -1
   }
   const windy = r.cond.wind === 'windy' ? 1.6 : r.cond.wind === 'breezy' ? 0.8 : 0.3
-  const rainy = r.cond.precip === 'rain' || r.cond.precip === 'drizzle' || r.cond.precip === 'freezing'
   for (const p of r.petals) {
-    p.y += rainy ? p.vy * 3 : p.vy
-    p.x += Math.sin(r.tick * 0.05 + p.phase) * 0.3 * windy + (rainy ? windy : 0)
+    p.y += p.vy
+    p.x += Math.sin(r.tick * 0.05 + p.phase) * 0.3 * windy
     if (p.y > r.h) { p.y = 0; p.x = rand() * r.w }
     if (p.x > r.w) p.x = 0
     if (p.x < 0) p.x = r.w
   }
+  if (r.skyWx) stepSkyWeather(r.skyWx)
+  if (r.fall) stepFall(r.fall, r.tick, windPush(r.cond.wind), rand)
   for (const f of r.fireflies) {
     f.x += f.vx + Math.sin(r.tick * 0.03 + f.phase) * 0.15 * r.S
     f.y += Math.cos(r.tick * 0.04 + f.phase * 1.3) * 0.12 * r.S
@@ -441,6 +460,7 @@ export const paintScene = (r: Scene): Uint32Array => {
   const { w, h } = r
   const px = r.base.slice()
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
+  if (r.skyWx) paintSkyWeather(px, w, r.skyWx, r.open, r.tick, r.isNight)
   const rainy = r.cond.precip === 'rain' || r.cond.precip === 'drizzle' || r.cond.precip === 'freezing'
 
   // The pond: a slow shimmer, reflections of the sky, and ripple rings in the rain.
@@ -520,8 +540,10 @@ export const paintScene = (r: Scene): Uint32Array => {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (isIn(x + dx, y + dy)) px[(y + dy) * w + x + dx] = mix(px[(y + dy) * w + x + dx]!, f.color, (dx || dy ? 0.18 : 0.75) * b)
   }
 
-  // Rain streaks.
-  if (rainy) { const rr = rng(r.tick); for (let k = 0; k < (w * h) / 600; k++) { const x = Math.floor(rr() * w), y = Math.floor(rr() * h); for (let s = 0; s < 3; s++) if (isIn(x, y + s) && !r.pond[(y + s) * w + x]) px[(y + s) * w + x] = mix(px[(y + s) * w + x]!, r.isNight ? 0x8a9ab8 : 0xd8e4f0, 0.4 - s * 0.12) } }
+  // Rain, snow, sleet or hail; it vanishes into the pond.
+  // Freezing rain glazes everything it lands on.
+  if (r.cond.precip === 'freezing') paintGlaze(px, r.tick, i => !r.open[i] && !r.pond[i] && !r.letter[i], r.isNight)
+  if (r.fall) paintFall(px, w, r.fall, r.cond, windPush(r.cond.wind), (x, y) => isIn(x, y) && !r.pond[y * w + x])
 
   if (r.flash > 0) for (let i = 0; i < px.length; i++) px[i] = mix(px[i]!, 0xe8ecff, r.sky[i] ? (r.flash >= 3 ? 0.4 : 0.18) : r.flash >= 3 ? 0.1 : 0.04)
   return px

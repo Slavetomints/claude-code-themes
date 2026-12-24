@@ -10,13 +10,14 @@
 // as a huge neon sign. A bloom pass, a vignette and faint scanlines finish it.
 
 import type { City } from './shared/city'
+import { windPush } from './shared/conditions'
 import type { Conditions } from './shared/conditions'
 import { glyph } from './shared/font'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
 import type { Season, Speck } from './shared/season'
-import { driftFor, isFast, moveSpeck, newSpeck, speckDensity } from './shared/season'
+import { driftFor, moveSpeck, newSpeck, paintSpeck, speckDensity } from './shared/season'
 import { cityPalette } from './shared/skyline'
-import { makeBolt, paintBolt } from './shared/weather-fx'
+import { funnelColor, makeBolt, paintBolt, paintFunnel, paintGlaze } from './shared/weather-fx'
 import type { Bolt } from './shared/weather-fx'
 
 type Screen = { x0: number; y0: number; x1: number; y1: number; c0: number; c1: number; phase: number }
@@ -46,6 +47,8 @@ export type Panorama = {
   hasTitle: boolean
   waterY: number
   flakes: Speck[]
+  /** What far specks of snow, sleet or hail fade toward. */
+  speckFar: number
   drift: ReturnType<typeof driftFor>
   cond: Conditions
   isDay: boolean
@@ -341,6 +344,7 @@ export const makePanorama = (city: City, columns: number, rows: number, title: s
     hasTitle: f > 0,
     waterY,
     flakes,
+    speckFar: pal.speckFar,
     drift: fall,
     cond,
     isDay,
@@ -383,6 +387,8 @@ export const paintPanorama = (p: Panorama): Uint32Array => {
   const at = (x: number, y: number) => y * w + x
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
   const night = p.phase === 'night' ? 1 : p.phase === 'dusk' || p.phase === 'dawn' ? 0.75 : 0.3
+  // A tornado twisting down behind the towers.
+  if (p.cond.isFunnel) paintFunnel(px, w, Math.round(w * 0.8), 0, p.waterY - 1, S, p.tick, funnelColor(!p.isDay), i => p.sky[i] === 1)
 
   // Searchlights sweeping the smog, after dark.
   if (!p.isDay || p.phase === 'dusk') {
@@ -513,19 +519,27 @@ export const paintPanorama = (p: Panorama): Uint32Array => {
     px[t.i] = mix(0xffb8e0, 0xc04aff, t.t * 0.8)
   }
 
-  // Rain and snow; rain catches the neon behind it.
+  // Rain and snow; rain catches the neon behind it. Sleet, hail and snow are drawn as everywhere.
+  // Freezing rain glazes everything it lands on.
+  if (p.cond.precip === 'freezing') paintGlaze(px, p.tick, i => !p.sky[i] && i < p.waterY * w, !p.isDay)
+  const look = { S, far: p.speckFar, isHeavy: p.cond.intensity === 'heavy', isIcy: false, tail: [0, -1], push: windPush(p.cond.wind) } as const
+  const putSpeck = (x: number, y: number, c: number, t: number) => {
+    if (isIn(x, y) && y < p.waterY) px[at(x, y)] = t >= 1 ? c : mix(px[at(x, y)]!, c, t)
+  }
   for (const f of p.flakes) {
     const x = Math.floor(f.x * S)
     const y = Math.round(f.y * S)
     if (!isIn(x, y) || y >= p.waterY) continue
-    if (isFast(p.drift) || (p.drift === 'mix' && !f.isSnow)) {
-      const len = (f.isNear ? 4 : 2) * S
+    if (p.drift === 'rain' || p.drift === 'drizzle' || (p.drift === 'mix' && !f.isSnow)) {
+      const len = p.drift === 'drizzle' ? (f.isNear ? 2 : 1) : (f.isNear ? 4 : 2) * S
       for (let k = 0; k < len; k++) {
         if (!isIn(x, y - k)) continue
         const behind = px[at(x, y - k)]!
         px[at(x, y - k)] = mix(behind, mix(0xc8d8ff, behind, 0.3), 0.5 * (1 - k / len))
       }
-    } else if (p.drift !== 'none') px[at(x, y)] = mix(px[at(x, y)]!, f.color, f.isNear ? 0.95 : 0.6)
+      // Freezing rain: each drop ends in a bright bead of ice.
+      if (p.cond.precip === 'freezing') px[at(x, y)] = mix(px[at(x, y)]!, 0xffffff, f.isNear ? 0.95 : 0.6)
+    } else if (!paintSpeck(p.drift, f, x, y, look, putSpeck) && p.drift !== 'none') px[at(x, y)] = mix(px[at(x, y)]!, f.color, f.isNear ? 0.95 : 0.6)
   }
 
   // Bloom over everything that glows.

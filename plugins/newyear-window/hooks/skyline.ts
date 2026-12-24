@@ -4,14 +4,16 @@
 // countdown clock, a one-minute countdown in the last sixty seconds, fireworks over the city
 // at midnight that thin out across the next twenty minutes, and HAPPY NEW YEAR with the year.
 
-import { CLEAR, mixColor } from './shared/conditions'
+import { CLEAR, mixColor, windPush } from './shared/conditions'
 import type { Conditions } from './shared/conditions'
 import { glyph } from './shared/font'
 import { LIGHTS, makeHolidayFx, paintHolidayFx, stepHolidayFx } from './shared/holidays'
 import type { HolidayFx } from './shared/holidays'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
-import type { Season } from './shared/season'
-import { isSnowy } from './shared/weather-fx'
+import { makeFall, paintFall, stepFall } from './shared/season'
+import type { Fall, Season } from './shared/season'
+import { isSnowy, makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
+import type { SkyWeather } from './shared/weather-fx'
 
 export type Kind = 'view' | 'card'
 
@@ -43,7 +45,6 @@ export const resolveStage = (option: unknown, d: Date): Stage => {
   return stageAt(d)
 }
 
-type Flake = { x: number; y: number; vy: number; phase: number }
 type Win = { x: number; y: number; w: number; h: number; color: number; seed: number }
 
 export type Scene = {
@@ -74,7 +75,11 @@ export type Scene = {
   /** The welcome card greeting's box, so fireworks keep clear of it. */
   titleBox: { x0: number; y0: number; x1: number; y1: number } | undefined
   fx: HolidayFx
-  flakes: Flake[]
+  /** What falls past: rain, snow, sleet, hail and the rest. */
+  fall: Fall | undefined
+  /** Clouds, wind, a distant thunderhead or a tornado, and the open sky they show in. */
+  skyWx: SkyWeather | undefined
+  open: Uint8Array
   flash: number
   hasTitle: boolean
   tick: number
@@ -117,7 +122,9 @@ export const makeScene = (kind: Kind, columns: number, rows: number, season: Sea
     beacons: [],
     titleBox: undefined,
     fx: makeHolidayFx('new-year', w, h, 0, S, isNightScene, rng(3 + w)),
-    flakes: [],
+    fall: undefined,
+    skyWx: undefined,
+    open: new Uint8Array(0),
     flash: 0,
     hasTitle: false,
     tick: 0,
@@ -216,6 +223,8 @@ const build = (r: Scene) => {
       base[at(x, y)] = mix(base[at(x, y)]!, 0xdfe6ff, 0.4 + rand() * 0.5)
     }
   }
+
+  const beforeLand = base.slice()
 
   // The street at the bottom.
   for (let y = street; y < h; y++) for (let x = 0; x < w; x++) base[at(x, y)] = night ? (y === street ? 0x2a2634 : 0x14121c) : y === street ? 0x8a8e98 : 0x5a5e68
@@ -335,10 +344,14 @@ const build = (r: Scene) => {
     }
   }
 
+  // The sky's weather, in whatever sky the towers leave open.
+  r.open = openAir(base, beforeLand)
+  for (let i = 0; i < r.open.length; i++) if (!r.sky[i]) r.open[i] = 0
+  r.skyWx = makeSkyWeather(cond, base, r.open, w, 0, w, 0, street, S, r.isNightScene, rng(41 + w))
+
   // Falling weather over the whole scene.
-  const count = Math.round((w * street) / (cond.intensity === 'heavy' ? 900 : cond.intensity === 'light' ? 3200 : 1700))
   const frand = rng(23 + w)
-  r.flakes = cond.precip === 'none' && !cond.isBlowing ? [] : Array.from({ length: count }, () => ({ x: frand() * w, y: frand() * street, vy: 0.2 + frand() * 0.3, phase: frand() * 6 }))
+  r.fall = makeFall(season, cond, 0, 0, w, street, S, r.isNightScene, frand)
 }
 
 export const stepScene = (r: Scene, rand: () => number = Math.random) => {
@@ -363,15 +376,8 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   r.fx.horizon = r.launch
   if (r.stage.kind === 'fireworks') stepHolidayFx(r.fx, rand)
 
-  const push = r.cond.wind === 'windy' ? 0.6 : r.cond.wind === 'breezy' ? 0.25 : 0
-  const isFast = r.cond.precip === 'rain' || r.cond.precip === 'freezing' || r.cond.precip === 'sleet' || r.cond.precip === 'hail' || r.cond.precip === 'drizzle'
-  for (const f of r.flakes) {
-    f.y += isFast ? f.vy * 4 : f.vy
-    f.x += isFast ? push * 2 : Math.sin(r.tick * 0.07 + f.phase) * 0.2 + push
-    if (f.y > r.horizon) f.y = 0
-    if (f.x > r.w) f.x = 0
-    if (f.x < 0) f.x = r.w
-  }
+  if (r.skyWx) stepSkyWeather(r.skyWx)
+  if (r.fall) stepFall(r.fall, r.tick, windPush(r.cond.wind), rand)
   if (r.flash > 0) r.flash--
   else if (r.cond.lightning !== 'none' && rand() < (r.cond.lightning === 'near' ? 0.02 : 0.008)) r.flash = r.cond.lightning === 'near' ? 4 : 2
 }
@@ -383,6 +389,7 @@ export const paintScene = (r: Scene): Uint32Array => {
   const { w, h } = r
   const px = r.base.slice()
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
+  if (r.skyWx) paintSkyWeather(px, w, r.skyWx, r.open, r.tick, r.isNightScene)
 
   // Twinkling windows.
   for (const win of r.windows) {
@@ -430,14 +437,9 @@ export const paintScene = (r: Scene): Uint32Array => {
   if (r.stage.kind === 'fireworks') paintHolidayFx(px, r.fx, i => r.sky[i] === 1 && r.letter[i] === 0 && !inBox(i, text) && !inBox(i, r.titleBox))
 
   // Falling weather.
-  const isFast = r.cond.precip === 'rain' || r.cond.precip === 'freezing' || r.cond.precip === 'drizzle'
-  for (const f of r.flakes) {
-    const x = Math.round(f.x)
-    const y = Math.round(f.y)
-    if (isFast) {
-      for (let k = 0; k < 3; k++) if (isIn(x, y - k)) px[(y - k) * w + x] = mix(px[(y - k) * w + x]!, r.isNightScene ? 0x8a9ab8 : 0xd8e4f0, 0.5 - k * 0.14)
-    } else if (isIn(x, y)) px[y * w + x] = mix(px[y * w + x]!, 0xffffff, 0.8)
-  }
+  // Freezing rain glazes everything it lands on.
+  if (r.cond.precip === 'freezing') paintGlaze(px, r.tick, i => !r.open[i] && !r.letter[i], r.isNightScene)
+  if (r.fall) paintFall(px, w, r.fall, r.cond, windPush(r.cond.wind), isIn)
 
   // A fog or haze veil.
   if (r.cond.haze !== 'none' || r.cond.precip === 'drizzle') {

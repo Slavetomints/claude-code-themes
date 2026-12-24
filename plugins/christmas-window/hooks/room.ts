@@ -7,15 +7,17 @@
 // crosses the window, and from midnight the stockings are full, there are presents under
 // the tree and the cookies are half eaten.
 
-import { CLEAR, mixColor } from './shared/conditions'
+import { CLEAR, mixColor, windPush } from './shared/conditions'
 import type { Conditions } from './shared/conditions'
 import { makeFire, makeGlow, paintFire, stepFire } from './shared/fire'
 import type { Fire } from './shared/fire'
 import { glyph } from './shared/font'
 import { LIGHTS, paintLights, SLEIGH } from './shared/holidays'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
-import type { Season } from './shared/season'
-import { isSnowy } from './shared/weather-fx'
+import { makeFall, paintFall, stepFall } from './shared/season'
+import type { Fall, Season } from './shared/season'
+import { isSnowy, makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
+import type { SkyWeather } from './shared/weather-fx'
 
 export type Kind = 'view' | 'card'
 
@@ -43,7 +45,6 @@ export const resolveStage = (option: unknown, d: Date): Stage => {
   return stageAt(d)
 }
 
-type Flake = { x: number; y: number; vy: number; phase: number }
 
 export type Room = {
   kind: Kind
@@ -73,7 +74,11 @@ export type Room = {
   fireX: number
   fireBottom: number
   glowMap: Float32Array
-  flakes: Flake[]
+  /** What falls past: rain, snow, sleet, hail and the rest. */
+  fall: Fall | undefined
+  /** Clouds, wind, a distant thunderhead or a tornado, and the open sky out the window they show in. */
+  skyWx: SkyWeather | undefined
+  open: Uint8Array
   sleighX: number | undefined
   flash: number
   isNight: boolean
@@ -119,7 +124,9 @@ export const makeRoom = (kind: Kind, columns: number, rows: number, season: Seas
     fireX: 0,
     fireBottom: 0,
     glowMap: new Float32Array(w * h),
-    flakes: [],
+    fall: undefined,
+    skyWx: undefined,
+    open: new Uint8Array(0),
     sleighX: undefined,
     flash: 0,
     isNight: cond.phase === 'night',
@@ -382,9 +389,8 @@ const build = (r: Room) => {
 
   // The outdoors through the glass: the sky, the neighbors' roofs, snow or grass.
   paintOutdoors(r, season, cond)
-  const count = Math.round(((wx1 - wx0) * (wy1 - wy0)) / (cond.intensity === 'heavy' ? 10 : cond.intensity === 'light' ? 40 : 20))
   const rand = rng(17 + w)
-  r.flakes = cond.precip === 'none' && !cond.isBlowing ? [] : Array.from({ length: count }, () => ({ x: wx0 + rand() * (wx1 - wx0), y: wy0 + rand() * (wy1 - wy0), vy: 0.2 + rand() * 0.3, phase: rand() * 6 }))
+  r.fall = makeFall(season, cond, wx0, wy0, wx1, wy1, S, r.isNight, rand)
 }
 
 /** The view through the window, drawn once per build. */
@@ -422,6 +428,7 @@ const paintOutdoors = (r: Room, season: Season, cond: Conditions) => {
       const y = win.y0 + Math.floor(rand() * (horizon - win.y0 - 2))
       out[y * w + x] = mix(out[y * w + x]!, 0xe8ecff, 0.4 + rand() * 0.5)
     }
+  const beforeHouses = out.slice()
   // The houses across the street: dark roofs, warm windows and strings of colored lights after dark.
   const u = r.h / 40
   let x = win.x0 - Math.floor(rand() * 6)
@@ -450,6 +457,10 @@ const paintOutdoors = (r: Room, season: Season, cond: Conditions) => {
     }
     x += hw + Math.round((2 + rand() * 6) * u)
   }
+  // The sky's weather, in the sky the houses leave open through the glass.
+  r.open = openAir(out, beforeHouses)
+  for (let i = 0; i < r.open.length; i++) if (!r.glass[i] || i >= horizon * w) r.open[i] = 0
+  r.skyWx = makeSkyWeather(cond, out, r.open, w, win.x0, win.x1, win.y0, horizon, r.S, phase === 'night', rng(41 + w))
   if (cond.haze !== 'none' || cond.precip === 'drizzle') {
     const veil = phase === 'night' ? 0x30343e : 0xc8ccd4
     const amt = cond.haze === 'fog' ? 0.55 : cond.haze === 'mist' ? 0.3 : 0.25
@@ -470,15 +481,8 @@ export const stepRoom = (r: Room, rand: () => number = Math.random) => {
   }
   stepFire(r.fire, rand)
   const { win } = r
-  const push = r.cond.wind === 'windy' ? 0.6 : r.cond.wind === 'breezy' ? 0.25 : 0
-  const isFast = r.cond.precip === 'rain' || r.cond.precip === 'freezing' || r.cond.precip === 'sleet' || r.cond.precip === 'hail' || r.cond.precip === 'drizzle'
-  for (const f of r.flakes) {
-    f.y += isFast ? f.vy * 4 : f.vy
-    f.x += isFast ? push * 2 : Math.sin(r.tick * 0.07 + f.phase) * 0.2 + push
-    if (f.y > win.y1) f.y = win.y0
-    if (f.x > win.x1) f.x = win.x0
-    if (f.x < win.x0) f.x = win.x1
-  }
+  if (r.skyWx) stepSkyWeather(r.skyWx)
+  if (r.fall) stepFall(r.fall, r.tick, windPush(r.cond.wind), rand)
   if (r.stage.isSleigh) {
     if (r.sleighX === undefined) {
       if (rand() < 0.02) r.sleighX = win.x0 - 34
@@ -497,15 +501,11 @@ export const paintRoom = (r: Room): Uint32Array => {
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
   // The outdoors, snow or rain falling past, the sleigh, a flash of lightning.
   for (let i = 0; i < px.length; i++) if (r.glass[i]) px[i] = r.outdoors[i]!
+  if (r.skyWx) paintSkyWeather(px, w, r.skyWx, r.open, r.tick, r.cond.phase === 'night')
   const glassAt = (x: number, y: number) => isIn(x, y) && r.glass[y * w + x] === 1
-  const isFast = r.cond.precip === 'rain' || r.cond.precip === 'freezing' || r.cond.precip === 'drizzle'
-  for (const f of r.flakes) {
-    const x = Math.round(f.x)
-    const y = Math.round(f.y)
-    if (isFast) {
-      for (let k = 0; k < 3; k++) if (glassAt(x, y - k)) px[(y - k) * w + x] = mix(px[(y - k) * w + x]!, r.isNight ? 0x8a9ab8 : 0xd8e4f0, 0.55 - k * 0.15)
-    } else if (glassAt(x, y)) px[y * w + x] = mix(px[y * w + x]!, 0xffffff, 0.85)
-  }
+  // Freezing rain glazes everything it lands on.
+  if (r.cond.precip === 'freezing') paintGlaze(px, r.tick, i => r.glass[i] === 1 && !r.open[i], r.cond.phase === 'night')
+  if (r.fall) paintFall(px, w, r.fall, r.cond, windPush(r.cond.wind), glassAt)
   if (r.sleighX !== undefined) {
     const y0 = Math.round(win.y0 + (win.y1 - win.y0) * 0.18)
     const bob = Math.round(Math.sin(r.tick * 0.3))
