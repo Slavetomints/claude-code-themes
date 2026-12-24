@@ -2,7 +2,7 @@
 layout: theme
 key: campfire-window
 playground: true
-title: Campfire
+title: Starlit Camp
 gallery_kicker: The night sky
 gallery_title: "The real sky over your camp."
 gallery_sub: "Every star, planet and the Moon exactly where they stand over you, through the seasons."
@@ -13,7 +13,7 @@ gallery:
   - { img: campfire-card.png, cap: "The welcome card at the start of a session." }
 ---
 
-Campfire sits you at a camp under the real night sky, wherever you are. It is the
+Starlit Camp sits you at a camp under the real night sky, wherever you are. It is the
 most literally accurate theme in the set: the sky overhead is not decoration, it is
 an actual star chart for your location and the current moment.
 

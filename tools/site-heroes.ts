@@ -114,7 +114,7 @@ save('train-window', () => viaductCells(train, paintViaduct(train)), () => stepV
 
 // A summer night in Montana, the Milky Way rising over the mountains.
 const night = Date.parse('2026-08-12T05:30:00Z')
-const camp = makeCamp('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: 'CAMPFIRE', where: { lat: 45.68, lon: -111.04 }, now: () => night })
+const camp = makeCamp('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: 'STARLIT CAMP', where: { lat: 45.68, lon: -111.04 }, now: () => night })
 for (let i = 0; i < 40; i++) stepCamp(camp, rand)
 save('campfire-window', () => campCells(camp, paintCamp(camp)), () => stepCamp(camp, rand))
 

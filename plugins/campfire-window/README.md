@@ -1,4 +1,4 @@
-# Campfire
+# Starlit Camp
 
 A camp under the real night sky above your Claude Code prompt in the terminal: the whole horizon around the camp, with a tent and a fire, and on the welcome card a clearing in the mountains with the constellations traced across the sky.
 
@@ -19,7 +19,7 @@ On Claude Code 2.1.275 or later, one line does both:
 /plugin install campfire-window --marketplace Slavetomints/claude-code-themes
 ```
 
-Then pick **Campfire** in `/theme`, and set your town with `/plugin configure campfire-window@slavetomints-themes` so the weather and the sun are yours.
+Then pick **Starlit Camp** in `/theme`, and set your town with `/plugin configure campfire-window@slavetomints-themes` so the weather and the sun are yours.
 
 **Network:** `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com`, only when you set a weather location. No accounts, keys or tracking.
 

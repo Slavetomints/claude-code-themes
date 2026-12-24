@@ -68,7 +68,7 @@ const shot = (kind: 'view' | 'card', season: Season, phase: Phase, weather = 'cl
   const rand = rng(9)
   const rows = kind === 'view' ? 10 : 20
   const ms = AT[season][phase]
-  const c = makeCamp(kind, columns, rows, season, { ...CLEAR, ...PRESETS[weather], phase }, { where: WHERE, now: () => ms, title: 'CAMPFIRE' })
+  const c = makeCamp(kind, columns, rows, season, { ...CLEAR, ...PRESETS[weather], phase }, { where: WHERE, now: () => ms, title: 'STARLIT CAMP' })
   for (let i = 0; i < steps; i++) stepCamp(c, rand)
   return frame(columns, rows, campCells(c, paintCamp(c)))
 }

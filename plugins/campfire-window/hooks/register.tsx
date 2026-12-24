@@ -1,4 +1,4 @@
-// The campfire: a camp under the real night sky. Above the prompt, the whole horizon around
+// Starlit Camp: a camp under the real night sky. Above the prompt, the whole horizon around
 // the camp with the fire in the middle; on the welcome card, a clearing in the mountains
 // with a tent, the fire and the constellations. Everything else (seasons, weather, the sun,
 // the info box) is shared.
@@ -11,8 +11,8 @@ import type { ThemeSpec } from './shared/theme'
 
 const CAMPFIRE: ThemeSpec = {
   plugin: 'campfire-window',
-  colorTheme: { name: 'Campfire', slug: 'campfire' },
-  defaultTitle: 'CAMPFIRE',
+  colorTheme: { name: 'Starlit Camp', slug: 'campfire' },
+  defaultTitle: 'STARLIT CAMP',
   // The info box's colors: firelight, embers, tent canvas, the night sky, pine.
   ink: {
     frame: '#5a4a5a',

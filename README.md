@@ -41,7 +41,7 @@ claude plugin marketplace add Slavetomints/claude-code-themes
 claude plugin install campfire-window@slavetomints-themes
 ```
 
-Then pick **Campfire** in `/theme`, and set your town with `/plugin configure campfire-window@slavetomints-themes` so the weather and the sky are yours (set `temperatureUnit` to `C` there for Celsius). Swap in any theme below. Install as many as you like: `/theme` switches between them.
+Then pick **Starlit Camp** in `/theme`, and set your town with `/plugin configure campfire-window@slavetomints-themes` so the weather and the sky are yours (set `temperatureUnit` to `C` there for Celsius). Swap in any theme below. Install as many as you like: `/theme` switches between them.
 
 ## Contents
 
@@ -102,7 +102,7 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 </td>
 <td width="50%" valign="top">
 <a href="docs/campfire-window.md"><img src="assets/showcase/campfire-window.png" alt="A campfire under the Milky Way" width="100%"></a>
-<h3>Campfire</h3>
+<h3>Starlit Camp</h3>
 <p>A camp under the <b>real night sky</b>: 1,600 stars, the planets and the Moon at its true phase exactly where they stand over you, the Milky Way, shooting stars by the dozen on meteor shower nights. The fire sputters in the rain.</p>
 <p><code>campfire-window</code> · <a href="docs/campfire-window.md">docs</a></p>
 </td>
@@ -226,7 +226,7 @@ Or inside Claude Code:
 | Space Station | `space-window@slavetomints-themes` | **Space Station** |
 | Halcyon | `neon-window@slavetomints-themes` | **Halcyon** |
 | Train | `train-window@slavetomints-themes` | **Train** |
-| Campfire | `campfire-window@slavetomints-themes` | **Campfire** |
+| Starlit Camp | `campfire-window@slavetomints-themes` | **Starlit Camp** |
 | Christmas | `christmas-window@slavetomints-themes` | **Christmas** |
 | New Year | `newyear-window@slavetomints-themes` | **New Year** |
 | Lighthouse | `lighthouse-window@slavetomints-themes` | **Lighthouse** |
@@ -280,7 +280,7 @@ The same settings live in `~/.claude/settings.json`, if you'd rather edit them t
       "options": {
         "weatherLocation": "Bozeman, Montana",
         "temperatureUnit": "F",
-        "title": "CAMPFIRE"
+        "title": "STARLIT CAMP"
       }
     }
   }
@@ -289,7 +289,7 @@ The same settings live in `~/.claude/settings.json`, if you'd rather edit them t
 
 ### 2. Pick the color theme
 
-Open `/theme` and pick the theme's color theme: **Cabin**, **Chicago**, **Space Station**, **Halcyon**, **Train** or **Campfire**. With several themes installed, this is also how you switch between them: each theme draws only while its own color theme is picked (pick a color theme from outside the collection and one of them still draws).
+Open `/theme` and pick the theme's color theme: **Cabin**, **Chicago**, **Space Station**, **Halcyon**, **Train** or **Starlit Camp**. With several themes installed, this is also how you switch between them: each theme draws only while its own color theme is picked (pick a color theme from outside the collection and one of them still draws).
 
 Its colors follow the season by themselves: the plugin rewrites it at the start of a session when the season has turned, so there is nothing to switch. The files live in `~/.claude/themes/`, and a theme appears in `/theme` once its plugin has started.
 
@@ -317,7 +317,7 @@ Every theme has these options, with a few exceptions: the Space Station has no `
 | --- | --- | --- |
 | `weatherLocation` | Your town, like `Bozeman, Montana`, or `lat,lon`. Empty turns the weather off, and the time of day falls back to your clock. | empty |
 | `temperatureUnit` | `F` or `C` | `F` |
-| `title` | The big pixel letters on the welcome card. A to Z, spaces and hyphens. | the theme's name (`CABIN`, `CHICAGO`, `ORBIT`, `HALCYON`, `ALL ABOARD`, `CAMPFIRE`, `MERRY CHRISTMAS`) |
+| `title` | The big pixel letters on the welcome card. A to Z, spaces and hyphens. | the theme's name (`CABIN`, `CHICAGO`, `ORBIT`, `HALCYON`, `ALL ABOARD`, `STARLIT CAMP`, `MERRY CHRISTMAS`) |
 | `season` | `auto` follows the calendar. Pick `winter`, `spring`, `summer` or `autumn` to pin the view and its color theme to one. | `auto` |
 | `weather` | `auto` shows the real weather. Pick any condition to preview it: `clear`, `partly`, `overcast`, `drizzle`, `rain`, `heavy-rain`, `freezing-rain`, `sleet`, `hail`, `snow`, `heavy-snow`, `blizzard`, `blowing-snow`, `mix`, `thunderstorm`, `distant-storm`, `fog`, `mist`, `haze`, `smoke`, `dust`, `ash`, `windy`, `tornado`. | `auto` |
 | `timeOfDay` | `auto` follows the sun. Pick `dawn`, `day`, `dusk` or `night` to preview it. | `auto` |
