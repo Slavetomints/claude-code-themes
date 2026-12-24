@@ -25,7 +25,7 @@ A lighthouse on a rocky coast above the [Claude Code](https://claude.com/claude-
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install lighthouse-window@slavetomints-themes
 /plugin configure lighthouse-window@slavetomints-themes
