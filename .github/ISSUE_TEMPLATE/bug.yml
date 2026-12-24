@@ -1,6 +1,6 @@
 name: Bug
 description: Something's wrong
-labels: ["type: bug"]
+labels: ["type: bug", "status: needs triage"]
 body:
   - type: checkboxes
     id: preflight

@@ -1,7 +1,7 @@
 name: City request
 description: Ask for a city's skyline in the city theme
 title: "City: "
-labels: ["type: city request", "theme: city"]
+labels: ["type: city request", "theme: city", "status: needs triage"]
 body:
   - type: checkboxes
     id: preflight
