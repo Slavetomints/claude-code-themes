@@ -55,7 +55,8 @@ After editing a plugin, run `/reload-plugins` in Claude Code to see the change, 
 One command runs every check CI runs, and prints what passed, failed or was skipped:
 
 ```sh
-npm run check            # add -- --site to build the site and run htmlproofer too
+npm run check            # add -- --site to build the site and run htmlproofer and the axe check too
+                         # (the axe check needs: npx playwright install chromium-headless-shell)
 npm run fix              # sync shared/, apply ESLint's and markdownlint's fixes, format the Python
 ```
 

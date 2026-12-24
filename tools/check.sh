@@ -5,7 +5,8 @@
 # installed, typos, actionlint (with shellcheck), yamllint and ruff. Exits non-zero if any
 # check fails; a check whose tool isn't installed is skipped and listed, not failed.
 # Needs `npm ci` first. `npm run check` runs it; `--site` also builds the site and runs
-# htmlproofer (needs Ruby and Bundler).
+# htmlproofer (needs Ruby and Bundler) and the axe check (needs a browser:
+# `npx playwright install chromium-headless-shell`).
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -81,6 +82,9 @@ if [ "${1:-}" = "--site" ]; then
   if have bundle; then
     run "site builds" sh -c 'tools/sync-site-docs.sh && cd site && bundle exec jekyll build -q'
     run "htmlproofer" sh -c 'cd site && bundle exec htmlproofer _site --disable-external --checks Links,Images,Scripts'
+    if node -e "import('playwright').then(p => p.chromium.launch()).then(b => b.close()).catch(() => process.exit(1))" >/dev/null 2>&1; then
+      run "site accessibility (axe)" node tools/a11y.ts site/_site
+    else skip "site accessibility (axe)" "npx playwright install chromium-headless-shell"; fi
   else skip "site" "Ruby and Bundler, then cd site && bundle install"; fi
 fi
 
