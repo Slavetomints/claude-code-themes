@@ -98,8 +98,7 @@ const COLOR_THEMES: Record<string, readonly string[]> = {
 const MARKETPLACE = '@slavetomints-themes'
 
 /** Options a theme takes from its siblings when its own isn't set, so they're set once. */
-const SHARED_OPTIONS = ['weatherLocation', 'title', 'temperatureUnit'] as const
-type SharedOption = (typeof SHARED_OPTIONS)[number]
+type SharedOption = 'weatherLocation' | 'title' | 'temperatureUnit'
 
 /**
  * An option as the user set it: this theme's own stored value if there is one, otherwise the
