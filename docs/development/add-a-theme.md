@@ -30,7 +30,7 @@ New to how the drawing works? Read [how a scene is drawn](how-a-scene-is-drawn.m
 
 ## Version and changelog
 
-- Every theme shares one version. Bump all plugins' `plugin.json` versions together and add a `CHANGELOG.md` entry; `tools/check-versions.sh` checks both. (Adding a *city* does not bump the version; adding a *theme* does.)
+- Every theme shares one version. Bump all plugins' `plugin.json` versions together, and in `CHANGELOG.md` add the theme under Unreleased's **Added** and turn Unreleased into the new version (see [releasing](maintaining.md#releasing)); `tools/check-versions.sh` checks both. (Adding a *city* does not bump the version; adding a *theme* does.)
 
 When it is ready, open a pull request following [commits and pull requests](commits-and-prs.md).
 

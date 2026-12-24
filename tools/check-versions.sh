@@ -14,7 +14,8 @@ if [ "$(wc -l <<<"$distinct")" -ne 1 ]; then
   echo "$versions"
   exit 1
 fi
-changelog="$(grep -m1 -oE '^## [0-9]+\.[0-9]+\.[0-9]+' "$root/CHANGELOG.md" | cut -c4-)"
+# The newest released entry: "## [1.2.0](...) - <date>", below the Unreleased section.
+changelog="$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' "$root/CHANGELOG.md" | tr -d '#[] ')"
 if [ "$distinct" != "$changelog" ]; then
   echo "The themes are at $distinct but CHANGELOG.md's newest entry is ${changelog:-missing}."
   exit 1
