@@ -1,0 +1,32 @@
+name: Tracking issue
+description: For maintainers. A goal split into sub-issues, one pull request each
+title: "Tracking: "
+labels: ["type: enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A tracking issue holds a plan, not work. Each piece of work is a sub-issue, filed through its own form and linked here (an issue's **Create sub-issue** button, or `gh api -X POST repos/Slavetomints/claude-code-themes/issues/<this>/sub_issues -F sub_issue_id=<id>`). Close this when its last sub-issue closes. Suggesting something new? Use **Feature request** instead.
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What's true when this is done, in a sentence or two, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A checklist anyone can verify.
+      value: |
+        - [ ] Every sub-issue below is closed.
+    validations:
+      required: true
+  - type: textarea
+    id: order
+    attributes:
+      label: Order and notes
+      description: Optional. Which sub-issues go first and why, what each depends on, anything decided along the way.
+    validations:
+      required: false
