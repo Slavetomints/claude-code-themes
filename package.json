@@ -27,5 +27,8 @@
   },
   "allowScripts": {
     "@anthropic-ai/claude-code@2.1.353": true
+  },
+  "overrides": {
+    "katex": "0.18.2"
   }
 }
