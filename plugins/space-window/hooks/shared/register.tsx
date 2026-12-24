@@ -254,7 +254,11 @@ async function readRepo($: EngineInterface, info: Info) {
       return
     }
     const { exitCode, stdout } = await $.process.run(['git', 'status', '--porcelain=v1', '--branch'], { cwd: repo.root, timeoutMs: 5000 })
-    if (exitCode !== 0) return
+    // A failed status (a held index.lock, a broken repo) shows no branch rather than an old one.
+    if (exitCode !== 0) {
+      info.repo = undefined
+      return
+    }
     info.repo = repoFromStatus(stdout, repo.name ?? repo.root.split('/').pop() ?? '')
   } catch {
     info.repo = undefined
