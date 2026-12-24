@@ -20,12 +20,13 @@
     <link rel="stylesheet" href="{{ '/assets/css/site.css' | versioned | relative_url }}">
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="grain" aria-hidden="true"></div>
 
     <header class="nav" id="nav">
       <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true"></span>claude-code-themes</a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Main">
         <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} class="active"{% endif %}>Home</a>
         <a href="{{ '/themes/' | relative_url }}"{% if page.url contains 'themes' %} class="active"{% endif %}>Themes</a>
         <a href="{{ '/docs/' | relative_url }}"{% if page.url contains '/docs' %} class="active"{% endif %}>Docs</a>
@@ -34,7 +35,7 @@
       </nav>
     </header>
 
-    <main>{{ content }}</main>
+    <main id="main" tabindex="-1">{{ content }}</main>
 
     <footer class="site-foot">
       <div class="foot-inner">

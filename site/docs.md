@@ -12,19 +12,19 @@ permalink: /docs/
 
     <div class="docs-cards">
       <a class="docs-card" href="{{ '/docs/install/linux/' | relative_url }}">
-        <h3>Install</h3>
+        <h2>Install</h2>
         <p>Add the themes to Claude Code on Linux, macOS or Windows.</p>
       </a>
       <a class="docs-card" href="{{ '/docs/cabin-window/' | relative_url }}">
-        <h3>The themes</h3>
+        <h2>The themes</h2>
         <p>What each one draws through the seasons, sun and weather, and how to turn it on.</p>
       </a>
       <a class="docs-card" href="{{ '/docs/city-window/' | relative_url }}">
-        <h3>The cities</h3>
+        <h2>The cities</h2>
         <p>Eleven real skylines for the city theme, each with its own landmarks.</p>
       </a>
       <a class="docs-card" href="{{ '/docs/contributing/' | relative_url }}">
-        <h3>Contributing</h3>
+        <h2>Contributing</h2>
         <p>Add a city or a whole theme, set up your machine, and how changes get reviewed.</p>
       </a>
     </div>
