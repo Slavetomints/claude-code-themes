@@ -4,6 +4,10 @@
 [default.extend-identifiers]
 oOfoOofOo = "oOfoOofOo"
 
+[default]
+# North Dakota's code in the US state table (shared/info.ts), which reads as a typo of "and".
+extend-ignore-re = ["nd: 'north dakota'"]
+
 [files]
 extend-exclude = [
   "plugins/*/hooks/stars.ts",

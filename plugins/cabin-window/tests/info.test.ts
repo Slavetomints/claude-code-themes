@@ -27,7 +27,7 @@ const PORTLANDS = reply(
   place('Portland', -38.34174, 141.60421, 'AU', 'Australia', 'Victoria'),
 )
 
-const PARISES = reply(
+const PARIS_TOWNS = reply(
   place('Paris', 48.85341, 2.3488, 'FR', 'France', 'Île-de-France'),
   place('Paris', 33.66094, -95.55551, 'US', 'United States', 'Texas'),
 )
@@ -35,13 +35,13 @@ const PARISES = reply(
 test('a US state code finds the town in that state', () => {
   expect(placeFrom(PORTLANDS, 'ME')).toEqual({ lat: 43.66147, lon: -70.25533, name: 'Portland' })
   expect(placeFrom(PORTLANDS, 'or')).toEqual({ lat: 45.52345, lon: -122.67621, name: 'Portland' })
-  expect(placeFrom(PARISES, 'TX')).toEqual({ lat: 33.66094, lon: -95.55551, name: 'Paris' })
+  expect(placeFrom(PARIS_TOWNS, 'TX')).toEqual({ lat: 33.66094, lon: -95.55551, name: 'Paris' })
 })
 
 test('a country code matches exactly, and a name by its start', () => {
   expect(placeFrom(PORTLANDS, 'AU')?.lat).toBe(-38.34174)
-  expect(placeFrom(PARISES, 'FR')?.lat).toBe(48.85341)
-  expect(placeFrom(PARISES, 'Texas')?.lat).toBe(33.66094)
+  expect(placeFrom(PARIS_TOWNS, 'FR')?.lat).toBe(48.85341)
+  expect(placeFrom(PARIS_TOWNS, 'Texas')?.lat).toBe(33.66094)
   expect(placeFrom(PORTLANDS, 'Austr')?.lat).toBe(-38.34174)
   expect(placeFrom(PORTLANDS, 'Maine')?.lat).toBe(43.66147)
 })
