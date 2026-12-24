@@ -1,0 +1,17 @@
+{
+  // The compiler settings tools/typecheck.sh checks the renderers and build scripts with.
+  // They run on Node's type stripping, which drops types without checking them.
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "files": []
+}
