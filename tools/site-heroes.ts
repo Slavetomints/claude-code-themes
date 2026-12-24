@@ -24,6 +24,8 @@ import { makeScene as makeLighthouse, paintScene as paintLighthouse, sceneCells 
 import { makeScene as makeGarden, paintScene as paintGarden, sceneCells as gardenCells, stepScene as stepGarden } from './.heroes/garden-window/garden.ts'
 import { makeMarquee, marqueeCells, paintMarquee, stepMarquee } from './.heroes/wrigleyville-window/marquee.ts'
 
+/** The day the cards are drawn on, for anything that reads the date. */
+const FIXED_DAY = Date.parse('2026-10-14T21:00:00')
 const OUT = join(import.meta.dirname, '..', 'site', 'assets', 'img')
 const SHOWCASE = join(import.meta.dirname, '..', 'assets', 'showcase')
 /** Frames each card animates for in the showcase, at the themes' own 120 ms a frame. */
@@ -85,13 +87,17 @@ const save = (name: string, cells: () => string, step: () => void) => {
 rmSync(TMP, { recursive: true, force: true })
 mkdirSync(TMP, { recursive: true })
 mkdirSync(SHOWCASE, { recursive: true })
-const rand = rng(4)
+// Each card gets its own random source from the same seed, so one card's steps can't shift
+// the next card's, and nothing reads the real clock: the same pixels on any day (#285).
+let rand = rng(4)
 
 const cabin = makeCard(COLS, ROWS, 'CABIN', 3, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' })
 for (let i = 0; i < 60; i++) stepCard(cabin, rand)
-save('cabin-window', () => cardCells(cabin, paintCard(cabin)), () => stepCard(cabin, rand))
+const cabinPaint = rng(5)
+save('cabin-window', () => cardCells(cabin, paintCard(cabin, cabinPaint)), () => stepCard(cabin, rand))
 
-const city = makeSkyline(CHICAGO, COLS, ROWS, 'autumn', { ...CLEAR, phase: 'night' }, { title: 'CHICAGO' })
+rand = rng(4)
+const city = makeSkyline(CHICAGO, COLS, ROWS, 'autumn', { ...CLEAR, phase: 'night' }, { title: 'CHICAGO', now: () => FIXED_DAY })
 for (let i = 0; i < 60; i++) stepSkyline(city, rand)
 save('city-window', () => skylineCells(city, paintSkyline(city)), () => stepSkyline(city, rand))
 
@@ -99,14 +105,17 @@ save('city-window', () => skylineCells(city, paintSkyline(city)), () => stepSkyl
 const at = Date.parse('2026-12-14T08:40:00Z')
 takeFix({ lat: 19.5, lon: -41.2, at: at - 15_000 })
 takeFix({ lat: 20, lon: -40, at })
+rand = rng(4)
 const space = makeCupola(COLS, ROWS, { ...CLEAR, phase: 'day' }, undefined, { title: 'ORBIT', now: () => at })
 for (let i = 0; i < 9; i++) stepCupola(space, rand)
 save('space-window', () => cupolaCells(space, paintCupola(space)), () => stepCupola(space, rand))
 
+rand = rng(4)
 const neon = makePanorama(HALCYON, COLS, ROWS, 'HALCYON', 'autumn', { ...CLEAR, ...PRESETS['rain'], phase: 'night' })
 for (let i = 0; i < 40; i++) stepPanorama(neon, rand)
 save('neon-window', () => panoramaCells(neon, paintPanorama(neon)), () => stepPanorama(neon, rand))
 
+rand = rng(4)
 const train = makeViaduct(COLS, ROWS, 'ALL ABOARD', 'autumn', { ...CLEAR, phase: 'dusk' })
 for (let i = 0; i < 80; i++) stepViaduct(train, rand)
 train.trainX = train.w * 0.72
@@ -114,34 +123,40 @@ save('train-window', () => viaductCells(train, paintViaduct(train)), () => stepV
 
 // A summer night in Montana, the Milky Way rising over the mountains.
 const night = Date.parse('2026-08-12T05:30:00Z')
+rand = rng(4)
 const camp = makeCamp('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: 'STARLIT CAMP', where: { lat: 45.68, lon: -111.04 }, now: () => night })
 for (let i = 0; i < 40; i++) stepCamp(camp, rand)
 save('campfire-window', () => campCells(camp, paintCamp(camp)), () => stepCamp(camp, rand))
 
 // Christmas morning: Santa's been, a fire going, snow at the window.
 const morning = Date.parse('2026-12-25T08:30:00')
+rand = rng(4)
 const room = makeRoom('card', COLS, ROWS, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'dawn' }, { title: 'MERRY CHRISTMAS', now: () => morning, scene: 'morning' })
 for (let i = 0; i < 40; i++) stepRoom(room, rand)
 save('christmas-window', () => roomCells(room, paintRoom(room)), () => stepRoom(room, rand))
 
 // Midnight on New Year's: fireworks over the city, and the greeting across the sky.
 const midnight = Date.parse('2027-01-01T00:00:20')
+rand = rng(4)
 const nye = makeScene('card', COLS, ROWS, 'winter', { ...CLEAR, phase: 'night' }, { title: 'HAPPY NEW YEAR', now: () => midnight, scene: 'midnight' })
 for (let i = 0; i < 60; i++) stepScene(nye, rand)
 save('newyear-window', () => sceneCells(nye, paintScene(nye)), () => stepScene(nye, rand))
 
 // The lighthouse at night, the beam sweeping the sky over the sea.
+rand = rng(4)
 const light = makeLighthouse('card', COLS, ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: 'LIGHTHOUSE' })
 for (let i = 0; i < 55; i++) stepLighthouse(light, rand)
 save('lighthouse-window', () => lighthouseCells(light, paintLighthouse(light)), () => stepLighthouse(light, rand))
 
 // The garden in spring: cherry blossom over the koi pond.
+rand = rng(4)
 const garden = makeGarden('card', COLS, ROWS, 'spring', { ...CLEAR, phase: 'day' }, { title: 'GARDEN' })
 for (let i = 0; i < 40; i++) stepGarden(garden, rand)
 save('garden-window', () => gardenCells(garden, paintGarden(garden)), () => stepGarden(garden, rand))
 
 // Wrigleyville: the marquee at Clark and Addison on a summer game day.
 const gameDay = () => Date.parse('2026-07-14T20:00:00Z')
+rand = rng(4)
 const wrigley = makeMarquee(COLS, ROWS, 'summer', { ...CLEAR, phase: 'day' }, { title: 'WRIGLEYVILLE', now: gameDay })
 for (let i = 0; i < 20; i++) stepMarquee(wrigley, rand)
 save('wrigleyville-window', () => marqueeCells(wrigley, paintMarquee(wrigley)), () => stepMarquee(wrigley, rand))
@@ -156,9 +171,9 @@ const ICON_CROP = 256
 type IconSpec = { rows: number; cols?: number; crop?: number; x: number; y: number; cells: (cols: number, rows: number) => string }
 const ICONS: Record<string, IconSpec> = {
   // The cabin in the snow, its windows lit.
-  'cabin-window': { rows: 30, x: 0.25, y: 0.6, cells: (c, r) => { const k = makeCard(c, r, '', 3, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' }); const g = rng(11); for (let i = 0; i < 60; i++) stepCard(k, g); return cardCells(k, paintCard(k)) } },
+  'cabin-window': { rows: 30, x: 0.25, y: 0.6, cells: (c, r) => { const k = makeCard(c, r, '', 3, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' }); const g = rng(11); for (let i = 0; i < 60; i++) stepCard(k, g); return cardCells(k, paintCard(k, rng(12))) } },
   // Willis Tower's masts and its neighbors against the night.
-  'city-window': { rows: 26, x: 0.33, y: 0.6, cells: (c, r) => { const k = makeSkyline(CHICAGO, c, r, 'autumn', { ...CLEAR, phase: 'night' }, { title: '' }); const g = rng(11); for (let i = 0; i < 60; i++) stepSkyline(k, g); return skylineCells(k, paintSkyline(k)) } },
+  'city-window': { rows: 26, x: 0.33, y: 0.6, cells: (c, r) => { const k = makeSkyline(CHICAGO, c, r, 'autumn', { ...CLEAR, phase: 'night' }, { title: '', now: () => FIXED_DAY }); const g = rng(11); for (let i = 0; i < 60; i++) stepSkyline(k, g); return skylineCells(k, paintSkyline(k)) } },
   // The station over the Earth's limb.
   'space-window': { rows: 30, x: 0.63, y: 0.34, cells: (c, r) => { const k = makeCupola(c, r, { ...CLEAR, phase: 'day' }, undefined, { title: '', now: () => at }); const g = rng(11); for (let i = 0; i < 9; i++) stepCupola(k, g); return cupolaCells(k, paintCupola(k)) } },
   // Halcyon's tallest neon tower and the jellyfish hologram, in the rain.

@@ -183,8 +183,19 @@ export const drawPile = (base: Uint32Array, w: number, bottom: number, depth: nu
   }
 }
 
-/** A wind line streaming across the view. */
-export type Gust = { x: number; y: number; len: number; speed: number }
+/** A wind line streaming across the view; `lap` counts its trips across. */
+export type Gust = { x: number; y: number; len: number; speed: number; lap?: number }
+
+/**
+ * How far back off the edge a gust starts its next trip: a share of its length that looks
+ * random but comes from the gust and its lap, so the same scene draws the same on a rerun.
+ */
+const restartAt = (g: Gust) => {
+  g.lap = (g.lap ?? 0) + 1
+  // Its speed is in the hash too, so two gusts at the same height and length don't move in step.
+  const h = Math.imul((g.y | 0) * 73856093 ^ (g.len | 0) * 19349663 ^ Math.round(g.speed * 1000) * 2654435 ^ g.lap * 83492791, 2654435761) >>> 0
+  return g.len * ((h % 1000) / 1000)
+}
 
 /** Wind lines streaming across the view. */
 export const makeGusts = (count: number, rand: Rand, w: number, top: number, bottom: number, S: number): Gust[] =>
@@ -199,7 +210,7 @@ export const makeGusts = (count: number, rand: Rand, w: number, top: number, bot
 export const moveGusts = (gusts: Gust[], w: number) => {
   for (const g of gusts) {
     g.x += g.speed
-    if (g.x - g.len > w) g.x = -g.len * Math.random()
+    if (g.x - g.len > w) g.x = -restartAt(g)
   }
 }
 
@@ -368,7 +379,7 @@ export const stepSkyWeather = (s: SkyWeather) => {
   }
   for (const g of s.gusts) {
     g.x += g.speed
-    if (g.x - g.len > s.x1) g.x = s.x0 - g.len * Math.random()
+    if (g.x - g.len > s.x1) g.x = s.x0 - restartAt(g)
   }
 }
 
