@@ -99,7 +99,7 @@ h1, h2, h3 { font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; margi
 .cmd { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin: 14px 0; }
 .cmd-label { grid-column: 1 / -1; font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); }
 .cmd code { overflow-x: auto; white-space: nowrap; color: #f4f0ff; padding-bottom: 2px; }
-.copy { font: 600 0.8em Inter, sans-serif; color: #120d1c; background: var(--accent); border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; transition: filter 160ms; }
+.copy { font: 600 0.8em Inter, sans-serif; color: #120d1c; background: color-mix(in srgb, var(--accent) 80%, #fff); border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; transition: filter 160ms; }
 .copy:hover { filter: brightness(1.1); }
 .copy.done { background: var(--green); }
 
@@ -291,7 +291,8 @@ section { padding: 56px 0; }
 .cx-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
 .cx-seg button { font: 600 0.82em Inter, sans-serif; color: var(--dim); background: transparent; border: 0; border-radius: 7px; padding: 6px 11px; cursor: pointer; transition: background 160ms, color 160ms; }
 .cx-seg button:hover { color: var(--text); }
-.cx-seg button.on { color: #120d1c; background: var(--accent); }
+/* Dark text on the accent, lifted a fifth toward white so every theme's accent reaches 4.5:1 (the reds were 3.7 to 4.5). */
+.cx-seg button.on { color: #120d1c; background: color-mix(in srgb, var(--accent) 80%, #fff); }
 /* A long list (the weather) is a dropdown (cx-select.js), styled to sit with the button segments. */
 .cx-dd { position: relative; }
 .cx-select { font: 600 0.82em Inter, sans-serif; color: var(--text); background-color: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); border-radius: 10px;
@@ -306,7 +307,7 @@ section { padding: 56px 0; }
   background: #120d1c; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2)); border-radius: 10px; box-shadow: 0 18px 40px -12px #000; }
 .cx-list li { font: 600 0.82em Inter, sans-serif; color: var(--dim); padding: 7px 11px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
 .cx-list li.active { color: var(--text); background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.cx-list li[aria-selected="true"] { color: #120d1c; background: var(--accent); }
+.cx-list li[aria-selected="true"] { color: #120d1c; background: color-mix(in srgb, var(--accent) 80%, #fff); }
 @media (forced-colors: active) { .cx-list li.active { outline: 2px solid Highlight; } .cx-list li[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 /* The playground's screens: the window above the prompt, then the welcome card. */
 .cx-screen { margin: 0; }
