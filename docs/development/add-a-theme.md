@@ -30,3 +30,5 @@ A theme is a bigger job than [adding a city](add-a-city.md). Build it in `plugin
 - Every theme shares one version. Bump all plugins' `plugin.json` versions together and add a `CHANGELOG.md` entry; `tools/check-versions.sh` checks both. (Adding a *city* does not bump the version; adding a *theme* does.)
 
 When it is ready, open a pull request following [commits and pull requests](commits-and-prs.md).
+
+Once it's released, list it in the Claude directory following [list the themes in the Claude directory](list-in-the-claude-directory.md).
