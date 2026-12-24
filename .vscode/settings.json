@@ -1,0 +1,33 @@
+{
+  // There's no formatter (formatting is by hand: docs/development/code-standards.md), so
+  // nothing reformats on save. ESLint fixes what it can when you save.
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "eslint.useFlatConfig": true,
+
+  // The TypeScript CI uses (npm ci installs it), not the editor's own.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+
+  // The ruff extension for the two Python generators, with ruff.toml.
+  "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" },
+
+  // Each plugin's hooks/shared/ is a copy of shared/, made by tools/sync-shared.sh: edit
+  // shared/ at the root. Marked read-only so an edit to a copy can't slip in.
+  "files.readonlyInclude": { "plugins/*/hooks/shared/**": true },
+
+  // Generated files and build output stay out of search results.
+  "search.exclude": {
+    "plugins/*/hooks/shared/**": true,
+    "plugins/*/hooks/stars.ts": true,
+    "plugins/*/hooks/land.ts": true,
+    "site/assets/js/*-engine.js": true,
+    "site/_site/**": true,
+    "site/_docs/**": true,
+    "site/assets/docs/**": true,
+    "tools/.build/**": true,
+    "tools/.heroes/**": true,
+    "package-lock.json": true,
+    "site/Gemfile.lock": true
+  }
+}
