@@ -23,7 +23,7 @@ A city skyline at night above the [Claude Code](https://claude.com/claude-code) 
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install newyear-window@slavetomints-themes
 /plugin configure newyear-window@slavetomints-themes
