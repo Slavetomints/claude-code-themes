@@ -383,7 +383,7 @@ Run `/reload-plugins`. Claude Code can keep using its cached copy until then.
 <details>
 <summary><b>The weather says "set a weather location" or "no place called ...".</b></summary>
 
-Set `weatherLocation` (see [Setting up](#setting-up)). If the town isn't found, add the state or country after a comma (`Springfield, Illinois`), or use coordinates.
+Set `weatherLocation` (see [Setting up](#setting-up)). If the town isn't found, add the state or country after a comma (`Springfield, Illinois`, `Portland, ME`, `Paris, FR`), or use coordinates.
 </details>
 
 <details>
