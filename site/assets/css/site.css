@@ -145,7 +145,7 @@ section { padding: 56px 0; }
 .tcard:hover::after { opacity: 1; }
 .tcard-img { width: 100%; aspect-ratio: 560 / 160; object-fit: cover; border-bottom: 1px solid var(--line); }
 .tcard-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
-.tcard-body h3 { font-family: Silkscreen, monospace; font-weight: 400; color: var(--accent); font-size: 19px; letter-spacing: 0; }
+.tcard-body h2, .tcard-body h3 { font-family: Silkscreen, monospace; font-weight: 400; color: var(--accent); font-size: 19px; letter-spacing: 0; }
 .tagline { margin: 0; color: var(--dim); font-size: 0.92em; flex: 1; }
 .cmd.compact { margin: 0; padding: 8px 10px; }
 .cmd.compact code { font-size: 0.8em; }
@@ -164,8 +164,8 @@ section { padding: 56px 0; }
 .lane { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
 .lane.shipped { border-color: color-mix(in srgb, var(--green) 35%, var(--line)); background: color-mix(in srgb, var(--green) 6%, var(--panel)); }
 .lane-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-.lane-head h3 { font-size: 15px; letter-spacing: 0; }
-.lane.shipped .lane-head h3 { color: var(--green); }
+.lane-head h2, .lane-head h3 { font-size: 15px; letter-spacing: 0; }
+.lane.shipped .lane-head h2, .lane.shipped .lane-head h3 { color: var(--green); }
 .lane-note { color: var(--dim); font-size: 0.85em; }
 .lanes { display: grid; gap: 16px; grid-template-columns: 1fr; margin-top: 16px; }
 .roadmap-grid { display: grid; gap: 16px; margin-top: 28px; }
@@ -224,11 +224,11 @@ section { padding: 56px 0; }
 .post-body > :first-child { margin-top: 0; }
 .post-body p { margin: 0 0 18px; }
 .post-body strong { color: var(--text); }
-.post-body h3 { font-size: 1.18em; margin: 30px 0 12px; color: var(--accent); letter-spacing: -0.01em; }
+.post .post-body h2, .post-body h3 { font-size: 1.18em; margin: 30px 0 12px; color: var(--accent); letter-spacing: -0.01em; }
 
 .post-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 84px; }
 .side-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
-.side-card h4 { margin: 0 0 10px; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); font-weight: 600; }
+.side-card h2, .side-card h4 { line-height: 1.65; margin: 0 0 10px; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim); font-weight: 600; }
 .side-line { margin: 10px 0 0; font-size: 0.88em; color: var(--dim); }
 .side-line strong { color: var(--text); }
 .side-points { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; }
@@ -376,7 +376,7 @@ section { padding: 56px 0; }
 @media (min-width: 620px) { .docs-cards { grid-template-columns: 1fr 1fr; } }
 .docs-card { display: block; padding: 18px 20px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
 .docs-card:hover { border-color: var(--accent); background: rgba(255, 255, 255, 0.06); }
-.docs-card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1.1em; }
+.docs-card h2, .docs-card h3 { letter-spacing: -0.02em; margin: 0 0 6px; color: var(--accent); font-size: 1.1em; }
 .docs-card p { margin: 0; color: var(--dim); font-size: 0.95em; }
 
 /* City skylines nest under the City theme in the docs sidebar. */
