@@ -22,6 +22,7 @@ export type Drawing = {
 
 /** Coordinates in degrees. */
 export type Where = { lat: number; lon: number }
+/** A real place a theme stands in: its coordinates, name, time zone and country. */
 export type Home = Where & { name: string; timeZone: string; country: string }
 
 /**
@@ -33,6 +34,7 @@ export type Live = { url: string | (() => string); everyMs: number; take: (text:
 /** The info box's colors. */
 export type Ink = { frame: string; label: string; gold: string; accent: string; text: string; path: string; branch: string; dim: string }
 
+/** One theme's description: everything the engine needs to draw it and show its card. */
 export type ThemeSpec = {
   /** The plugin's name, for its log lines. */
   plugin: string

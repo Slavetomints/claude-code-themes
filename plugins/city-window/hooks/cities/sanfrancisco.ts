@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** San Francisco: the Transamerica Pyramid, Salesforce Tower and Coit Tower. */
 export const SAN_FRANCISCO: City = {
   name: 'San Francisco',
   title: 'SAN FRANCISCO',

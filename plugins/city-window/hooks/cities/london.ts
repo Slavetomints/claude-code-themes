@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** London's skyline along the Thames, with the Eye turning. */
 export const LONDON: City = {
   name: 'London',
   title: 'LONDON',

@@ -19,6 +19,7 @@ export const isGameSeason = (season: Season, month: number) =>
 
 type Player = { x: number; y: number; jersey: number; cap: number; isBatter?: boolean }
 
+/** The box at Wrigley Field: the field, the ivy, the scoreboard, the bleachers and the rooftops, and a game on in season. */
 export type Box = {
   columns: number
   rows: number
@@ -50,6 +51,7 @@ export type Box = {
 
 const hash = (a: number, b: number) => (Math.imul(a * 73856093 ^ b * 19349663, 2654435761) >>> 0) / 4294967296
 
+/** The view from the box at a size, for the season and conditions, on the clock's date. */
 export const makeBox = (columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'day' }, opts: { now?: () => number } = {}, S = SCALE): Box => {
   const w = columns * S
   const h = rows * 2 * S
@@ -420,6 +422,7 @@ export const makeBox = (columns: number, rows: number, season: Season, cond: Con
 /** Snow on the ground: in winter, or when it has snowed. */
 const snowyNow = (season: Season, cond: Conditions) => season === 'winter' || isSnowy(cond)
 
+/** Moves the box on a frame: the sky's weather, what falls and any lightning. */
 export const stepBox = (b: Box, rand: () => number = Math.random) => {
   b.tick++
   stepSkyWeather(b.skyWx)
@@ -428,6 +431,7 @@ export const stepBox = (b: Box, rand: () => number = Math.random) => {
   else if (b.cond.lightning !== 'none' && rand() < (b.cond.lightning === 'near' ? 0.02 : 0.008)) b.flash = b.cond.lightning === 'near' ? 4 : 2
 }
 
+/** Paints the box's pixels for this frame over its base layer. */
 export const paintBox = (b: Box): Uint32Array => {
   const { w, h } = b
   const px = b.base.slice()
@@ -470,4 +474,5 @@ export const paintBox = (b: Box): Uint32Array => {
   return px
 }
 
+/** The box's pixels as the terminal's cells. */
 export const boxCells = (b: Box, px: Uint32Array) => toCellsFine(b.columns, b.rows, px)

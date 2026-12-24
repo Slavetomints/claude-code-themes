@@ -5,6 +5,7 @@
 
 import type { City } from '../shared/city'
 
+/** Halcyon, the invented neon megacity. */
 export const HALCYON: City = {
   name: 'Halcyon',
   title: 'HALCYON',

@@ -6,8 +6,11 @@
 import { skyFromNws, skyFromWmo } from './conditions'
 import type { NwsWeather, Sky } from './conditions'
 
+/** The repository on the card: its name, branch, uncommitted changes, and commits ahead of and behind its upstream. */
 export type Repo = { name: string; branch: string; isDirty: boolean; ahead: number; behind: number }
+/** One usage limit on the card: its label (5h, 7d), how much is used, and when it resets. */
 export type Limit = { label: string; percent: number; resets: string }
+/** A weather reading for the card and the sky: the temperature in both units, its words, the place and its coordinates, when, and who reported it. */
 export type Weather = {
   tempF: number
   tempC: number
@@ -22,6 +25,7 @@ export type Weather = {
   source: 'nws' | 'open-meteo'
 }
 
+/** Everything the welcome card's info box shows. */
 export type Info = {
   version: string
   model: string
@@ -37,6 +41,7 @@ export type Info = {
   weatherNote: string
 }
 
+/** An info box with nothing read yet. */
 export const emptyInfo = (): Info => ({
   version: '',
   model: '',
@@ -75,6 +80,7 @@ export const zoneOffset = (timeZone: string, ms: number): number | undefined => 
   return undefined
 }
 
+/** A time on a 12-hour clock ("9:05pm"), at an offset in minutes east of UTC. */
 export const clockText = (ms: number, offset: number) => {
   const d = local(ms, offset)
   const h = d.getUTCHours()
@@ -82,6 +88,7 @@ export const clockText = (ms: number, offset: number) => {
   return `${h % 12 || 12}:${m}${h < 12 ? 'am' : 'pm'}`
 }
 
+/** A date as the card shows it ("Thu Dec 24"), at an offset in minutes east of UTC. */
 export const dateText = (ms: number, offset: number) => {
   const d = local(ms, offset)
   return `${DAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`
@@ -95,6 +102,7 @@ export const resetText = (iso: string | undefined, now: number, offset: number) 
   return at - now < 24 * 3600_000 ? clockText(at, offset) : DAYS[local(at, offset).getUTCDay()]!
 }
 
+/** A rate limit's short label: 5h for the five-hour window, 7d for the weekly one, otherwise its own name. */
 export const limitLabel = (kind: string) => {
   const k = kind.toLowerCase()
   if (k.includes('five') || k.includes('5h') || k.includes('session')) return '5h'
@@ -164,10 +172,14 @@ export const limitsFrom = (rateLimits: readonly { kind: string; percentUsed: num
     resets: resetText(limit.resetsAt, now, offset),
   }))
 
+/** Where the last weather reading is stored between sessions. */
 export const WEATHER_KEY = 'weather'
+/** How long a stored weather reading is used before a new one is fetched: 15 minutes. */
 export const WEATHER_TTL = 15 * 60_000
+/** Where the nearest NWS station for the last location is stored between sessions. */
 export const STATION_KEY = 'nwsStation'
 
+/** Degrees Celsius to whole degrees Fahrenheit. */
 export const toF = (c: number) => Math.round((c * 9) / 5 + 32)
 
 /** `lat,lon` to four places, the form NWS's /points takes. */

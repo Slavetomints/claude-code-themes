@@ -69,6 +69,7 @@ export const drawThunderhead = (base: Uint32Array, sky: Uint8Array, w: number, c
   }
 }
 
+/** A lightning bolt: the pixel indexes it lights. */
 export type Bolt = number[]
 
 /**
@@ -101,6 +102,7 @@ export const paintBolt = (px: Uint32Array, w: number, bolt: Bolt, strength: numb
   for (const i of bolt) px[i] = mix(px[i]!, 0xfaf8ff, strength)
 }
 
+/** A raindrop on the glass, with the trail it leaves as it slides. */
 export type Drop = { x: number; y: number; trail: number; slide: number }
 
 /** Raindrops on the glass, some with a trickle behind them. */
@@ -181,6 +183,7 @@ export const drawPile = (base: Uint32Array, w: number, bottom: number, depth: nu
   }
 }
 
+/** A wind line streaming across the view. */
 export type Gust = { x: number; y: number; len: number; speed: number }
 
 /** Wind lines streaming across the view. */
@@ -192,6 +195,7 @@ export const makeGusts = (count: number, rand: Rand, w: number, top: number, bot
     speed: (1.2 + rand() * 1.4) * S,
   }))
 
+/** Moves the wind lines on a frame, starting each again off the left edge once it's gone off the right. */
 export const moveGusts = (gusts: Gust[], w: number) => {
   for (const g of gusts) {
     g.x += g.speed
@@ -356,6 +360,7 @@ export const makeSkyWeather = (
   }
 }
 
+/** Moves a scene's sky weather on a frame: its clouds and wind lines drift across (the funnel twists as it's painted). */
 export const stepSkyWeather = (s: SkyWeather) => {
   for (const c of s.clouds) {
     c.x += c.speed

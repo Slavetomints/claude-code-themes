@@ -71,6 +71,7 @@ const OCEAN_DEEP = 0x123a72
 const CLOUD = 0xf2f4f8
 const CITY = 0xffc870
 
+/** One point of the Earth as seen from orbit: its color, its cloud cover, how lit it is, and whether it's land. */
 export type Sample = { color: number; cloud: number; light: number; isLand: boolean }
 
 /**

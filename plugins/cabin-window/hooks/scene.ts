@@ -93,6 +93,7 @@ const WINTER = {
   fog: 0x30343e,
   fogAmt: 0,
 }
+/** The colors the cabin's window is painted in for one season and light. */
 export type Palette = Omit<typeof WINTER, 'speck' | 'flame'> & { speck: readonly number[]; flame: readonly number[] }
 
 // Same window, same trees, same moon: only the colors and what drifts past change.
@@ -154,6 +155,7 @@ const settle = (p: Palette, c: Conditions): Palette => {
 /** How the window looked before it watched the weather: winter at night, the rest by day. */
 export const defaultConditions = (season: Season): Conditions => ({ ...CLEAR, phase: season === 'winter' ? 'night' : 'day' })
 
+/** The window's palette for each season, before the light and the weather change it. */
 export const PALETTES: Record<Season, Palette> = {
   winter: WINTER,
   spring: {
@@ -248,11 +250,14 @@ export const PALETTES: Record<Season, Palette> = {
   },
 }
 
+/** Whatever drifts past the window: a snowflake, a raindrop, a leaf. */
 export type Flake = Speck
+/** A wisp of smoke rising and swaying as it goes. */
 export type Wisp = { x: number; y: number; age: number }
 /** Something afloat on the lake: a duck, a boat. `x` is its middle, in pixels. */
 export type Floater = { x: number; y: number; dir: 1 | -1; speed: number; sprite: readonly string[] }
 
+/** The cabin window's state: the lake and woods through three panes, and everything that moves in them. */
 export type Scene = {
   /** Pixels per old pixel: 2 draws the view at twice the detail each way. */
   S: number
@@ -309,6 +314,7 @@ const DUCK = ['....gg.', '....ggy', '.bbbbb.', 'bbbbbb.'] as const
 const BOAT = ['.o......o.', 'rr......rr', 'rrrrrrrrrr', '.dddddddd.'] as const
 const SPRITE_INK: Record<string, number> = { g: 0x2f7a3a, y: 0xf0c040, b: 0x8a6a4a, r: 0xc0503a, d: 0x8a3a2a, o: 0xd8b878 }
 
+/** The window onto the lake at a size, for the season and the conditions. */
 export const makeScene = (
   columns: number,
   rows: number,
@@ -940,6 +946,7 @@ export const paint = (s: Scene, rand: () => number = Math.random): Uint32Array =
 /** A scene's frame as a Raster's `cells`, at whatever scale it was made. */
 export { mix, rng, SCALE }
 
+/** The window's pixels as the terminal's cells. */
 export const sceneCells = (s: Scene, px: Uint32Array): string =>
   s.S === 2 ? toCellsFine(s.w / 2, s.h / 4, px) : toCells(s.w, s.h / 2, px)
 

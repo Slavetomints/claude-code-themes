@@ -37,6 +37,7 @@ export type Part =
 /** How a facade's windows are laid out: a grid, long horizontal bands, or vertical ribs. */
 export type Windows = 'grid' | 'bands' | 'ribs' | 'none'
 
+/** One landmark of a city's skyline: its name, where it stands across the view, its color and the parts it's drawn from. */
 export type Landmark = {
   name: string
   /** Where its middle stands, as a share of the view's width. */
@@ -81,6 +82,7 @@ export type Neon = {
   smog: number
 }
 
+/** A city the skyline engine can draw: its name and title, its real place (if it has one), its landmarks, its water and its palette. */
 export type City = {
   name: string
   /**

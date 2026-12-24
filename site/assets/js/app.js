@@ -109,6 +109,9 @@ document.querySelectorAll('.copy').forEach(button => {
     })
   }
   update()
+  // Fonts and images arriving can widen a block after the first look, so look again then.
+  window.addEventListener('load', update)
+  if (document.fonts) document.fonts.ready.then(update)
   let timer
   window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(update, 150) })
 })()
