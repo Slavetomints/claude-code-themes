@@ -16,7 +16,8 @@ import type { SkyWeather } from './shared/weather-fx'
 
 export type Kind = 'view' | 'card'
 
-type Koi = { x: number; y: number; dir: 1 | -1; speed: number; phase: number; color: number; spot: number; len: number }
+/** A koi: `home` is the row it swims along, `y` where it is now, swaying a little about it. */
+type Koi = { x: number; y: number; home: number; dir: 1 | -1; speed: number; phase: number; color: number; spot: number; len: number }
 type Petal = { x: number; y: number; vy: number; vx: number; phase: number; color: number }
 type Lily = { x: number; y: number; r: number; flower: number }
 type Bug = { x: number; y: number; phase: number; vx: number; color: number }
@@ -41,6 +42,8 @@ export type Scene = {
   waterline: number
   lantern: { x: number; y: number; lit: number }
   koi: Koi[]
+  /** The basin's left and right edge on each row of the pond, for the koi to turn at. */
+  pondRows: ([number, number] | undefined)[]
   petals: Petal[]
   /** What falls when the weather says so: rain, snow, sleet, hail and the rest. */
   fall: Fall | undefined
@@ -88,6 +91,7 @@ export const makeScene = (kind: Kind, columns: number, rows: number, season: Sea
     waterline: 0,
     lantern: { x: 0, y: 0, lit: cond.phase === 'night' ? 1 : cond.phase === 'dusk' || cond.phase === 'dawn' ? 0.5 : 0 },
     koi: [],
+    pondRows: [],
     petals: [],
     fall: undefined,
     skyWx: undefined,
@@ -247,6 +251,7 @@ const build = (r: Scene) => {
   const pondDeep = night ? 0x0c1a24 : 0x244a52
   const pondLow = night ? 0x060f16 : 0x152e34
   const pondL = Math.round(w * 0.1), pondR = Math.round(w * 0.92)
+  r.pondRows = []
   for (let y = waterTop; y < waterBottom; y++) {
     const t = (y - waterTop) / Math.max(1, waterBottom - waterTop)
     for (let x = pondL; x < pondR; x++) {
@@ -255,6 +260,8 @@ const build = (r: Scene) => {
       if (edge > 1 - t * 0.2 && t < 0.5) continue
       base[at(x, y)] = mixColor(mix(pondDeep, pondLow, t), gray, overcast * 0.4)
       r.pond[at(x, y)] = 1
+      const row = r.pondRows[y]
+      r.pondRows[y] = row ? [Math.min(row[0], x), Math.max(row[1], x)] : [x, x]
     }
   }
 
@@ -397,11 +404,13 @@ const build = (r: Scene) => {
   const nk = Math.max(3, Math.round((w * (waterBottom - waterTop)) / (2800 * S)))
   r.koi = Array.from({ length: nk }, (_, i) => {
     const roll = krand()
+    const home = waterTop + U(3.5) + ((i % 2) * 0.5 + krand() * 0.4) * (waterBottom - waterTop - U(7))
     const [color, spot] = roll < 0.34 ? [0xe9e0cf, 0xcf3a22] : roll < 0.62 ? [0xe0762a, 0] : roll < 0.82 ? [0xd6a636, 0] : [0xc9512a, 0]
     return {
       // spread across the pond in bands so they do not overlap, each in its own depth
       x: w * (0.17 + (i + 0.2 + krand() * 0.6) / nk * 0.66),
-      y: waterTop + U(3.5) + ((i % 2) * 0.5 + krand() * 0.4) * (waterBottom - waterTop - U(7)),
+      y: home,
+      home,
       dir: krand() < 0.5 ? -1 : 1, speed: (0.12 + krand() * 0.16) * S, phase: krand() * 6,
       len: Math.round(U(9) + krand() * U(5)), color, spot,
     }
@@ -429,8 +438,14 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   r.tick++
   for (const k of r.koi) {
     k.x += k.dir * k.speed
-    k.y += Math.sin(r.tick * 0.05 + k.phase) * 0.15 * r.S
-    if (k.x < r.w * 0.13 || k.x > r.w * 0.89) k.dir = -k.dir as 1 | -1
+    // A gentle sway about its own row, never drifting up out of the water or down into the bank.
+    k.y = k.home + Math.sin(r.tick * 0.05 + k.phase) * r.S
+    // Turn a whole fish-length short of the bank, so the body never swings out of the water.
+    const row = r.pondRows[Math.round(k.y)]
+    const reach = k.len + Math.max(3, Math.round(k.len * 0.45)) + r.S
+    const [left, right] = row ?? [r.w * 0.13, r.w * 0.89]
+    if (k.dir > 0 && k.x + reach > right) k.dir = -1
+    else if (k.dir < 0 && k.x - reach < left) k.dir = 1
   }
   const windy = r.cond.wind === 'windy' ? 1.6 : r.cond.wind === 'breezy' ? 0.8 : 0.3
   for (const p of r.petals) {
