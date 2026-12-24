@@ -4,11 +4,11 @@ How a change gets from your clone to `main`: an issue first, then a well-named b
 
 ## Issues come first
 
-Before you open a pull request, there should be an issue, and the PR should link it (`Closes #123`). This applies to a new theme or city, a bug fix, or any non-trivial change. It prevents duplicate work, lets us agree on direction before you build, and gives the change a paper trail. If an issue already exists, comment that you're taking it; if not, open one; if you're unsure, open one and ask. A typo fix or other tiny change can skip this. Automated PRs (dependabot, releases) are exempt, and a maintainer can waive the rule on a one-off with the `no-linked-issue-required` label.
+Before you open a pull request, there should be an issue, and the PR should link it (`Closes #123`). This applies to a new theme or city, a bug fix, or any non-trivial change. It prevents duplicate work, lets us agree on direction before you build, and gives the change a paper trail. If an issue already exists, comment that you're taking it; if not, open one; if you're unsure, open one and ask. The Linked Issue check fails a pull request whose description has no `Closes #123` (or `Fixes`, `Resolves`) and leaves a comment saying how to add one; it passes as soon as you edit the description. Dependabot is exempt, and a maintainer can waive the rule for a one-off, such as a typo fix, with the `status: no linked issue` label.
 
 ## Commit messages
 
-Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, lowercase subject, at most 72 characters, no trailing period. For a new city that's `feat(city): add seattle`. The types are feat, fix, docs, style, refactor, perf, test, build, ci, chore and revert. The scope, when given, is a theme (`cabin`, `city`, `space`, `neon`, `train`, `campfire`, `christmas`, `newyear`, `lighthouse`, `garden`) or `shared`, `site`, `tools`, `ci`, `deps` or `release`. A commitlint check on every PR says exactly what to fix.
+Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, lowercase subject, at most 72 characters, no trailing period. For a new city that's `feat(city): add seattle`. The types are feat, fix, docs, style, refactor, perf, test, build, ci, chore and revert. The scope, when given, is a theme (`cabin`, `city`, `space`, `neon`, `train`, `campfire`, `christmas`, `newyear`, `lighthouse`, `garden`, `wrigleyville`) or `shared`, `site`, `tools`, `ci`, `deps` or `release`. A commitlint check on every PR says exactly what to fix.
 
 ## Branches and pull requests
 
