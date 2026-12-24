@@ -6,6 +6,7 @@ Sources: [submit a plugin](https://claude.com/docs/plugins/submit.md), [publish 
 
 ## Before you start
 
+- **A Verified organization.** The directory takes mods (a `modules` entry in `hooks/hooks.json`), their `.ts` and `.tsx` source, and `plugin.json` fields it doesn't list (like `network`) only from Verified organizations, and every theme is a mod. Request it in the portal: **Submissions**, **Help and appeals**, **Request verified**. It needs a paid plan and a proven domain (`slavetomints.com`), and a person at Anthropic decides it.
 - A claude.ai account on Pro, Max, Ultra, Team or Enterprise (free accounts can't submit), with GitHub connected on claude.ai through an account that can push to `Slavetomints/claude-code-themes`.
 - **One submission per plugin folder.** This repo has eleven plugins, so eleven submissions. All the cities are one plugin, `city-window`.
 - **Release first.** Each listing follows a release tag, not `main` (see below), so push the `v<version>` tag before submitting. `release.yml` then adds each plugin's `<plugin>--v<version>` tag.
@@ -16,7 +17,7 @@ Sources: [submit a plugin](https://claude.com/docs/plugins/submit.md), [publish 
   - under 512 files, and no non-image file over 256 KiB
   - no binaries but the icon
   - a repository under 50 MiB archived
-- Each README names every host it calls (**Network**) and everything it does on your machine (**On your machine**). The directory's security scan holds undisclosed behavior.
+- Each README names every host it calls (**Network**), and its **What it runs, reads, writes and sends** section lists every hook, program, file, stored value and request. The directory's scan can't follow the shared engine's helpers, so it asks the README to say each of these; without the section, those findings refuse the version.
 
 ## Submitting one theme
 
@@ -47,6 +48,8 @@ Review time isn't fixed. A version passes, gets held for a reviewer (not a rejec
 | `plugins/space-window` | Space Station | `api.wheretheiss.at`, `services.swpc.noaa.gov`, `api.open-meteo.com`, `api.weather.gov`, `geocoding-api.open-meteo.com` | Nothing to the ISS and NOAA feeds. The point under the ISS to Open-Meteo. The town you set, if any |
 | `plugins/train-window` | Train Window | the same three as Cabin | The town you set, only if you set one |
 | `plugins/wrigleyville-window` | Wrigleyville | `api.weather.gov`, `api.open-meteo.com` | Wrigley Field's coordinates, never yours |
+
+**Names:** "Campfire" is the display name of an existing directory connector, and only its owner can publish under it, so `campfire-window` needs a different `displayName` before it's submitted.
 
 **Order:** submit the first ten on day one. Leave Wrigleyville for day two, after reading the [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy). Its marquee shows real trademarks (WRIGLEY FIELD, HOME OF CHICAGO CUBS), and the submission pages don't say how brand use is treated. If you're new to the portal, submit one theme first (Campfire is a good one) to learn the form, then the rest.
 

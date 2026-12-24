@@ -59,7 +59,7 @@ Follow `docs/development/add-a-city.md`: data file in `plugins/city-window/hooks
 
 - `plugins/<theme>/`: `.claude-plugin/plugin.json` (version, `displayName`, description, homepage `https://claude-themes.slavetomints.com/#<theme>`, `icon`, `network.hosts`, userConfig), `hooks/hooks.json`, `hooks/register.tsx` calling `registerTheme(on, options, SPEC)`, `palettes/<season>.json`, `tests/`, `tsconfig.json`.
 - Its color theme slug in `COLOR_THEMES` in `shared/theme.tsx`, then sync.
-- Plugin README: 80+ words of prose (the directory refuses under 40), install lines, the `/theme` step, a preview by absolute URL, a **Network** line naming every host.
+- Plugin README: 80+ words of prose (the directory refuses under 40), install lines, the `/theme` step, a preview by absolute URL, a **Network** line naming every host, and a **What it runs, reads, writes and sends** section (every hook, program, file, stored value and request; the directory's scan refuses a version without it).
 - Any third-party data: its license file in the plugin.
 - A `marketplace.json` entry with the same description as `plugin.json`.
 - `docs/<theme>.md`, previews (a renderer in `tools/` called from `tools/preview.sh`), the showcase and icon in `tools/site-heroes.ts`.
