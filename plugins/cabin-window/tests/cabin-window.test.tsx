@@ -84,12 +84,16 @@ const placed = (columns: number, onScreen: { first: number; last: number; of: nu
 
 const fetched: string[] = []
 
+/** What `git status` exits with: 0, or 128 once the test breaks it. */
+const git = { exitCode: 0 }
+
 /** startSession's geocoder: it finds Bozeman, finds nothing, or is down. */
 type Geocoder = 'found' | 'none' | 'down'
 
 const startSession = async ($: Engine, on: On, geocoder: Geocoder = 'found') => {
   const places: string[] = []
   fetched.length = 0
+  git.exitCode = 0
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.version', () => ({ value: { version: '2.1.329', base: '2.1.329' } }))
   on('session.model', () => ({ value: 'Opus 5.5' }))
@@ -98,7 +102,17 @@ const startSession = async ($: Engine, on: On, geocoder: Geocoder = 'found') => 
   on('process.run', (_, e) =>
     e.argv[0] === 'date'
       ? { value: { exitCode: 0, stdout: '-0600\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
-      : { value: { exitCode: 0, stdout: '## main...origin/main [ahead 2]\n M hooks/x.ts\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } },
+      : git.exitCode === 0
+        ? { value: { exitCode: 0, stdout: '## main...origin/main [ahead 2]\n M hooks/x.ts\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+        : {
+            value: {
+              exitCode: git.exitCode,
+              stdout: '',
+              stderr: "fatal: Unable to create '/home/mints/code/yarlint/.git/index.lock': File exists.\n",
+              isStdoutTruncated: false,
+              isStderrTruncated: false,
+            },
+          },
   )
   on('session.repo', () => ({ value: { root: '/home/mints/code/yarlint', remote: null, internal: false, name: 'yarlint' } }))
   on('session.usage', () => ({
@@ -241,6 +255,22 @@ test('the info lines: effort, repo, time, weather, cost and limits', { options: 
   expect(await ui.find({ type: 'Text', text: '$0.42' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: ' 38%' })).toBeDefined()
   expect((await ui.find({ type: 'Text', text: '███████' }))?.props).toMatchObject({ color: 'error' })
+})
+
+test('a git status that fails after a turn drops the branch from the card', async ($, on) => {
+  mock.clock(on)
+  engine(on)
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  await startSession($, on)
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(160) })
+  expect(await ui.find({ type: 'Text', text: 'main' })).toBeDefined()
+  await ui.unmount()
+
+  git.exitCode = 128
+  await $.turn.complete({ answer: 'Done.', durationMs: 1200, isAborted: false, turnId: 'turn-2', reason: 'answer' })
+  const after = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(160) })
+  expect(await after.find({ type: 'Text', text: 'main' })).toBeUndefined()
+  expect(await after.find({ type: 'Text', text: ' ↑2' })).toBeUndefined()
 })
 
 test('a geocoder outage says the weather is unavailable, not that the place is wrong', { options: { weatherLocation: 'Bozeman, Montana' } }, async ($, on) => {

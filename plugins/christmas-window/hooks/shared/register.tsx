@@ -254,7 +254,11 @@ async function readRepo($: EngineInterface, info: Info) {
       return
     }
     const { exitCode, stdout } = await $.process.run(['git', 'status', '--porcelain=v1', '--branch'], { cwd: repo.root, timeoutMs: 5000 })
-    if (exitCode !== 0) return
+    // A failed status (a held index.lock, a broken repo) shows no branch rather than an old one.
+    if (exitCode !== 0) {
+      info.repo = undefined
+      return
+    }
     info.repo = repoFromStatus(stdout, repo.name ?? repo.root.split('/').pop() ?? '')
   } catch {
     info.repo = undefined
@@ -289,7 +293,7 @@ async function readNws($: EngineInterface, lat: number, lon: number) {
     if (!point.ok) return undefined
     const grid = gridFrom(point.text)
     if (!grid) return undefined
-    const list = await $.http.fetch(`https://api.weather.gov/gridpoints/${grid.id}/${grid.x},${grid.y}/stations`, {
+    const list = await $.http.fetch(`https://api.weather.gov/gridpoints/${encodeURIComponent(grid.id)}/${grid.x},${grid.y}/stations`, {
       headers: { 'User-Agent': 'claude-code-themes (a Claude Code plugin)', Accept: 'application/geo+json' },
     })
     if (!list.ok) return undefined
