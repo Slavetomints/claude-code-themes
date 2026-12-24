@@ -1,0 +1,43 @@
+# Fails if a playground's bundle has drifted from the engine it is bundled from: the city's
+# site/assets/js/city-engine.js (tools/build-city-engine.sh) and each theme's
+# site/assets/js/<theme>-engine.js (tools/build-theme-engine.sh <theme>). Rebuild with the
+# command the failure prints.
+name: Playground Bundles
+
+on:
+  pull_request:
+    paths:
+      - shared/**
+      - plugins/*/hooks/**
+      - site/assets/js/*-engine.js
+      - site/_themes/**
+      - tools/build-city-engine.sh
+      - tools/build-theme-engine.sh
+      - .github/workflows/check-engine-bundles.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: The city's bundle
+        run: tools/build-city-engine.sh --check
+      - name: Each theme's bundle
+        run: |
+          # Every theme whose page has a playground (playground: true, keyed by its plugin).
+          themes=$(grep -l '^playground: true' site/_themes/*.md | xargs -n1 basename | sed 's/\.md$//')
+          if [ -z "$themes" ]; then
+            echo "No playground pages found in site/_themes/; nothing was checked." >&2
+            exit 1
+          fi
+          status=0
+          for theme in $themes; do
+            tools/build-theme-engine.sh "$theme" --check || status=1
+          done
+          exit "$status"
