@@ -52,6 +52,7 @@ One command runs every check CI runs, and prints what passed, failed or was skip
 
 ```sh
 npm run check            # add -- --site to build the site and run htmlproofer and the axe check too
+                         # (the axe check needs: npx playwright install chromium-headless-shell)
 npm run fix              # sync shared/, apply ESLint's and markdownlint's fixes, format the Python
 ```
 
