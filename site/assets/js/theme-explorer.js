@@ -31,6 +31,8 @@
     return new Uint32Array(u8.buffer)
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)] }
+  // A toggle shows it's chosen by color and says so with aria-pressed.
+  function mark(b, on) { b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on ? 'true' : 'false') }
 
   function Explorer(root) {
     this.root = root
@@ -57,7 +59,7 @@
     var canvas = document.createElement('canvas')
     canvas.className = 'cx-canvas'
     canvas.setAttribute('role', 'img')
-    canvas.setAttribute('aria-label', label)
+    canvas.dataset.what = label
     stage.appendChild(canvas)
     fig.appendChild(stage)
     var cap = document.createElement('figcaption')
@@ -71,9 +73,13 @@
   Explorer.prototype.build = function () {
     var self = this
     this.root.innerHTML = ''
-    var name = E.name || 'theme'
-    this.screens = [this.screen('Above the prompt', 'Live ' + name + ' window above the prompt', E.make)]
-    if (E.card) this.screens.push(this.screen('The welcome card', 'Live ' + name + ' welcome card', E.card))
+    this.screens = [this.screen('Above the prompt', 'window above the prompt', E.make)]
+    if (E.card) this.screens.push(this.screen('The welcome card', 'welcome card', E.card))
+    // Says what's drawn after each change, for a screen reader; quiet on the first draw.
+    this.live = document.createElement('p')
+    this.live.className = 'sr-only'
+    this.live.setAttribute('aria-live', 'polite')
+    this.root.appendChild(this.live)
 
     var controls = document.createElement('div')
     controls.className = 'cx-controls'
@@ -106,13 +112,14 @@
     }
     var seg = document.createElement('div')
     seg.className = 'cx-seg'; seg.dataset.field = c.key
+    seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', c.label)
     c.values.forEach(function (o) {
       var b = document.createElement('button')
       b.type = 'button'; b.textContent = o.label; b.dataset.k = o.v
-      if (o.v === self.state[c.key]) b.className = 'on'
+      mark(b, o.v === self.state[c.key])
       b.addEventListener('click', function () {
         self.state[c.key] = o.v
-        Array.prototype.forEach.call(seg.children, function (ch) { ch.className = ch.dataset.k === o.v ? 'on' : '' })
+        Array.prototype.forEach.call(seg.children, function (ch) { mark(ch, ch.dataset.k === o.v) })
         self.rebuild()
       })
       seg.appendChild(b)
@@ -125,7 +132,7 @@
     var self = this
     Array.prototype.forEach.call(this.root.querySelectorAll('.cx-seg'), function (seg) {
       var field = seg.dataset.field
-      Array.prototype.forEach.call(seg.children, function (ch) { ch.className = ch.dataset.k === self.state[field] ? 'on' : '' })
+      Array.prototype.forEach.call(seg.children, function (ch) { mark(ch, ch.dataset.k === self.state[field]) })
     })
     for (var key in this.dropdowns) this.dropdowns[key].set(this.state[key])
   }
@@ -154,9 +161,21 @@
         sc.image = sc.ctx.createImageData(sc.canvas.width, sc.canvas.height)
       }
       sc.cols = cols; sc.rows = rows
+      sc.canvas.setAttribute('aria-label', 'Live ' + (E.name || 'theme') + ' ' + sc.canvas.dataset.what + ': ' + self.describe())
       self.draw(sc)
       return true
     })
+    if (this.drawn) this.live.textContent = (E.name || 'Theme') + ': ' + this.describe()
+    this.drawn = true
+  }
+
+  // What the controls have picked, in words: "Winter, Night, Snow".
+  Explorer.prototype.describe = function () {
+    var self = this
+    return (E.controls || []).map(function (c) {
+      var o = c.values.filter(function (v) { return v.v === self.state[c.key] })[0]
+      return o ? o.label : self.state[c.key]
+    }).join(', ')
   }
 
   Explorer.prototype.draw = function (sc) {

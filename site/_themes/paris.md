@@ -24,7 +24,7 @@ the crossing. Off to the right, **Montparnasse** is the single dark modern slab 
 the skyline, the one tower Parisians love to complain about, and **La Defense** is
 the cluster of glass beyond the edge of the old city.
 
-### The Eiffel, drawn properly
+## The Eiffel, drawn properly
 
 The **Eiffel Tower** rises over the middle of it all, and it is drawn as its real
 self, not a generic spike. Four arched legs splay out at the base with the arch

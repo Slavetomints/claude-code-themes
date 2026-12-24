@@ -6,7 +6,7 @@ permalink: /themes/
 {%- assign repo = site.repo -%}
 {%- assign market = site.marketplace -%}
 
-<section class="hero wrap" style="grid-template-columns: 1fr; padding-bottom: 8px;">
+<section class="hero wrap" style="grid-template-columns: minmax(0, 1fr); padding-bottom: 8px;">
   <div class="hero-text reveal">
     <span class="eyebrow">{{ site.data.themes | size }} themes · one shared engine</span>
     <h1 style="font-size: clamp(34px, 7vw, 64px);">The <span class="grad-text">themes.</span></h1>
@@ -28,7 +28,7 @@ permalink: /themes/
       <div class="tcard-shine" aria-hidden="true"></div>
       <img class="tcard-img" src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} welcome card" loading="lazy">
       <div class="tcard-body">
-        <h3>{{ t.name }} <span class="tcard-go" aria-hidden="true">→</span></h3>
+        <h2>{{ t.name }} <span class="tcard-go" aria-hidden="true">→</span></h2>
         <p class="tagline">{{ t.tagline }}</p>
         <div class="cmd compact">
           <code>/plugin install {{ t.plugin }}@{{ market }}</code>

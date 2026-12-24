@@ -22,7 +22,7 @@ at its true phase, all exactly where they stand over you right now. On dark nigh
 the **Milky Way** comes out, and **shooting stars** cross the sky, by the dozen on
 the peak nights of the real meteor showers.
 
-### The fire is alive
+## The fire is alive
 
 The **fire** throws sparks and lights the ground around it, and it answers the
 weather: it **sputters in the rain** and **smolders down in a downpour**. Set your
