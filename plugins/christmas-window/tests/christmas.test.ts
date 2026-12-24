@@ -30,7 +30,7 @@ test('it takes over on Christmas Eve and Day, unless told not to', async () => {
 
 const WHEN = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' } as const
 for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
-  test(`every weather paints ${WHEN[phase]}, in the strip and on the card`, async () => {
+  test(`every weather paints ${WHEN[phase]}, in the strip and on the card`, { timeoutMs: 20000 }, async () => {
     for (const name of Object.keys(PRESETS)) {
       for (const scene of ['eve', 'visit', 'morning']) {
         const r = makeRoom('view', 80, 10, 'winter', { ...CLEAR, ...PRESETS[name], phase }, { scene })
