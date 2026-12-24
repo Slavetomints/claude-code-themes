@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# An optional pre-commit hook: quick checks on what you're about to commit, so CI doesn't
+# have to tell you. Turn it on with `npm run hooks` (git config core.hooksPath .githooks),
+# off with `git config --unset core.hooksPath`, and skip it once with `git commit --no-verify`.
+# CI runs everything regardless; `npm run check` runs it all locally.
+set -uo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root" || exit 1
+bin="$root/node_modules/.bin"
+status=0
+
+staged() { git diff --cached --name-only --diff-filter=ACMR -- "$@"; }
+
+# A change to shared/ must reach every plugin's copy, and a copy must never be edited.
+if [ -n "$(staged shared/ 'plugins/*/hooks/shared/')" ]; then
+  # The check reads the working tree, so the copies have to be staged as they are there.
+  if [ -n "$(git diff --name-only -- shared/ 'plugins/*/hooks/shared/')" ]; then
+    echo "pre-commit: shared/ or a plugin's hooks/shared/ has unstaged changes. Stage them (or stash them) so what's checked is what's committed." >&2
+    status=1
+  elif ! tools/sync-shared.sh --check >/dev/null; then
+    echo "pre-commit: plugins' hooks/shared/ don't match shared/. Run tools/sync-shared.sh and stage the copies." >&2
+    status=1
+  fi
+fi
+
+mapfile -t code < <(staged '*.ts' '*.tsx' '*.js' '*.mjs' | grep -vE '(^plugins/[^/]+/hooks/(shared/|stars\.ts|land\.ts))|-engine\.js$')
+if [ "${#code[@]}" -gt 0 ] && [ -x "$bin/eslint" ]; then
+  "$bin/eslint" --max-warnings 0 --no-warn-ignored "${code[@]}" || status=1
+fi
+
+mapfile -t docs < <(staged '*.md')
+if [ "${#docs[@]}" -gt 0 ] && [ -x "$bin/markdownlint-cli2" ]; then
+  "$bin/markdownlint-cli2" "${docs[@]}" >/dev/null 2>&1 || { "$bin/markdownlint-cli2" "${docs[@]}"; status=1; }
+fi
+
+mapfile -t all < <(staged)
+if [ "${#all[@]}" -gt 0 ] && command -v typos >/dev/null 2>&1; then
+  typos --force-exclude "${all[@]}" || status=1
+fi
+
+if [ "$status" -ne 0 ]; then
+  echo "pre-commit: fix the above, or commit with --no-verify to skip these checks." >&2
+fi
+exit "$status"

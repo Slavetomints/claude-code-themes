@@ -55,11 +55,22 @@ After editing a plugin, run `/reload-plugins` in Claude Code to see the change, 
 One command runs every check CI runs, and prints what passed, failed or was skipped:
 
 ```sh
-npm run check            # add -- --site to build the site and run htmlproofer too
+npm run check            # add -- --site to build the site and run htmlproofer and the axe check too
+                         # (the axe check needs: npx playwright install chromium-headless-shell)
 npm run fix              # sync shared/, apply ESLint's and markdownlint's fixes, format the Python
 ```
 
 It runs the shared-engine sync check, the version check, the tools' type check, ESLint, markdownlint, the marketplace's and each plugin's strict and directory validation and tests, and the playground bundle checks. typos, actionlint, shellcheck, yamllint and ruff run when they're installed (yamllint, ruff and shellcheck also through `pipx`), and are listed as skipped otherwise; CI runs them all.
+
+An optional pre-commit hook runs the quick ones on what you're committing (the sync check if `shared/` changed, ESLint and markdownlint on the staged files, typos if it's installed):
+
+```sh
+npm run hooks                        # turn it on
+git commit --no-verify               # skip it once
+git config --unset core.hooksPath    # turn it off
+```
+
+It's a plain script in `.githooks/`, with nothing to install; CI runs every check either way.
 
 To run one piece while you work:
 

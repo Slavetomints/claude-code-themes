@@ -214,6 +214,8 @@ section { padding: 56px 0; }
 .post-crumb { margin: 0 0 14px; font-family: "JetBrains Mono", monospace; font-size: 0.82em; }
 .post-crumb a { color: var(--dim); }
 .post-crumb a:hover { color: var(--accent); }
+/* The docs breadcrumb sits in a line of text ("Docs · Themes"), so its link is underlined too. */
+.docs-main .post-crumb a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .post-title { font-family: Silkscreen, monospace; font-weight: 400; letter-spacing: 0; color: var(--accent);
   font-size: clamp(30px, 6vw, 56px); }
 /* The hero's 40px floor is too big for a long name ("Wrigleyville.") on a 320px phone. */

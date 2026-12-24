@@ -1,13 +1,14 @@
 # Builds site/ with Jekyll and publishes it to GitHub Pages at claude-themes.slavetomints.com.
 # On pull requests that touch the site it only builds, so a broken page shows before main.
+# Each build also checks every page's accessibility with axe (tools/a11y.ts).
 name: Site
 
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'docs/**', 'tools/build-site-docs.ts', 'tools/a11y.ts', 'package.json', 'package-lock.json', '.github/workflows/site.yml']
   pull_request:
-    paths: ['site/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'docs/**', 'tools/build-site-docs.ts', 'tools/a11y.ts', 'package.json', 'package-lock.json', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          cache: npm
+      - name: Install the pinned CI tools (package-lock.json)
+        run: npm ci
+        working-directory: ${{ github.workspace }}
       - name: Build the docs section from docs/
         run: node tools/build-site-docs.ts
         working-directory: ${{ github.workspace }}
@@ -41,6 +46,12 @@ jobs:
           JEKYLL_ENV: production
       - name: Check the built site's links and images
         run: bundle exec htmlproofer _site --disable-external --checks Links,Images,Scripts
+      - name: Install headless Chromium for the accessibility check
+        run: npx --no-install playwright install --with-deps chromium-headless-shell
+        working-directory: ${{ github.workspace }}
+      - name: Check every page's accessibility (axe, desktop and phone widths)
+        run: node tools/a11y.ts site/_site
+        working-directory: ${{ github.workspace }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site/_site
