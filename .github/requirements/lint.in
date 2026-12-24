@@ -1,0 +1,4 @@
+# The Python linters lint.yml runs. Compile the pinned, hashed lint.txt from this with:
+#   uv pip compile --generate-hashes --python-version 3.13 .github/requirements/lint.in -o .github/requirements/lint.txt
+ruff==0.17.8
+yamllint==1.38.0
