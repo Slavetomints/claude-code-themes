@@ -143,8 +143,10 @@ export const offsetFromDate = (stdout: string) => {
 /** The branch and state from `git status --porcelain=v1 --branch`'s output. */
 export const repoFromStatus = (stdout: string, name: string): Repo => {
   const [head = '', ...changes] = stdout.split('\n')
-  // `## main...origin/main [ahead 1, behind 2]`, or `## HEAD (no branch)`.
-  const branch = /^## (?:No commits yet on )?([^.\s]+)/.exec(head)?.[1] ?? 'detached'
+  // `## main...origin/main [ahead 1, behind 2]`, `## release/v1.2`, or `## HEAD (no branch)`.
+  // A branch name can hold dots but never `..` or a space, so it ends at `...` or a space.
+  const named = /^## (?:No commits yet on )?(.+?)(?:\.\.\.|\s|$)/.exec(head)?.[1]
+  const branch = !named || head.startsWith('## HEAD (no branch)') ? 'detached' : named
   return {
     name,
     branch,

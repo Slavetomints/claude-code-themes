@@ -1,7 +1,7 @@
-// The info box's parsing, in shared/info.ts: what the weather location finds.
+// The info box's parsing, in shared/info.ts: what the weather location finds, and the branch.
 import { expect, test } from 'claude-code/testing'
 
-import { placeFrom } from '../hooks/shared/info'
+import { placeFrom, repoFromStatus } from '../hooks/shared/info'
 
 // Open-Meteo's geocoding reply, trimmed to the fields it sends for each place, in the order
 // it ranks them (by population).
@@ -50,4 +50,30 @@ test('no qualifier, or one that matches nothing, takes the first result', () => 
   expect(placeFrom(PORTLANDS, '')?.lat).toBe(45.52345)
   expect(placeFrom(PORTLANDS, 'Narnia')?.lat).toBe(45.52345)
   expect(placeFrom(JSON.stringify({ generationtime_ms: 0.3 }), 'ME')).toBeUndefined()
+})
+
+// `git status --porcelain=v1 --branch` output, as git prints it.
+const branchOf = (stdout: string) => repoFromStatus(stdout, 'yarlint').branch
+
+test('the branch name keeps its dots and slashes', () => {
+  expect(branchOf('## main...origin/main [ahead 2]\n M hooks/x.ts\n')).toBe('main')
+  expect(branchOf('## release/v1.2...origin/release/v1.2\n')).toBe('release/v1.2')
+  expect(branchOf('## v2.0-hotfix...origin/v2.0-hotfix [behind 1]\n')).toBe('v2.0-hotfix')
+  expect(branchOf('## feat/v1.4.0\n')).toBe('feat/v1.4.0')
+  expect(branchOf('## No commits yet on fix.dots\n')).toBe('fix.dots')
+})
+
+test('a detached checkout says so', () => {
+  expect(branchOf('## HEAD (no branch)\n M hooks/x.ts\n')).toBe('detached')
+  expect(branchOf('')).toBe('detached')
+})
+
+test('ahead, behind and changes come through with the branch', () => {
+  expect(repoFromStatus('## v1.2...origin/v1.2 [ahead 1, behind 2]\n?? new.ts\n', 'yarlint')).toEqual({
+    name: 'yarlint',
+    branch: 'v1.2',
+    isDirty: true,
+    ahead: 1,
+    behind: 2,
+  })
 })
