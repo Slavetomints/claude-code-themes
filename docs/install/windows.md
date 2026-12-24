@@ -19,7 +19,7 @@ claude plugin install campfire-window@slavetomints-themes
 
 Or inside Claude Code:
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install campfire-window@slavetomints-themes
 ```

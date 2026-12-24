@@ -21,7 +21,7 @@ A steam train's carriage window above the [Claude Code](https://claude.com/claud
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install train-window@slavetomints-themes
 /plugin configure train-window@slavetomints-themes

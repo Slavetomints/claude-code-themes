@@ -10,21 +10,20 @@ Pick **Wrigleyville** in `/theme` and you're in the box.
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install wrigleyville-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install wrigleyville-window --marketplace Slavetomints/claude-code-themes
 ```
 
 There's no location to set: the weather comes from Wrigley Field.
 
 **Network:** `api.weather.gov` and `api.open-meteo.com`, for the weather at Wrigley Field (its coordinates, never yours). No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 

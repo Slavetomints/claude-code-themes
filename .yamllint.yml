@@ -1,0 +1,12 @@
+# yamllint (lint.yml): the workflows, issue forms, labeler rules and site data. Relaxed, and
+# long lines allowed (descriptions and run steps read better unwrapped).
+extends: relaxed
+
+ignore: |
+  node_modules/
+  site/_site/
+  site/vendor/
+  site/.jekyll-cache/
+
+rules:
+  line-length: disable

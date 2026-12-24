@@ -10,21 +10,20 @@ Pick **Lighthouse** in `/theme`, set your town for the weather, and the coast is
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install lighthouse-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install lighthouse-window --marketplace Slavetomints/claude-code-themes
 ```
 
 Set your town once on any theme with `/plugin configure`, so the weather and surf are yours.
 
 **Network:** `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com`, only when you set a weather location. No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 
