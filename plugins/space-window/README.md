@@ -8,21 +8,20 @@ The view follows the station, not your calendar: a sunrise or sunset sweeps past
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install space-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install space-window --marketplace Slavetomints/claude-code-themes
 ```
 
 Then pick **Space Station** in `/theme`, and set your town with `/plugin configure space-window@slavetomints-themes` so the clouds below are yours when the station passes over.
 
 **Network:** `api.wheretheiss.at` every minute, `api.open-meteo.com` every 5 minutes for the weather under the station (its coordinates, not yours) and `services.swpc.noaa.gov` every 30 minutes, with or without a location; also `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com` when you set a weather location. No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 

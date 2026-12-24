@@ -31,7 +31,7 @@ A camp under the real night sky above the [Claude Code](https://claude.com/claud
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install campfire-window@slavetomints-themes
 /plugin configure campfire-window@slavetomints-themes

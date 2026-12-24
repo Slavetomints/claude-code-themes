@@ -22,7 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install the pinned CI tools (package-lock.json)
-        run: npm ci 
+        run: npm ci
       - name: Put the pinned Claude Code on the path
         run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Shared engine copies match shared/

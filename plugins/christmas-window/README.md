@@ -10,21 +10,20 @@ On December 24 and 25 it takes over from whichever theme is showing; set `takeOv
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install christmas-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install christmas-window --marketplace Slavetomints/claude-code-themes
 ```
 
 Set your town once on any theme with `/plugin configure`, so the weather through the window is yours.
 
 **Network:** `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com`, only when you set a weather location. No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 
