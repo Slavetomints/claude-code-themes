@@ -40,6 +40,10 @@ a { color: var(--violet); text-decoration: none; transition: color 160ms; }
 .skip-link:focus { top: 12px; outline: 2px solid var(--text); outline-offset: 2px; }
 main:focus { outline: none; }
 a:hover { color: var(--text); }
+/* Links inside running text are underlined, not told apart by color alone (WCAG 1.4.1).
+   Navigation, cards and buttons keep their own look. */
+:is(.docs-main, .post-body, .hero, .card, .sec-head, .site-foot) :is(p, li, td, blockquote) a:not(.btn) {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 img { display: block; max-width: 100%; image-rendering: pixelated; }
 code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.9em; }
 h1, h2, h3 { font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; margin: 0; }
