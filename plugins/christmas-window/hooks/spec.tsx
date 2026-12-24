@@ -3,13 +3,10 @@
 // turns that off); any other day it shows when picked in /theme. Everything else (seasons,
 // weather, the sun, the info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { makeRoom, paintRoom, roomCells, stepRoom } from './room'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
-export const register: Register = (on, options) => {
+export const specFor: SpecFor = options => {
   const scene = options.scene
   const spec: ThemeSpec = {
     plugin: 'christmas-window',
@@ -40,5 +37,5 @@ export const register: Register = (on, options) => {
       },
     },
   }
-  return registerTheme(on, options, spec)
+  return spec
 }

@@ -2,12 +2,9 @@
 // red marquee at Clark and Addison on the welcome card. The park's own weather, sun and local
 // time come from Chicago; everything else (seasons, the info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { boxCells, makeBox, paintBox, stepBox } from './box'
 import { makeMarquee, marqueeCells, paintMarquee, stepMarquee } from './marquee'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
 const WRIGLEYVILLE: ThemeSpec = {
   plugin: 'wrigleyville-window',
@@ -39,4 +36,4 @@ const WRIGLEYVILLE: ThemeSpec = {
   },
 }
 
-export const register: Register = (on, options) => registerTheme(on, options, WRIGLEYVILLE)
+export const specFor: SpecFor = () => WRIGLEYVILLE

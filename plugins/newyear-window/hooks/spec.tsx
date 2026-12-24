@@ -4,13 +4,10 @@
 // your own clock: a countdown clock, then the last minute, then fireworks over the city and
 // the new year. Everything else (seasons, weather, the sun, the info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { makeScene, paintScene, sceneCells, stepScene } from './skyline'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
-export const register: Register = (on, options) => {
+export const specFor: SpecFor = options => {
   const scene = options.scene
   const spec: ThemeSpec = {
     plugin: 'newyear-window',
@@ -41,5 +38,5 @@ export const register: Register = (on, options) => {
       },
     },
   }
-  return registerTheme(on, options, spec)
+  return spec
 }
