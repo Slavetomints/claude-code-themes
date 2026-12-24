@@ -12,7 +12,7 @@ import type { HolidayFx } from './shared/holidays'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
 import { makeFall, paintFall, stepFall } from './shared/season'
 import type { Fall, Season } from './shared/season'
-import { isSnowy, makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
+import { makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
 import type { SkyWeather } from './shared/weather-fx'
 
 export type Kind = 'view' | 'card'
@@ -185,11 +185,6 @@ const build = (r: Scene) => {
   const phase = night ? 'night' : cond.phase
   const at = (x: number, y: number) => y * w + x
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
-  const put = (x: number, y: number, c: number) => {
-    x = Math.round(x)
-    y = Math.round(y)
-    if (isIn(x, y)) base[at(x, y)] = c
-  }
 
   // The sky, a gradient with a warm glow low over the city on a clear night.
   const skies: Record<string, readonly [number, number]> = {
