@@ -66,8 +66,8 @@ export const makeBox = (columns: number, rows: number, season: Season, cond: Con
   const phase = cond.phase
   const isNight = phase === 'night'
   const isGame = isGameSeason(season, month)
-  const isRain = cond.precip === 'rain' || cond.precip === 'drizzle' || cond.precip === 'freezing' || cond.lightning === 'near'
-  const isDelay = isGame && isRain
+  // Anything falling stops play, rain or ice or snow, and so does a storm overhead.
+  const isDelay = isGame && (cond.precip !== 'none' || cond.lightning === 'near')
   // Night darkens everything outside, less so under the lights of a night game.
   const dark = isNight ? (isGame ? 0.3 : 0.55) : phase === 'day' ? 0 : 0.2
   const shade = (c: number, t = dark) => mixColor(c, 0x0a0e22, t)

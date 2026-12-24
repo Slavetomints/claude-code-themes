@@ -8,7 +8,8 @@
   },
   "scripts": {
     "check": "tools/check.sh",
-    "fix": "tools/fix.sh"
+    "fix": "tools/fix.sh",
+    "hooks": "git config core.hooksPath .githooks && echo \"pre-commit hook on (git config --unset core.hooksPath to turn it off)\""
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.353",
@@ -16,10 +17,12 @@
     "@commitlint/config-conventional": "21.3.0",
     "@eslint/js": "10.0.1",
     "@types/node": "22.20.8",
+    "axe-core": "4.14.1",
     "eslint": "10.17.0",
     "eslint-plugin-jsdoc": "65.9.3",
     "globals": "17.15.1",
     "markdownlint-cli2": "0.24.2",
+    "playwright": "1.66.1",
     "typescript": "5.8.3",
     "typescript-eslint": "8.77.0"
   },

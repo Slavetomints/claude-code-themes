@@ -27,6 +27,19 @@ test('rain stops play: the tarp goes on and the players come off', async () => {
   expect(delay.players.length).toBe(0)
 })
 
+test('anything that falls stops play, not only rain; nothing does out of season', async () => {
+  for (const [name, preset] of Object.entries(PRESETS)) {
+    const falls = (preset.precip ?? 'none') !== 'none' || preset.lightning === 'near'
+    const box = makeBox(120, 12, 'summer', { ...CLEAR, ...preset, phase: 'day' }, { now: JULY })
+    expect({ name, isDelay: box.isDelay }).toEqual({ name, isDelay: falls })
+    const winter = makeBox(120, 12, 'winter', { ...CLEAR, ...preset, phase: 'day' }, { now: JANUARY })
+    expect({ name, isDelay: winter.isDelay }).toEqual({ name, isDelay: false })
+  }
+  for (const name of ['sleet', 'hail', 'mix', 'snow', 'heavy-snow', 'blizzard', 'freezing-rain', 'drizzle']) {
+    expect(makeBox(120, 12, 'summer', { ...CLEAR, ...PRESETS[name], phase: 'day' }, { now: JULY }).isDelay).toBe(true)
+  }
+})
+
 test('the pitcher throws: frames change while a game is on', async () => {
   const b = makeBox(120, 12, 'summer', { ...CLEAR, phase: 'night' }, { now: JULY })
   const rand = rng(1)
