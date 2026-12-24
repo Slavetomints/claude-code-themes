@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { cardCells, makeCard, paintCard, stepCard } from './.build/card.ts'
 import { CLEAR, PRESETS } from './.build/shared/conditions.ts'
 import type { Conditions, Phase } from './.build/shared/conditions.ts'
+import { rng } from './.build/shared/pixels.ts'
 import { makeScene, paint, sceneCells, step } from './.build/scene.ts'
 import type { Season } from './.build/shared/season.ts'
 
@@ -70,19 +71,24 @@ const frame = (name: string, columns: number, rows: number, cells: string) => {
   return path
 }
 
+// Frames are numbered, and every scene steps and paints from a seeded source, so a rerun
+// draws the same pixels.
+let n = 0
 const when = (phase: Phase, preset = 'clear'): Conditions => ({ ...CLEAR, ...PRESETS[preset], phase })
 
 const windowFrame = (season: Season, cond: Conditions, columns = 120, ticks = 90) => {
   const scene = makeScene(columns, 10, 1, season, cond)
-  for (let i = 0; i < ticks; i++) step(scene)
-  return frame(`window-${season}-${cond.phase}-${Math.random().toString(36).slice(2)}`, columns, 10, sceneCells(scene, paint(scene)))
+  const rand = rng(5)
+  for (let i = 0; i < ticks; i++) step(scene, rand)
+  return frame(`window-${season}-${cond.phase}-${n++}`, columns, 10, sceneCells(scene, paint(scene, rand)))
 }
 
 const cardFrame = (season: Season, cond: Conditions, title: string, columns = 120) => {
   const rows = 17
   const card = makeCard(columns, rows, title, 3, season, cond)
-  for (let i = 0; i < 70; i++) stepCard(card)
-  return frame(`card-${season}-${cond.phase}-${Math.random().toString(36).slice(2)}`, columns, rows, cardCells(card, paintCard(card)))
+  const rand = rng(5)
+  for (let i = 0; i < 70; i++) stepCard(card, rand)
+  return frame(`card-${season}-${cond.phase}-${n++}`, columns, rows, cardCells(card, paintCard(card, rand)))
 }
 
 /** Stacks frames with a thin dark gap, scaled to half size, into assets/<name>.png. */

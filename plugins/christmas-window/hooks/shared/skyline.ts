@@ -155,6 +155,20 @@ type Options = {
   title?: string
   seed?: number
   S?: number
+  /** The clock, for the day of the week (a city's fireworks night); the real one by default. */
+  now?: () => number
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+/** The day of the week (0 is Sunday) at `d` in a time zone, or the machine's own without one. */
+export const weekdayIn = (d: Date, timeZone?: string) => {
+  if (!timeZone) return d.getDay()
+  try {
+    return WEEKDAYS.indexOf(new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(d))
+  } catch {
+    return d.getDay()
+  }
 }
 
 /** The city's palette for the season, the hour and the weather, and the land's darkening. */
@@ -840,7 +854,7 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
     }
   }
   const fw = city.movers.find(m => m.kind === 'fireworks')
-  const today = new Date().getDay()
+  const today = weekdayIn(new Date((opts.now ?? Date.now)()), city.home?.timeZone)
   const fireworks =
     fw && fw.kind === 'fireworks' && season === 'summer' && !PAL.isDay && cond.precip === 'none' && fw.days.includes(today) ? { x: Math.round(fw.at * w) } : undefined
 
