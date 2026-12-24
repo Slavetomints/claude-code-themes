@@ -1,12 +1,9 @@
 // The cabin: a window above the prompt onto a lake in the woods, and a log cabin on the
 // welcome card. Everything else (seasons, weather, the sun, the info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { cardCells, cardRows, makeCard, MIN_COLUMNS, paintCard, stepCard } from './card'
 import { makeScene, paint, sceneCells, step } from './scene'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
 const CABIN: ThemeSpec = {
   plugin: 'cabin-window',
@@ -37,4 +34,4 @@ const CABIN: ThemeSpec = {
   },
 }
 
-export const register: Register = (on, options) => registerTheme(on, options, CABIN)
+export const specFor: SpecFor = () => CABIN

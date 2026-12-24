@@ -3,8 +3,6 @@
 // Each refresh reads one thing and writes it into `Info`; the card draws from that.
 // Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
-import type { EngineInterface } from 'claude-code'
-
 import { skyFromNws, skyFromWmo } from './conditions'
 import type { NwsWeather, Sky } from './conditions'
 
@@ -90,14 +88,14 @@ export const dateText = (ms: number, offset: number) => {
 }
 
 /** When a window resets: a time if it's within a day, otherwise a weekday. */
-const resetText = (iso: string | undefined, now: number, offset: number) => {
+export const resetText = (iso: string | undefined, now: number, offset: number) => {
   if (!iso) return ''
   const at = Date.parse(iso)
   if (Number.isNaN(at)) return ''
   return at - now < 24 * 3600_000 ? clockText(at, offset) : DAYS[local(at, offset).getUTCDay()]!
 }
 
-const limitLabel = (kind: string) => {
+export const limitLabel = (kind: string) => {
   const k = kind.toLowerCase()
   if (k.includes('five') || k.includes('5h') || k.includes('session')) return '5h'
   if (k.includes('seven') || k.includes('7d') || k.includes('week')) return '7d'
@@ -136,89 +134,55 @@ const WMO: Record<number, string> = {
   99: 'thunderstorms, hail',
 }
 
-export async function readClock($: EngineInterface, info: Info) {
-  try {
-    const { exitCode, stdout } = await $.process.run(['date', '+%z'], { timeoutMs: 5000 })
-    const m = exitCode === 0 ? /^([+-])(\d{2})(\d{2})/.exec(stdout.trim()) : null
-    if (m) info.utcOffset = (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3]))
-  } catch {
-    // No `date` on the host: the clock reads UTC.
+/** Minutes east of UTC from `date +%z`'s output, like `-0600`; undefined when it isn't one. */
+export const offsetFromDate = (stdout: string) => {
+  const m = /^([+-])(\d{2})(\d{2})/.exec(stdout.trim())
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : undefined
+}
+
+/** The branch and state from `git status --porcelain=v1 --branch`'s output. */
+export const repoFromStatus = (stdout: string, name: string): Repo => {
+  const [head = '', ...changes] = stdout.split('\n')
+  // `## main...origin/main [ahead 1, behind 2]`, or `## HEAD (no branch)`.
+  const branch = /^## (?:No commits yet on )?([^.\s]+)/.exec(head)?.[1] ?? 'detached'
+  return {
+    name,
+    branch,
+    isDirty: changes.some(line => line.trim() !== ''),
+    ahead: Number(/ahead (\d+)/.exec(head)?.[1] ?? 0),
+    behind: Number(/behind (\d+)/.exec(head)?.[1] ?? 0),
   }
 }
 
-export async function readRepo($: EngineInterface, info: Info) {
-  try {
-    const repo = await $.session.repo()
-    if (!repo) {
-      info.repo = undefined
-      return
-    }
-    const { exitCode, stdout } = await $.process.run(['git', 'status', '--porcelain=v1', '--branch'], { cwd: repo.root, timeoutMs: 5000 })
-    if (exitCode !== 0) return
-    const [head = '', ...changes] = stdout.split('\n')
-    // `## main...origin/main [ahead 1, behind 2]`, or `## HEAD (no branch)`.
-    const branch = /^## (?:No commits yet on )?([^.\s]+)/.exec(head)?.[1] ?? 'detached'
-    const name = repo.name ?? repo.root.split('/').pop() ?? ''
-    info.repo = {
-      name,
-      branch,
-      isDirty: changes.some(line => line.trim() !== ''),
-      ahead: Number(/ahead (\d+)/.exec(head)?.[1] ?? 0),
-      behind: Number(/behind (\d+)/.exec(head)?.[1] ?? 0),
-    }
-  } catch {
-    info.repo = undefined
-  }
+/** The session's rate limits, for the info box. */
+export const limitsFrom = (rateLimits: readonly { kind: string; percentUsed: number; resetsAt?: string }[], now: number, offset: number): Limit[] =>
+  rateLimits.map(limit => ({
+    label: limitLabel(limit.kind),
+    percent: Math.round(limit.percentUsed),
+    resets: resetText(limit.resetsAt, now, offset),
+  }))
+
+export const WEATHER_KEY = 'weather'
+export const WEATHER_TTL = 15 * 60_000
+export const STATION_KEY = 'nwsStation'
+
+export const toF = (c: number) => Math.round((c * 9) / 5 + 32)
+
+/** `lat,lon` to four places, the form NWS's /points takes. */
+export const nwsPoint = (lat: number, lon: number) => `${lat.toFixed(4)},${lon.toFixed(4)}`
+
+/** The forecast office and grid square from NWS's /points reply, which name its station list. */
+export const gridFrom = (text: string) => {
+  const p = JSON.parse(text).properties as { gridId?: string; gridX?: number; gridY?: number } | undefined
+  return p?.gridId && p.gridX !== undefined && p.gridY !== undefined ? { id: p.gridId, x: p.gridX, y: p.gridY } : undefined
 }
 
-export async function readUsage($: EngineInterface, info: Info) {
-  try {
-    const usage = await $.session.usage()
-    info.costUsd = usage.cost?.usd
-    info.isCostApprox = usage.cost?.hasUnknownPrice === true
-    const now = Date.now()
-    info.limits = usage.rateLimits.map(limit => ({
-      label: limitLabel(limit.kind),
-      percent: Math.round(limit.percentUsed),
-      resets: resetText(limit.resetsAt, now, info.utcOffset),
-    }))
-  } catch {
-    // Keep what was there.
-  }
-}
+/** The nearest station's id from NWS's station list: the first is the closest. */
+export const stationFrom = (text: string) => JSON.parse(text).features?.[0]?.properties?.stationIdentifier as string | undefined
 
-const WEATHER_KEY = 'weather'
-const WEATHER_TTL = 15 * 60_000
-const STATION_KEY = 'nwsStation'
-
-// NWS asks every client to name itself. This names the mod and nothing about whoever runs it.
-const NWS_HEADERS = { 'User-Agent': 'claude-code-themes (a Claude Code plugin)', Accept: 'application/geo+json' }
-
-const toF = (c: number) => Math.round((c * 9) / 5 + 32)
-
-/**
- * The latest observation from the National Weather Service station nearest to (lat, lon):
- * /points finds the station list, the first is the closest, and its latest observation says
- * what the sky is doing. The station is kept across sessions. Undefined outside the US.
- */
-async function readNws($: EngineInterface, lat: number, lon: number) {
-  const at = `${lat.toFixed(4)},${lon.toFixed(4)}`
-  let station = (await $.store.get(STATION_KEY)) as { at: string; id: string } | undefined
-  if (station?.at !== at) {
-    const point = await $.http.fetch(`https://api.weather.gov/points/${at}`, { headers: NWS_HEADERS })
-    if (!point.ok) return undefined
-    const stationsUrl = JSON.parse(point.text).properties?.observationStations as string | undefined
-    if (!stationsUrl) return undefined
-    const list = await $.http.fetch(stationsUrl, { headers: NWS_HEADERS })
-    if (!list.ok) return undefined
-    const id = JSON.parse(list.text).features?.[0]?.properties?.stationIdentifier as string | undefined
-    if (!id) return undefined
-    station = { at, id }
-    await $.store.set(STATION_KEY, station)
-  }
-  const obs = await $.http.fetch(`https://api.weather.gov/stations/${station.id}/observations/latest`, { headers: NWS_HEADERS })
-  if (!obs.ok) return undefined
-  const p = JSON.parse(obs.text).properties as {
+/** What the sky is doing, from a station's latest NWS observation. */
+export const nwsFrom = (text: string) => {
+  const p = JSON.parse(text).properties as {
     textDescription?: string | null
     temperature?: { value: number | null }
     windSpeed?: { value: number | null }
@@ -226,110 +190,47 @@ async function readNws($: EngineInterface, lat: number, lon: number) {
     presentWeather?: NwsWeather[]
     cloudLayers?: { amount?: string | null }[]
   }
-  const text = (p.textDescription ?? '').trim()
+  const words = (p.textDescription ?? '').trim()
   return {
-    text: text.toLowerCase(),
+    text: words.toLowerCase(),
     tempC: p.temperature?.value ?? null,
-    sky: skyFromNws(text, p.presentWeather ?? [], p.cloudLayers ?? [], p.windSpeed?.value, p.windGust?.value),
+    sky: skyFromNws(words, p.presentWeather ?? [], p.cloudLayers ?? [], p.windSpeed?.value, p.windGust?.value),
   }
 }
 
-/**
- * Current conditions from Open-Meteo (no account, no key). Only the place you
- * name leaves the machine; nothing guesses where you are. Cached across sessions.
- */
-/**
- * Reads the weather at `place` (a town, or "lat,lon"). `label` names it on the card when
- * `place` is coordinates, like a city theme's own city.
- */
-export async function readWeather($: EngineInterface, info: Info, place: string, isForced = false, label?: string) {
-  const wanted = place.trim()
-  if (!wanted) {
-    info.weather = undefined
-    info.weatherNote = 'set a weather location in /config'
-    return
-  }
-  const cached = (await $.store.get(WEATHER_KEY)) as (Weather & { query: string }) | undefined
-  if (!isForced && cached?.query === wanted && cached.sky !== undefined && Date.now() - cached.at < WEATHER_TTL) {
-    info.weather = cached
-    info.weatherNote = ''
-    return
-  }
-  try {
-    const coords = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(wanted)
-    let lat: number
-    let lon: number
-    let name: string
-    if (coords) {
-      lat = Number(coords[1])
-      lon = Number(coords[2])
-      name = label ?? wanted
-    } else {
-      // "Bozeman, Montana": the part after the comma picks among same-named towns.
-      const [city = '', qualifier = ''] = wanted.split(',').map(s => s.trim())
-      const geo = await $.http.fetch(`https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=${encodeURIComponent(city)}`)
-      const results = ((geo.ok ? JSON.parse(geo.text) : {}).results ?? []) as {
-        name: string
-        latitude: number
-        longitude: number
-        admin1?: string
-        country?: string
-        country_code?: string
-      }[]
-      const q = qualifier.toLowerCase()
-      const hit = results.find(r => !q || [r.admin1, r.country, r.country_code].some(v => v?.toLowerCase().startsWith(q))) ?? results[0]
-      if (!hit) {
-        info.weatherNote = `no place called "${wanted}"`
-        return
-      }
-      lat = hit.latitude
-      lon = hit.longitude
-      name = hit.name
-    }
-    // The National Weather Service first; Open-Meteo where NWS has no station (outside the
-    // US), or for the temperature when the station didn't report one.
-    const nws = await readNws($, lat, lon).catch(() => undefined)
-    let tempF: number
-    let text: string
-    let sky: Sky
-    let source: Weather['source'] = 'nws'
-    if (nws && nws.tempC !== null) {
-      tempF = toF(nws.tempC)
-      text = nws.text || 'weather'
-      sky = nws.sky
-    } else {
-      const res = await $.http.fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&temperature_unit=fahrenheit`,
-      )
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const current = JSON.parse(res.text).current as { temperature_2m: number; weather_code: number; wind_speed_10m?: number; wind_gusts_10m?: number }
-      tempF = Math.round(current.temperature_2m)
-      if (nws) {
-        text = nws.text || 'weather'
-        sky = nws.sky
-      } else {
-        text = WMO[current.weather_code] ?? 'weather'
-        sky = skyFromWmo(current.weather_code, current.wind_speed_10m, current.wind_gusts_10m)
-        source = 'open-meteo'
-      }
-    }
-    const weather: Weather = {
-      tempF,
-      tempC: Math.round(((tempF - 32) * 5) / 9),
-      text,
-      place: name,
-      at: Date.now(),
-      sky,
-      lat,
-      lon,
-      source,
-    }
-    info.weather = weather
-    info.weatherNote = ''
-    await $.store.set(WEATHER_KEY, { ...weather, query: wanted })
-  } catch {
-    // Offline or the service is down: keep the last reading, if any.
-    if (cached?.query === wanted && cached.sky !== undefined) info.weather = cached
-    else info.weatherNote = 'weather unavailable'
+/** "lat,lon" as numbers, or undefined for a place name. */
+export const coordsFrom = (place: string) => {
+  const m = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(place)
+  return m ? { lat: Number(m[1]), lon: Number(m[2]) } : undefined
+}
+
+/** "Bozeman, Montana": the town to look up, and the part after the comma that picks among same-named ones. */
+export const placeParts = (place: string) => {
+  const [city = '', qualifier = ''] = place.split(',').map(s => s.trim())
+  return { city, qualifier }
+}
+
+/** The best match in Open-Meteo's geocoding reply. */
+export const placeFrom = (text: string, qualifier: string) => {
+  const results = (JSON.parse(text).results ?? []) as {
+    name: string
+    latitude: number
+    longitude: number
+    admin1?: string
+    country?: string
+    country_code?: string
+  }[]
+  const q = qualifier.toLowerCase()
+  const hit = results.find(r => !q || [r.admin1, r.country, r.country_code].some(v => v?.toLowerCase().startsWith(q))) ?? results[0]
+  return hit ? { lat: hit.latitude, lon: hit.longitude, name: hit.name } : undefined
+}
+
+/** Open-Meteo's current conditions: the temperature, its words and its sky. */
+export const openMeteoFrom = (text: string) => {
+  const current = JSON.parse(text).current as { temperature_2m: number; weather_code: number; wind_speed_10m?: number; wind_gusts_10m?: number }
+  return {
+    tempF: Math.round(current.temperature_2m),
+    text: WMO[current.weather_code] ?? 'weather',
+    sky: skyFromWmo(current.weather_code, current.wind_speed_10m, current.wind_gusts_10m),
   }
 }

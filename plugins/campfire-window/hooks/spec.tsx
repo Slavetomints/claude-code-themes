@@ -3,11 +3,8 @@
 // with a tent, the fire and the constellations. Everything else (seasons, weather, the sun,
 // the info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { campCells, makeCamp, paintCamp, stepCamp } from './camp'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
 const CAMPFIRE: ThemeSpec = {
   plugin: 'campfire-window',
@@ -38,4 +35,4 @@ const CAMPFIRE: ThemeSpec = {
   },
 }
 
-export const register: Register = (on, options) => registerTheme(on, options, CAMPFIRE)
+export const specFor: SpecFor = () => CAMPFIRE
