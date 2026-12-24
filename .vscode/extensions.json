@@ -1,0 +1,11 @@
+{
+  // Suggested when the repo opens: the linters CI runs, and EditorConfig for .editorconfig.
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "editorconfig.editorconfig",
+    "davidanson.vscode-markdownlint",
+    "redhat.vscode-yaml",
+    "charliermarsh.ruff",
+    "tekumara.typos-vscode"
+  ]
+}
