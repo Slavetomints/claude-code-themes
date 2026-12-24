@@ -26,6 +26,15 @@ cd claude-code-themes
 npm ci                 # the pinned CI tools (Claude Code, commitlint); the themes themselves have no deps
 ```
 
+## Your editor
+
+Any editor works: `.editorconfig` sets two-space indents, LF line endings and a final newline. In VS Code (or VSCodium), opening the folder suggests the extensions for the linters CI runs (ESLint, markdownlint, YAML, ruff, typos, EditorConfig), and `.vscode/settings.json`:
+
+- fixes what ESLint can when you save; nothing reformats the file, since formatting is by hand ([code standards](code-standards.md));
+- uses the TypeScript `npm ci` installs;
+- marks each plugin's `hooks/shared/` read-only, because it's a copy of `shared/`, so you edit the root instead;
+- keeps generated files and build output out of search.
+
 ## Try the themes while you work
 
 Install them from your clone so Claude Code reads them from the folder you are editing:
