@@ -30,4 +30,4 @@ permalink: /docs/
     </div>
   </article>
 </div>
-<script src="{{ '/assets/js/docs-search.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/docs-search.js' | versioned | relative_url }}" defer></script>

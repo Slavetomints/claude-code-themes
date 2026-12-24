@@ -46,7 +46,8 @@
     }
   })
 
-  fetch('/assets/docs/search-index.json')
+  // The page names the index with its version, so a fresh index isn't served from cache.
+  fetch(input.getAttribute('data-index') || '/assets/docs/search-index.json')
     .then(function (r) { return r.json() })
     .then(function (idx) { idx.forEach(function (e) { text[e.url] = e.text }) })
     .catch(function () { /* titles-only search still works */ })
