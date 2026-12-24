@@ -1,7 +1,7 @@
 # Checks every theme on pull requests and pushes to main: the shared engine's copies match
-# shared/, every theme is on one version, each plugin passes strict validation and the plugin
-# directory's checks, and each plugin's tests pass, on Linux and again on macOS and Windows.
-# The tests run offline and need no login.
+# shared/, every theme is on one version, the tools type-check, each plugin passes strict
+# validation and the plugin directory's checks, and each plugin's tests pass, on Linux and
+# again on macOS and Windows. The tests run offline and need no login.
 name: Test
 
 on:
@@ -29,6 +29,8 @@ jobs:
         run: tools/sync-shared.sh --check
       - name: Every theme on one version, matching the changelog
         run: tools/check-versions.sh
+      - name: The renderers and build scripts in tools/ type-check
+        run: tools/typecheck.sh
       - name: Validate the marketplace
         run: claude plugin validate --strict .
       - name: Validate each theme
