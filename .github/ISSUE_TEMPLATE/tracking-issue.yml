@@ -1,7 +1,7 @@
 name: Tracking issue
 description: For maintainers. A goal split into sub-issues, one pull request each
 title: "Tracking: "
-labels: ["type: enhancement"]
+labels: ["type: enhancement", "status: needs triage"]
 body:
   - type: markdown
     attributes:

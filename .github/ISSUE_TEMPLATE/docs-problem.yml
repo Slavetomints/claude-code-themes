@@ -1,7 +1,7 @@
 name: Documentation problem
 description: A doc that's wrong, unclear, out of date or missing
 title: "Docs: "
-labels: ["type: docs"]
+labels: ["type: docs", "status: needs triage"]
 body:
   - type: checkboxes
     id: preflight
