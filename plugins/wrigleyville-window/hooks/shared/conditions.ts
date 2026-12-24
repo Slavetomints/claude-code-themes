@@ -124,7 +124,8 @@ export const skyFromWords = (t: string, cloudLayers: readonly { amount?: string 
   // "Thunderstorm in Vicinity": lightning off in the distance, and only what falls here falls.
   const lightning: Lightning = isThunder ? (isVicinity ? 'distant' : 'near') : 'none'
 
-  const intensity: Intensity = has(/heavy|\+|blizzard|squall|torrential/) ? 'heavy' : has(/light|\bpatch|-|flurr|sprinkle/) ? 'light' : 'moderate'
+  // `-` and `+` are METAR's light and heavy markers (`-RA`); "lightning" and "T-storm" aren't light.
+  const intensity: Intensity = has(/heavy|\+|blizzard|squall|torrential/) ? 'heavy' : has(/\blight\b|\bpatch|(^|\s)-\w|flurr|sprinkle/) ? 'light' : 'moderate'
 
   let haze: Haze = 'none'
   if (has(/volcanic|ash/)) haze = 'ash'
