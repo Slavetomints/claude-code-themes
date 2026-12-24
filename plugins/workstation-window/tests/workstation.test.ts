@@ -135,3 +135,32 @@ test('the card draws its title, a title set on another theme of the collection i
   const s = { pluginConfigs: { 'campfire-window@slavetomints-themes': { options: { title: 'MINTS' } } } }
   expect(sharedOption(s, 'workstation-window', 'title')).toBe('MINTS')
 })
+
+// The keys' rainbow rolls on with the frame count; it must keep its colors however long the
+// view has been up (a negative hue once wrapped to black after about 300 frames).
+test('the keyboard stays lit in color after a long while', async () => {
+  const d = makeDesk('view', 130, 10, 'summer', { ...CLEAR, phase: 'night' }, { style: 'modern', now: JUNE })
+  const rand = rng(6)
+  for (let i = 0; i < 600; i++) stepDesk(d, rand)
+  const px = paintDesk(d)
+  const keys = Array.from(d.rgb!.keys)
+  const colorful = keys.filter(i => {
+    const c = px[i]!
+    const r = (c >> 16) & 0xff
+    const g = (c >> 8) & 0xff
+    const b = c & 0xff
+    return Math.max(r, g, b) - Math.min(r, g, b) > 60
+  })
+  expect(colorful.length).toBeGreaterThan(keys.length / 2)
+})
+
+// The retro desk's raised blinds cover the top of the glass; icicles hang below them.
+test('freezing rain hangs icicles on the retro window, under the blinds', async () => {
+  for (const style of STYLES) {
+    const d = makeDesk('view', 130, 10, 'winter', { ...CLEAR, ...PRESETS['freezing-rain'], phase: 'night' }, { style, now: JUNE })
+    let bright = 0
+    for (let y = d.win.y0; y < d.win.y0 + 8; y++)
+      for (let x = d.win.x0; x <= d.win.x1; x++) if (d.glass[y * d.w + x] && lum(d.outdoors[y * d.w + x]!) > 180) bright++
+    expect(bright).toBeGreaterThan(0)
+  }
+})

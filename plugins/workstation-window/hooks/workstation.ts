@@ -823,8 +823,11 @@ const paintOutdoors = (d: Desk) => {
     for (let y = win.y0; y <= win.y1; y++) for (let x = win.x0; x <= win.x1; x++) out[at(x, y)] = mix(out[at(x, y)]!, veil, amt)
   }
   const isGlass = (x: number, y: number) => inWin(x, y) && d.glass[at(x, y)] === 1
-  // Icicles in freezing rain; snow, sleet or hail heaped on the sill's side of the glass.
-  if (cond.precip === 'freezing') drawIcicles(out, w, win.y0, S, rand, isGlass)
+  // Icicles in freezing rain, hanging from the first row of glass (under the retro desk's
+  // raised blinds); snow, sleet or hail heaped on the sill's side of the glass.
+  let glassTop = win.y0
+  while (glassTop < win.y1 && !d.glass[at(win.x0 + 1, glassTop)]) glassTop++
+  if (cond.precip === 'freezing') drawIcicles(out, w, glassTop, S, rand, isGlass)
   if (isSnowy(cond) || cond.precip === 'hail' || cond.precip === 'sleet') {
     const isHail = cond.precip === 'hail'
     const isSlush = cond.precip === 'sleet' || cond.precip === 'mix'
@@ -1007,9 +1010,10 @@ const paintScreen = (px: Uint32Array, w: number, s: Screen, isCrt: boolean, tick
   }
 }
 
-/** Hue around the color wheel, for the keyboard's underglow. */
+/** Hue around the color wheel, for the keyboard's underglow; any `t` wraps, negative too. */
 const hue = (t: number) => {
-  const k = (n: number) => (n + t * 6) % 6
+  // JavaScript's % keeps the sign, so wrap into 0 to 6 by hand, or a negative t is black.
+  const k = (n: number) => (((n + t * 6) % 6) + 6) % 6
   const ch = (n: number) => Math.round(255 * Math.max(0, Math.min(1, Math.min(k(n), 4 - k(n)))))
   return (ch(5) << 16) | (ch(3) << 8) | ch(1)
 }

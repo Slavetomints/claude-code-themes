@@ -29,7 +29,7 @@ Swap `campfire-window` for any theme in the [install table](../../README.md#from
 ## Install them all
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window wrigleyville-window; do claude plugin install $t@slavetomints-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window wrigleyville-window workstation-window; do claude plugin install $t@slavetomints-themes; done
 ```
 
 ## Next
