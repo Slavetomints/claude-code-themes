@@ -86,3 +86,29 @@ document.querySelectorAll('.copy').forEach(button => {
     })
   })
 })()
+
+// Code that scrolls sideways (a docs block, the home page's install command) can be reached
+// and scrolled by keyboard: it takes focus while it overflows, and gives it up when the
+// window is wide enough to show it whole. A screen reader names it as code.
+;(() => {
+  const blocks = document.querySelectorAll('pre, .cmd code')
+  const update = () => {
+    blocks.forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        if (!el.hasAttribute('tabindex')) {
+          el.setAttribute('tabindex', '0')
+          el.setAttribute('role', 'group')
+          const lang = (el.closest('[class*="language-"]')?.className.match(/language-(\w+)/) ?? [])[1]
+          el.setAttribute('aria-label', lang && lang !== 'text' && lang !== 'plaintext' ? `Code (${lang})` : 'Code')
+        }
+      } else if (el.getAttribute('tabindex') === '0') {
+        el.removeAttribute('tabindex')
+        el.removeAttribute('role')
+        el.removeAttribute('aria-label')
+      }
+    })
+  }
+  update()
+  let timer
+  window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(update, 150) })
+})()

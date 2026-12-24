@@ -45,7 +45,7 @@ layout: default
 
     <div class="post-side reveal">
       <div class="side-card">
-        <h4>Install</h4>
+        <h2>Install</h2>
         <div class="cmd compact">
           <code>/plugin install {{ t.plugin }}@{{ market }}</code>
           <button class="copy" data-copy="/plugin install {{ t.plugin }}@{{ market }}">copy</button>
@@ -59,7 +59,7 @@ layout: default
       </div>
       {%- if t.points %}
       <div class="side-card">
-        <h4>At a glance</h4>
+        <h2>At a glance</h2>
         <ul class="side-points">
           {%- for p in t.points %}<li>{{ p }}</li>{%- endfor %}
         </ul>
