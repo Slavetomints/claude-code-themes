@@ -289,7 +289,7 @@ async function readNws($: EngineInterface, lat: number, lon: number) {
     if (!point.ok) return undefined
     const grid = gridFrom(point.text)
     if (!grid) return undefined
-    const list = await $.http.fetch(`https://api.weather.gov/gridpoints/${grid.id}/${grid.x},${grid.y}/stations`, {
+    const list = await $.http.fetch(`https://api.weather.gov/gridpoints/${encodeURIComponent(grid.id)}/${grid.x},${grid.y}/stations`, {
       headers: { 'User-Agent': 'claude-code-themes (a Claude Code plugin)', Accept: 'application/geo+json' },
     })
     if (!list.ok) return undefined

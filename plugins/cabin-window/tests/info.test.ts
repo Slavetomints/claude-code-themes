@@ -1,7 +1,7 @@
 // The info box's parsing, in shared/info.ts: what the weather location finds, and the branch.
 import { expect, test } from 'claude-code/testing'
 
-import { placeFrom, repoFromStatus } from '../hooks/shared/info'
+import { gridFrom, placeFrom, repoFromStatus } from '../hooks/shared/info'
 
 // Open-Meteo's geocoding reply, trimmed to the fields it sends for each place, in the order
 // it ranks them (by population).
@@ -76,4 +76,16 @@ test('ahead, behind and changes come through with the branch', () => {
     ahead: 1,
     behind: 2,
   })
+})
+
+// NWS's /points reply, trimmed to the grid fields.
+const points = (properties: Record<string, unknown> | null) => JSON.stringify({ '@context': [], type: 'Feature', properties })
+
+test('the NWS grid comes from the /points reply, and only whole', () => {
+  expect(gridFrom(points({ gridId: 'TFX', gridX: 100, gridY: 50 }))).toEqual({ id: 'TFX', x: 100, y: 50 })
+  expect(gridFrom(points({ gridId: 'TFX', gridX: 0, gridY: 0 }))).toEqual({ id: 'TFX', x: 0, y: 0 })
+  expect(gridFrom(points({ gridId: 'TFX', gridX: null, gridY: null }))).toBeUndefined()
+  expect(gridFrom(points({ gridId: null, gridX: 100, gridY: 50 }))).toBeUndefined()
+  expect(gridFrom(points({ gridId: 'TFX' }))).toBeUndefined()
+  expect(gridFrom(points(null))).toBeUndefined()
 })
