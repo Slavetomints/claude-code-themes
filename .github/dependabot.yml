@@ -35,3 +35,14 @@ updates:
     groups:
       gems:
         patterns: ['*']
+  - package-ecosystem: pip
+    directory: /.github/requirements
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    labels: ['type: dependencies', 'area: ci']
+    groups:
+      python-linters:
+        patterns: ['*']
