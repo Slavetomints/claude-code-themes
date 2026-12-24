@@ -1,7 +1,8 @@
 // The module every theme loads (its hooks/hooks.json names this file): the view above the
 // prompt, the welcome card and its info box, /welcome, the season and its color theme, the
 // weather and the sun. The theme itself (its drawings, colors and place) comes from the
-// plugin's own hooks/spec.tsx.
+// plugin's own hooks/spec.tsx, imported as `../spec`; at the repo root, spec.tsx stands in
+// for it so this file type-checks there too.
 // Every call on the engine is in this one file, written out where it's made, so the Claude
 // directory's scan can read what the mod runs, fetches and writes; the parsing and drawing
 // it calls are plain functions in the files beside it.
