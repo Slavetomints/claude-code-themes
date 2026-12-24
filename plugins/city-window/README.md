@@ -8,21 +8,20 @@ The city runs on its own clock and sky: the **time of day** follows the sun's re
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install city-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install city-window --marketplace Slavetomints/claude-code-themes
 ```
 
 Then pick **Chicago** in `/theme`. There's no location to set: the city shows its own weather and time.
 
 **Network:** `api.weather.gov` and `api.open-meteo.com`, every 15 minutes, with the city's own coordinates (never yours), whether or not you've set a location anywhere. No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 

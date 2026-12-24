@@ -1,0 +1,4 @@
+{
+  "config": { "default": true, "MD013": false, "MD033": false, "MD041": false },
+  "ignores": ["site/*.md", "site/_themes/**", "site/_posts/**", "node_modules/**", "site/_site/**", "site/_docs/**", "site/vendor/**", "site/.jekyll-cache/**", "tools/.build/**", "tools/.heroes/**"]
+}

@@ -1,3 +1,6 @@
+// The cabin window above the prompt: three panes onto a lake in the pines and whatever the
+// sky is doing. makeScene builds it, step advances a frame,
+// paint draws its pixels and sceneCells turns them into the cells the terminal shows.
 import { applyLighting, atmosphere, CLEAR, mixColor, windPush } from './shared/conditions'
 import { mix, rng, SCALE, toCells, toCellsFine } from './shared/pixels'
 import type { Conditions, Lighting } from './shared/conditions'

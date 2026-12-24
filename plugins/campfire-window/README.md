@@ -8,21 +8,20 @@ The sky is the real one for your location and the current minute: about 1,600 st
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install campfire-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install campfire-window --marketplace Slavetomints/claude-code-themes
 ```
 
 Then pick **Starlit Camp** in `/theme`, and set your town with `/plugin configure campfire-window@slavetomints-themes` so the weather and the sun are yours.
 
 **Network:** `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com`, only when you set a weather location. No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 

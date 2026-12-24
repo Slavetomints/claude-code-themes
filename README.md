@@ -204,7 +204,7 @@ claude plugin install campfire-window@slavetomints-themes
 
 Or inside Claude Code:
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install campfire-window@slavetomints-themes
 ```
@@ -265,7 +265,7 @@ A plugin installed from a local folder is read from that folder, so after a `git
 
 So the weather, the sun (and the campfire's stars) are yours:
 
-```
+```text
 /plugin configure campfire-window@slavetomints-themes
 ```
 
@@ -418,6 +418,8 @@ What does leave your machine, host by host:
 - The site's Space Station playground asks `api.wheretheiss.at` and `api.open-meteo.com` the same from your browser while its weather is set to Live; no other page on the site makes a third-party request.
 - Every request a theme makes, to each host above, carries a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). The site playground's requests come from your browser, with its own User-Agent. Nothing about you is in any request beyond the place you chose.
 
+## Roadmap
+
 Shipped since this list started: the **Lighthouse**, the **Japanese garden**, **Wrigleyville**, and ten more cities for the city theme (New York, London, Tokyo, Paris, Toronto, Hong Kong, Los Angeles, Seattle, San Francisco and Sydney).
 
 Still ahead:
@@ -430,7 +432,7 @@ Still ahead:
 <details>
 <summary><b>How the repo is laid out, and how to work on it</b></summary>
 
-```
+```text
 .claude-plugin/marketplace.json   the list of themes
 shared/                           the engine every theme shares (seasons, sun, weather, the welcome card)
 plugins/<theme>/                  each theme, a Claude Code plugin
