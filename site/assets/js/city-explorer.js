@@ -197,11 +197,19 @@
     for (var p in preset) cond[p] = preset[p]
     cond.phase = this.state.phase
     var self = this
-    this.screens.forEach(function (sc) {
-      sc.s = E.makeSkyline(E.CITIES[self.cityKey], sc.cols, sc.rows, self.state.season, cond, sc.title ? { title: sc.title } : {})
-      sc.rand = E.rng(self.seed)
-      for (var i = 0; i < 120; i++) E.stepSkyline(sc.s, sc.rand)
-      self.draw(sc)
+    this.screens = this.screens.filter(function (sc, n) {
+      try {
+        sc.s = E.makeSkyline(E.CITIES[self.cityKey], sc.cols, sc.rows, self.state.season, cond, sc.title ? { title: sc.title } : {})
+        sc.rand = E.rng(self.seed)
+        for (var i = 0; i < 120; i++) E.stepSkyline(sc.s, sc.rand)
+        self.draw(sc)
+        return true
+      } catch (e) {
+        // A card that can't draw leaves the window on its own; a window that can't, the banner.
+        if (n === 0) throw e
+        sc.fig.remove()
+        return false
+      }
     })
   }
 
@@ -252,7 +260,9 @@
 
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('.city-explorer'), function (el) {
-      try { new Explorer(el) } catch (e) { /* leave the fallback banner */ }
+      // The static banner comes back if the window itself can't draw.
+      var banner = el.innerHTML
+      try { new Explorer(el) } catch (e) { el.innerHTML = banner }
     })
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)

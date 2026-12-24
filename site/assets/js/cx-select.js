@@ -36,12 +36,15 @@
       li.setAttribute('role', 'option')
       li.textContent = o.label
       li.dataset.v = o.v
-      li.addEventListener('mousedown', function (e) { e.preventDefault() })
       li.addEventListener('click', function () { choose(i); close() })
-      li.addEventListener('mousemove', function () { focusItem(i) })
+      li.addEventListener('mousemove', function () { if (i !== active) focusItem(i, true) })
       list.appendChild(li)
       return li
     })
+
+    // A press anywhere in the list (an option, its padding, its scrollbar) keeps focus on the
+    // button, so the list stays open while it is scrolled or picked from.
+    list.addEventListener('mousedown', function (e) { e.preventDefault() })
 
     var chosen = 0, active = 0
     function indexOf(v) { for (var i = 0; i < values.length; i++) if (values[i].v === v) return i; return 0 }
@@ -50,10 +53,12 @@
       button.textContent = values[i].label
       items.forEach(function (li, j) { li.setAttribute('aria-selected', j === i ? 'true' : 'false') })
     }
-    function focusItem(i) {
+    // byMouse: the pointer is already over it, so the list doesn't scroll under it.
+    function focusItem(i, byMouse) {
       active = Math.max(0, Math.min(values.length - 1, i))
       items.forEach(function (li, j) { li.classList.toggle('active', j === active) })
       button.setAttribute('aria-activedescendant', items[active].id)
+      if (byMouse) return
       var li = items[active]
       if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop
       else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight
@@ -81,6 +86,8 @@
     function outside(e) { if (!wrap.contains(e.target)) close() }
 
     var typed = '', typedAt = 0
+    // Whether a typed run is under way, so a space joins it ("heavy s") instead of picking.
+    function isTyping() { return typed !== '' && Date.now() - typedAt <= 700 }
     function jump(ch) {
       var now = Date.now()
       typed = now - typedAt > 700 ? ch : typed + ch
@@ -98,6 +105,12 @@
     button.addEventListener('blur', close)
     button.addEventListener('keydown', function (e) {
       var k = e.key
+      if (k === ' ' && isTyping()) {
+        e.preventDefault()
+        var t = jump(' ')
+        if (t >= 0) { if (isOpen()) focusItem(t); else { active = t; choose(t) } }
+        return
+      }
       if (!isOpen()) {
         if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter' || k === ' ') { e.preventDefault(); open() }
         else if (k === 'Home') { e.preventDefault(); choose(0) }
@@ -116,6 +129,9 @@
       else if (k === 'Tab') { choose(active); close() }
       else if (k.length === 1 && /\S/.test(k)) { var i = jump(k.toLowerCase()); if (i >= 0) focusItem(i) }
     })
+
+    // A button clicks on Space's keyup; keydown already acted on it, so that click is dropped.
+    button.addEventListener('keyup', function (e) { if (e.key === ' ') e.preventDefault() })
 
     show(indexOf(value))
     wrap.appendChild(button)

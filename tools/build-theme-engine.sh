@@ -167,6 +167,7 @@ TS
     cat > "$entry" <<'TS'
 import { makeBox, stepBox, paintBox, boxCells } from './box'
 import { makeMarquee, stepMarquee, paintMarquee, marqueeCells } from './marquee'
+import { specFor } from './spec'
 import { CLEAR, PRESETS } from './shared/conditions'
 import { rng } from './shared/pixels'
 const COLS = 120, ROWS = 12
@@ -193,12 +194,14 @@ const MONTH: Record<string, string> = { spring: '2026-05-14', summer: '2026-07-1
     for (let i = 0; i < 20; i++) stepBox(b, rand)
     return { columns: COLS, rows: ROWS, step: () => stepBox(b, rand), cells: () => boxCells(b, paintBox(b)) }
   },
-  // The marquee at Clark and Addison, on the same month as the view.
+  // The marquee at Clark and Addison, on the same month as the view; its size and title
+  // are the spec's.
   card(state: Record<string, string>) {
     const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
     const now = Date.parse(`${MONTH[state.season] || MONTH.summer}T20:00:00Z`)
-    const columns = 130, rows = Math.max(16, Math.min(26, Math.round(columns / 7)))
-    const m = makeMarquee(columns, rows, state.season, cond, { title: 'WRIGLEYVILLE', now: () => now })
+    const spec = specFor({})
+    const columns = 130, rows = spec.card.rows(columns)
+    const m = makeMarquee(columns, rows, state.season, cond, { title: spec.defaultTitle, now: () => now })
     const rand = rng(7)
     for (let i = 0; i < 20; i++) stepMarquee(m, rand)
     return { columns, rows, step: () => stepMarquee(m, rand), cells: () => marqueeCells(m, paintMarquee(m)) }

@@ -139,8 +139,13 @@
 
   Explorer.prototype.rebuild = function () {
     var self = this
-    this.screens.forEach(function (sc) {
-      sc.drawing = sc.make(self.state)
+    this.screens = this.screens.filter(function (sc, i) {
+      try { sc.drawing = sc.make(self.state) } catch (e) {
+        // A card that can't draw leaves the window on its own; a window that can't, the banner.
+        if (i === 0) throw e
+        sc.fig.remove()
+        return false
+      }
       var cols = sc.drawing.columns, rows = sc.drawing.rows
       if (sc.canvas.width !== cols * CW || sc.canvas.height !== rows * CH) {
         sc.canvas.width = cols * CW
@@ -150,6 +155,7 @@
       }
       sc.cols = cols; sc.rows = rows
       self.draw(sc)
+      return true
     })
   }
 
@@ -188,7 +194,9 @@
 
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('.theme-explorer'), function (el) {
-      try { new Explorer(el) } catch (e) { /* leave the fallback banner */ }
+      // The static banner comes back if the window itself can't draw.
+      var banner = el.innerHTML
+      try { new Explorer(el) } catch (e) { el.innerHTML = banner }
     })
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
