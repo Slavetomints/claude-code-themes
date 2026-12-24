@@ -87,7 +87,7 @@ Git tags: `v<version>` for a release (it triggers `release.yml`), and `<plugin>-
 
 ## Issues
 
-Every issue follows its form in `.github/ISSUE_TEMPLATE/` (theme idea, city request, bug, feature request, terminal report), including ones filed with `gh issue create`, which skips the forms. The body uses the form's field labels as `### <label>` sections in order, its preflight boxes ticked (`- [X] ...`), its dropdowns answered with one of their options, and the form's title prefix (`Theme idea:`, `Feature:`) and labels. Anything extra, like a starting point or a done-when checklist, goes in a section after the form's own. CI, tooling and docs work uses the feature request form.
+Every issue follows its form in `.github/ISSUE_TEMPLATE/` (theme idea, city request, bug, feature request, documentation problem, terminal report, and tracking issue for a plan split into sub-issues), including ones filed with `gh issue create`, which skips the forms. The body uses the form's field labels as `### <label>` sections in order, its preflight boxes ticked (`- [X] ...`), its dropdowns answered with one of their options, and the form's title prefix (`Theme idea:`, `Feature:`, `Docs:`, `Tracking:`) and labels. Anything extra, like a starting point or a done-when checklist, goes in a section after the form's own. CI and tooling work uses the feature request form; a doc that's wrong or missing uses the documentation problem form.
 
 ## Privacy
 
