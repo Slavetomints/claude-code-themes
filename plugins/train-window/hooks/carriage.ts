@@ -250,7 +250,19 @@ export const paintCarriage = (c: Carriage): Uint32Array => {
   const isMoonlit = c.cond.phase === 'night'
   const gloom = c.cond.cloud === 'overcast' ? 0.12 : 0
   const NIGHT = { ridges: 0.8, hills: 0.32, trees: 0.78, middle: 0.5, near: 0.26 } as const
-  const shade = (col: number, layer: keyof typeof NIGHT) => (isMoonlit ? mix(col, 0x161c34, Math.min(0.92, NIGHT[layer] + gloom)) : lit(col))
+  // A color's shade only depends on the color and its layer, and the landscape repaints a
+  // handful of colors across the whole picture every frame, so each is worked out once.
+  const LAYERS = { ridges: 0, hills: 1, trees: 2, middle: 3, near: 4 } as const
+  const shades = new Map<number, number>()
+  const shade = (col: number, layer: keyof typeof NIGHT) => {
+    const key = col * 8 + LAYERS[layer]
+    let out = shades.get(key)
+    if (out === undefined) {
+      out = isMoonlit ? mix(col, 0x161c34, Math.min(0.92, NIGHT[layer] + gloom)) : lit(col)
+      shades.set(key, out)
+    }
+    return out
+  }
   const fogFar = pal.fogAmt > 0 && c.cond.haze !== 'mist' ? Math.min(0.85, pal.fogAmt * 1.6) : 0
   const put = (x: number, y: number, col: number) => {
     if (!isIn(x, y)) return
@@ -292,19 +304,30 @@ export const paintCarriage = (c: Carriage): Uint32Array => {
 
   // Far ridges, blue with distance (and fog), barely moving.
   const ridgeBase = top + Math.round(span * 0.5)
+  // A ridge pixel's color only depends on how far below the ridge line it is: one per depth.
+  const ridgeCols = new Map<number, number>()
   for (let x = 0; x < w; x++) {
     const wx = (x + offRidges) / S
     const rTop = Math.round(ridgeBase - span * (0.12 + 0.18 * wave(wx * 0.03, 1) + 0.05 * wave(wx * 0.11, 2)))
     for (let y = Math.max(top, rTop); y <= bottom; y++) {
-      let col = mix(country.hillFar, pal.skyLow, 0.4 - 0.25 * ((y - rTop) / span))
-      if (country.snowCap && y < rTop + 2 * S) col = mix(col, 0xf4f8fc, 0.7)
-      if (fogFar) col = mix(col, pal.fog, fogFar)
-      put(x, y, shade(col, 'ridges'))
+      const d = y - rTop
+      let out = ridgeCols.get(d)
+      if (out === undefined) {
+        let col = mix(country.hillFar, pal.skyLow, 0.4 - 0.25 * (d / span))
+        if (country.snowCap && d < 2 * S) col = mix(col, 0xf4f8fc, 0.7)
+        if (fogFar) col = mix(col, pal.fog, fogFar)
+        out = shade(col, 'ridges')
+        ridgeCols.set(d, out)
+      }
+      put(x, y, out)
     }
   }
 
   // The middle hills: rolling, patched with fields and hedgerows, trees dotted on them.
   const hillBase = top + Math.round(span * 0.72)
+  const fieldCols = [country.grass, country.crops[0], country.grassDark, country.crops[1]]
+  // A field pixel's color only depends on its field, hedge or not, and its depth below the crest.
+  const hillCols = new Map<number, number>()
   for (let x = 0; x < w; x++) {
     const wx = (x + offHills) / S
     const hTop = Math.round(hillBase - span * (0.12 + 0.22 * wave(wx * 0.045, 3) + 0.05 * wave(wx * 0.16, 4)))
@@ -313,12 +336,18 @@ export const paintCarriage = (c: Carriage): Uint32Array => {
       const band = Math.floor((y - hTop) / (3 * S))
       const patch = Math.floor((wx + band * 7) / 16)
       const isHedge = (wx + band * 7) % 16 < 0.5
-      const fieldCols = [country.grass, country.crops[0], country.grassDark, country.crops[1]]
-      let col = fieldCols[Math.floor(hash(patch, band) * fieldCols.length)]!
-      if (isHedge) col = mix(col, 0x2a3a2a, 0.3)
-      col = mix(col, pal.skyLow, 0.18 * (1 - (y - hTop) / span))
-      if (fogFar) col = mix(col, pal.fog, fogFar * 0.6)
-      put(x, y, shade(col, 'hills'))
+      const field = Math.floor(hash(patch, band) * fieldCols.length)
+      const key = ((y - hTop) * fieldCols.length + field) * 2 + (isHedge ? 1 : 0)
+      let out = hillCols.get(key)
+      if (out === undefined) {
+        let col = fieldCols[field]!
+        if (isHedge) col = mix(col, 0x2a3a2a, 0.3)
+        col = mix(col, pal.skyLow, 0.18 * (1 - (y - hTop) / span))
+        if (fogFar) col = mix(col, pal.fog, fogFar * 0.6)
+        out = shade(col, 'hills')
+        hillCols.set(key, out)
+      }
+      put(x, y, out)
     }
     // A tree now and then on the hill's crest.
     const slot = Math.floor(wx / 6)

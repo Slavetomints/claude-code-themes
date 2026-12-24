@@ -60,6 +60,10 @@ export type Panorama = {
   flash: number
   bolt: Bolt
   tick: number
+  /** The pixels with any bloom: everywhere else it adds nothing, so painting skips them. */
+  glowing: Int32Array
+  /** The vignette and scanlines' strength at each pixel: it never changes. */
+  vignette: Float64Array
 }
 
 const hash = (a: number, b: number) => (Math.imul(a ^ Math.imul(b, 40503), 2654435761) >>> 0) / 4294967296
@@ -285,6 +289,19 @@ export const makePanorama = (city: City, columns: number, rows: number, title: s
       bloom[k + 2] = bloom[k + 2]! + b * f
     }
   }
+  const glowingAt: number[] = []
+  for (let i = 0; i < w * h; i++) if (bloom[i * 3]! || bloom[i * 3 + 1]! || bloom[i * 3 + 2]!) glowingAt.push(i)
+  const glowing = Int32Array.from(glowingAt)
+
+  // A soft vignette and faint scanlines, darkening each pixel by a fixed amount.
+  const vignette = new Float64Array(w * h)
+  for (let y = 0; y < h; y++) {
+    const vy = Math.abs(y - h / 2) / (h / 2)
+    for (let x = 0; x < w; x++) {
+      const vx = Math.abs(x - w / 2) / (w / 2)
+      vignette[at(x, y)] = Math.max(0, Math.hypot(vx * 0.9, vy) - 0.7) * 0.45 + (y % 2 ? 0.04 : 0)
+    }
+  }
 
   // The title: a huge neon sign in the sky.
   const titleCells: Panorama['title'] = []
@@ -336,6 +353,8 @@ export const makePanorama = (city: City, columns: number, rows: number, title: s
     sky,
     neon,
     bloom,
+    glowing,
+    vignette,
     screens,
     lights,
     lanes,
@@ -546,14 +565,18 @@ export const paintPanorama = (p: Panorama): Uint32Array => {
     } else if (!paintSpeck(p.drift, f, x, y, look, putSpeck) && p.drift !== 'none') px[at(x, y)] = mix(px[at(x, y)]!, f.color, f.isNear ? 0.95 : 0.6)
   }
 
-  // Bloom over everything that glows.
-  for (let i = 0; i < px.length; i++) {
+  // Bloom over everything that glows. Most pixels have none, so only the ones that do are visited.
+  const glow = p.glowing
+  const bloom = p.bloom
+  for (let n = 0; n < glow.length; n++) {
+    const i = glow[n]!
     const c = px[i]!
     const k = i * 3
-    const r = Math.min(255, ((c >> 16) & 0xff) + p.bloom[k]! * night)
-    const g = Math.min(255, ((c >> 8) & 0xff) + p.bloom[k + 1]! * night)
-    const b = Math.min(255, (c & 0xff) + p.bloom[k + 2]! * night)
-    px[i] = (r << 16) | (g << 8) | b
+    // A comparison rather than Math.min, three times a pixel: the same value, cheaper here.
+    const r0 = ((c >> 16) & 0xff) + bloom[k]! * night
+    const g0 = ((c >> 8) & 0xff) + bloom[k + 1]! * night
+    const b0 = (c & 0xff) + bloom[k + 2]! * night
+    px[i] = ((r0 > 255 ? 255 : r0) << 16) | ((g0 > 255 ? 255 : g0) << 8) | (b0 > 255 ? 255 : b0)
   }
 
   // Lightning: the bolt, and the clouds lit from inside.
@@ -580,14 +603,11 @@ export const paintPanorama = (p: Panorama): Uint32Array => {
     }
   }
 
-  // A soft vignette and faint scanlines.
-  for (let y = 0; y < h; y++) {
-    const vy = Math.abs(y - h / 2) / (h / 2)
-    for (let x = 0; x < w; x++) {
-      const vx = Math.abs(x - w / 2) / (w / 2)
-      const v = Math.max(0, Math.hypot(vx * 0.9, vy) - 0.7) * 0.45 + (y % 2 ? 0.04 : 0)
-      if (v > 0) px[at(x, y)] = mix(px[at(x, y)]!, 0x000000, Math.min(0.5, v))
-    }
+  // The vignette and scanlines, worked out when the panorama is made.
+  const vig = p.vignette
+  for (let i = 0; i < px.length; i++) {
+    const v = vig[i]!
+    if (v > 0) px[i] = mix(px[i]!, 0x000000, Math.min(0.5, v))
   }
   return px
 }

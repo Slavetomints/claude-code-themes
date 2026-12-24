@@ -55,3 +55,9 @@ Choices that have been made on purpose, with the reason, so they don't get reope
 **2026-12-24.** The themes aren't submitted to the Claude plugin directory for now. [Listing in the Claude directory](list-in-the-claude-directory.md) records where it stands.
 
 **Why:** what's left needs a verified organization and appeals, not code. It resumes when that changes.
+
+## No unused-code finder
+
+**2026-12-24.** knip isn't used (#162).
+
+**Why:** the copy-per-plugin layout defeats it. An export that only some themes use looks unused in the other copies, the root `shared/` looks unused because the plugins import their copies, and the preview tools import from copies made at run time. A trial run's findings were nearly all false positives. ESLint catches unused variables and imports within a file.
