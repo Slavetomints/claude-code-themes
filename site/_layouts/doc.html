@@ -5,7 +5,7 @@ layout: default
   {% include docs-nav.html %}
 
   <article class="docs-main post-body reveal">
-    <nav class="post-crumb"><a href="{{ '/docs/' | relative_url }}">Docs</a> &middot; {{ page.doc_group_label }}</nav>
+    <nav class="post-crumb" aria-label="Breadcrumb"><a href="{{ '/docs/' | relative_url }}">Docs</a> &middot; {{ page.doc_group_label }}</nav>
     <h1 class="docs-h1">{{ page.title }}</h1>
     {{ content }}
     <p class="docs-source"><a href="https://github.com/{{ site.repo }}/blob/main/{{ page.source }}">Edit this page on GitHub</a></p>

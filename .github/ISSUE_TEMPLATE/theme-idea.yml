@@ -1,7 +1,7 @@
 name: Theme idea
 description: Suggest a new theme
 title: "Theme idea: "
-labels: ["type: theme idea"]
+labels: ["type: theme idea", "status: needs triage"]
 body:
   - type: checkboxes
     id: preflight
