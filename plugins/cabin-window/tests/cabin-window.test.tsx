@@ -87,7 +87,10 @@ const fetched: string[] = []
 /** What `git status` exits with: 0, or 128 once the test breaks it. */
 const git = { exitCode: 0 }
 
-const startSession = async ($: Engine, on: On) => {
+/** startSession's geocoder: it finds Bozeman, finds nothing, or is down. */
+type Geocoder = 'found' | 'none' | 'down'
+
+const startSession = async ($: Engine, on: On, geocoder: Geocoder = 'found') => {
   const places: string[] = []
   fetched.length = 0
   git.exitCode = 0
@@ -125,6 +128,12 @@ const startSession = async ($: Engine, on: On) => {
   }))
   on('http.fetch', (_, e) => {
     fetched.push(e.url)
+    if (e.url.includes('geocoding') && geocoder === 'down') {
+      return { value: { status: 503, ok: false, headers: {}, text: '<html><body>503 Service Unavailable</body></html>' } }
+    }
+    if (e.url.includes('geocoding') && geocoder === 'none') {
+      return { value: { status: 200, ok: true, headers: {}, text: JSON.stringify({ generationtime_ms: 0.4 }) } }
+    }
     return {
     value: {
       status: 200,
@@ -262,6 +271,23 @@ test('a git status that fails after a turn drops the branch from the card', asyn
   const after = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(160) })
   expect(await after.find({ type: 'Text', text: 'main' })).toBeUndefined()
   expect(await after.find({ type: 'Text', text: ' ↑2' })).toBeUndefined()
+})
+
+test('a geocoder outage says the weather is unavailable, not that the place is wrong', { options: { weatherLocation: 'Bozeman, Montana' } }, async ($, on) => {
+  mock.clock(on)
+  engine(on)
+  await startSession($, on, 'down')
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(160) })
+  expect(await ui.find({ type: 'Text', text: /weather unavailable/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /no place called/ })).toBeUndefined()
+})
+
+test("a place the geocoder doesn't know says so", { options: { weatherLocation: 'Nowhere, Narnia' } }, async ($, on) => {
+  mock.clock(on)
+  engine(on)
+  await startSession($, on, 'none')
+  const ui = await $.ui.mount({ plugin: 'cabin-window', surface: 'terminal', ...placed(160) })
+  expect(await ui.find({ type: 'Text', text: /no place called "Nowhere, Narnia"/ })).toBeDefined()
 })
 
 test('no weather location: a hint, and nothing sent anywhere', async ($, on) => {

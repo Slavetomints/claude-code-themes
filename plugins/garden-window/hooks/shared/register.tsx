@@ -335,8 +335,11 @@ async function readWeather($: EngineInterface, info: Info, place: string, isForc
       const geo = await $.http.fetch(`https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=${encodeURIComponent(city)}`, {
         headers: { 'User-Agent': 'claude-code-themes (a Claude Code plugin)' },
       })
-      found = geo.ok ? placeFrom(geo.text, qualifier) : undefined
+      // The geocoder being down isn't the place being wrong: that's the catch below.
+      if (!geo.ok) throw new Error(`geocoder HTTP ${geo.status}`)
+      found = placeFrom(geo.text, qualifier)
       if (!found) {
+        info.weather = undefined
         info.weatherNote = `no place called "${wanted}"`
         return
       }
@@ -373,9 +376,15 @@ async function readWeather($: EngineInterface, info: Info, place: string, isForc
     info.weatherNote = ''
     await $.store.set(WEATHER_KEY, { ...weather, query: wanted })
   } catch {
-    // Offline or the service is down: keep the last reading, if any.
-    if (cached?.query === wanted && cached.sky !== undefined) info.weather = cached
-    else info.weatherNote = 'weather unavailable'
+    // Offline or the service is down: keep the last reading of this place, if any, and
+    // never another place's.
+    if (cached?.query === wanted && cached.sky !== undefined) {
+      info.weather = cached
+      info.weatherNote = ''
+    } else {
+      info.weather = undefined
+      info.weatherNote = 'weather unavailable'
+    }
   }
 }
 
