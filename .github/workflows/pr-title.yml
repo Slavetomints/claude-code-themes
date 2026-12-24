@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           types='feat fix docs style refactor perf test build ci chore revert'
-          scopes='cabin city space neon train campfire christmas newyear lighthouse garden wrigleyville shared site tools ci deps deps-dev release'
+          scopes='cabin city space neon train campfire christmas newyear lighthouse garden wrigleyville workstation shared site tools ci deps deps-dev release'
           IFS='/' read -ra parts <<< "$BRANCH"
           type="${parts[0]:-}"
           case " $types " in

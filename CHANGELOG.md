@@ -2,6 +2,13 @@
 
 Every theme shares one version. Each release lists what changed in each theme.
 
+## 1.5.0
+
+- **Workstation** (`workstation-window`): a desk by a window, in your pick of two (the `style` option). `retro` is a beige tower and a CRT glowing green text; `modern` is a power user's desk with three monitors of code on one arm, an RGB tower, a mechanical keyboard lit key by key and bias lighting. The screens type, scroll and graph, the window shows your real weather with rain on the glass and snow piling up, the room goes dark at night but for the screens and the lamp, and a pumpkin or a little tree sits on the desk in October and December.
+- **Wrigleyville**: the tarp comes out for a delay in any wet weather, sleet, hail and storms included, and the marquee on the welcome card has its entrance gates, open and lit in season and shuttered after it.
+- **Shared engine**: every frame draws faster, the lighthouse's view more than three times so, with nothing about the pictures changed. The info box keeps the whole branch name, shows a detached head, and drops the branch when git fails. Storm intensity reads right, places resolve by US state, and the weather says unavailable when the lookup is down.
+- **Site**: the playgrounds show the welcome card beside the view, and every page passes an accessibility check.
+
 ## 1.4.0
 
 - **Wrigleyville** (`wrigleyville-window`): a box at Wrigley Field, the ivy on the outfield wall turning with the seasons, the old green scoreboard, the video boards, the bleachers and the rooftops across Waveland; a game on from April to September, with the lights on at night and the tarp out in a rain delay; the red marquee at Clark and Addison on the welcome card, in Chicago's own weather.

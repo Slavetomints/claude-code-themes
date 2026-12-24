@@ -34,7 +34,7 @@ Merge with **squash**. The squash commit takes the PR title (or, for a single-co
 
 A release ships every theme together at one version ([settled decisions](decisions.md#every-theme-shares-one-version)).
 
-1. On a branch, bump `version` in all eleven `plugins/*/.claude-plugin/plugin.json` to the new number.
+1. On a branch, bump `version` in all twelve `plugins/*/.claude-plugin/plugin.json` to the new number.
 2. Add a `## <version>` entry at the top of `CHANGELOG.md`, a line per theme that changed. `tools/check-versions.sh` checks that the versions agree and match the newest entry.
 3. Open the PR (`chore(release): v1.5.0`), and merge it once it's green.
 4. Tag the merge commit on `main` and push the tag:

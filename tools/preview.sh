@@ -53,3 +53,6 @@ rm -rf "$build"
 copy wrigleyville-window
 node "$here/wrigleyville.ts"
 rm -rf "$build"
+copy workstation-window
+node "$here/workstation.ts"
+rm -rf "$build"
