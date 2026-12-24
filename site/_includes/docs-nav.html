@@ -1,9 +1,9 @@
-<aside class="docs-side">
+<div class="docs-side">
   <form class="docs-search-wrap" role="search" onsubmit="return false">
     <input class="docs-search" type="search" data-index="{{ '/assets/docs/search-index.json' | versioned: true | relative_url }}" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off" spellcheck="false">
   </form>
   <p class="docs-side-empty" hidden>No matches.</p>
-  <nav class="docs-nav">
+  <nav class="docs-nav" aria-label="Docs">
     <a class="docs-side-home" href="{{ '/docs/' | relative_url }}">All docs</a>
     {% assign order = "install,themes,guides" | split: "," %}
     {% assign labels = "Install,Themes,Contributing" | split: "," %}
@@ -32,4 +32,4 @@
       {% endif %}
     {% endfor %}
   </nav>
-</aside>
+</div>

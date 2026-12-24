@@ -52,6 +52,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
 - `check-engine-bundles.yml`: each playground bundle (`site/assets/js/*-engine.js`) matches the engine it's built from.
 - `previews.yml`: renders every theme's previews on PRs that touch them, as a run artifact.
+- `stale.yml`: daily, marks an issue or PR quiet for 60 days `status: stale` with a comment and closes it 14 days later; never `status: accepting prs`, `claimed`, `blocked` or `in progress`, theme ideas, good first issues or help wanted.
 - `labeler.yml` (rules in `.github/labeler.yml`), `size.yml` (size labels, ignoring generated files and shared/ copies), `welcome.yml` (first issue or PR).
 - `release.yml`: on a `v1.2.3` tag, checks versions, publishes the release from CHANGELOG.md, tags each plugin.
 - Dependabot (`.github/dependabot.yml`) updates the actions, the npm tools and the site's gems weekly.

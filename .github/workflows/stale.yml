@@ -1,0 +1,46 @@
+# Nudges issues and pull requests that have gone quiet: a friendly comment after 60 days
+# without activity, then closed 14 days after that if nothing happens (any comment, push or
+# label change resets the clock). Never touches work that's waiting on someone on purpose:
+# `status: accepting prs`, `status: claimed`, `status: blocked`, `status: in progress`,
+# theme ideas, good first issues or help wanted.
+name: Stale
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          days-before-stale: 60
+          days-before-close: 14
+          stale-issue-label: 'status: stale'
+          stale-pr-label: 'status: stale'
+          exempt-issue-labels: 'status: accepting prs,status: claimed,status: blocked,status: in progress,type: theme idea,good first issue,help wanted'
+          exempt-pr-labels: 'status: accepting prs,status: claimed,status: blocked,status: in progress,type: theme idea,good first issue,help wanted'
+          exempt-all-milestones: true
+          stale-issue-message: >
+            This issue has been quiet for 60 days, so it's marked stale. If it still matters,
+            a comment saying so keeps it open; otherwise it closes in 14 days. It can always be
+            reopened.
+          stale-pr-message: >
+            This pull request has been quiet for 60 days, so it's marked stale. If you're still
+            working on it, a comment or a push keeps it open; otherwise it closes in 14 days.
+            It can always be reopened, and thanks for the work so far.
+          close-issue-message: >
+            Closed after 74 quiet days. Reopen it, or open a new issue, whenever it's worth
+            picking up again.
+          close-pr-message: >
+            Closed after 74 quiet days. Reopen it whenever you'd like to pick it back up.
+          close-issue-reason: not_planned
+          operations-per-run: 60
