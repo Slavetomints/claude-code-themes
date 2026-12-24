@@ -123,6 +123,26 @@
     lab.className = 'cx-label'
     lab.textContent = label
     wrap.appendChild(lab)
+    // A long list of choices (the weather) is a dropdown rather than a wall of buttons.
+    if (opts.length > 8) {
+      var sel = document.createElement('select')
+      sel.className = 'cx-select'
+      sel.dataset.field = field
+      sel.setAttribute('aria-label', label)
+      opts.forEach(function (o) {
+        var opt = document.createElement('option')
+        opt.value = o.key
+        opt.textContent = o.label
+        sel.appendChild(opt)
+      })
+      sel.value = self.state[field]
+      sel.addEventListener('change', function () {
+        self.state[field] = sel.value
+        self.rebuild()
+      })
+      wrap.appendChild(sel)
+      return wrap
+    }
     var seg = document.createElement('div')
     seg.className = 'cx-seg'
     seg.dataset.field = field
@@ -150,6 +170,9 @@
       Array.prototype.forEach.call(seg.children, function (c) {
         c.className = c.dataset.k === self.state[field] ? 'on' : ''
       })
+    })
+    Array.prototype.forEach.call(this.root.querySelectorAll('.cx-select'), function (sel) {
+      sel.value = self.state[sel.dataset.field]
     })
   }
 

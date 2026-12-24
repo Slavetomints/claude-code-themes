@@ -82,6 +82,21 @@
     var lab = document.createElement('span')
     lab.className = 'cx-label'; lab.textContent = c.label
     wrap.appendChild(lab)
+    // A long list of choices (the weather) is a dropdown rather than a wall of buttons.
+    if (c.values.length > 8) {
+      var sel = document.createElement('select')
+      sel.className = 'cx-select'; sel.dataset.field = c.key
+      sel.setAttribute('aria-label', c.label)
+      c.values.forEach(function (o) {
+        var opt = document.createElement('option')
+        opt.value = o.v; opt.textContent = o.label
+        sel.appendChild(opt)
+      })
+      sel.value = self.state[c.key]
+      sel.addEventListener('change', function () { self.state[c.key] = sel.value; self.rebuild() })
+      wrap.appendChild(sel)
+      return wrap
+    }
     var seg = document.createElement('div')
     seg.className = 'cx-seg'; seg.dataset.field = c.key
     c.values.forEach(function (o) {
@@ -105,6 +120,7 @@
       var field = seg.dataset.field
       Array.prototype.forEach.call(seg.children, function (ch) { ch.className = ch.dataset.k === self.state[field] ? 'on' : '' })
     })
+    Array.prototype.forEach.call(this.root.querySelectorAll('.cx-select'), function (sel) { sel.value = self.state[sel.dataset.field] })
   }
 
   Explorer.prototype.randomize = function () {
