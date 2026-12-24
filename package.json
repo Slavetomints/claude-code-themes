@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "description": "Tools the CI workflows run, pinned by package-lock.json and installed with npm ci. The themes themselves have no npm dependencies.",
+  "engines": {
+    "node": ">=22.18"
+  },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.353",
     "@commitlint/cli": "21.3.0",
