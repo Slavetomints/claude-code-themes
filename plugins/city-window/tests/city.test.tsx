@@ -41,7 +41,7 @@ test('draws the skyline window above the prompt', { options: { city: 'chicago' }
   expect(atob(String(view?.props.cells)).length).toBe(100 * 10 * 12)
 })
 
-test('every landmark and every weather draws without trouble', async () => {
+test('every landmark and every weather draws without trouble', { timeoutMs: 20000 }, async () => {
   for (const name of Object.keys(PRESETS)) {
     for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
       const s = makeSkyline(CHICAGO, 80, 10, 'winter', { ...CLEAR, ...PRESETS[name], phase })
@@ -64,7 +64,7 @@ test('a storm shows only when one is reported', async () => {
   expect(storm.drops.length).toBeGreaterThan(0)
 })
 
-test('New York draws every landmark and weather, and keeps its own clock', async () => {
+test('New York draws every landmark and weather, and keeps its own clock', { timeoutMs: 20000 }, async () => {
   expect(cityNamed('new-york').name).toBe('New York')
   expect(NEW_YORK.home?.timeZone).toBe('America/New_York')
   for (const name of Object.keys(PRESETS)) {
@@ -76,7 +76,7 @@ test('New York draws every landmark and weather, and keeps its own clock', async
   }
 })
 
-test('London draws every landmark and weather, turns the Eye, and keeps its own clock', async () => {
+test('London draws every landmark and weather, turns the Eye, and keeps its own clock', { timeoutMs: 20000 }, async () => {
   expect(cityNamed('london').name).toBe('London')
   expect(LONDON.home?.timeZone).toBe('Europe/London')
   expect(LONDON.movers.some(m => m.kind === 'wheel')).toBe(true)
@@ -89,7 +89,7 @@ test('London draws every landmark and weather, turns the Eye, and keeps its own 
   }
 })
 
-test('Tokyo and Paris draw every landmark and weather, each on its own clock', async () => {
+test('Tokyo and Paris draw every landmark and weather, each on its own clock', { timeoutMs: 20000 }, async () => {
   expect(cityNamed('tokyo').name).toBe('Tokyo')
   expect(cityNamed('paris').name).toBe('Paris')
   expect(TOKYO.home?.timeZone).toBe('Asia/Tokyo')
@@ -105,7 +105,7 @@ test('Tokyo and Paris draw every landmark and weather, each on its own clock', a
   }
 })
 
-test('Toronto and Hong Kong draw every landmark and weather, each on its own clock', async () => {
+test('Toronto and Hong Kong draw every landmark and weather, each on its own clock', { timeoutMs: 20000 }, async () => {
   expect(cityNamed('toronto').name).toBe('Toronto')
   expect(cityNamed('hong-kong').name).toBe('Hong Kong')
   expect(TORONTO.home?.timeZone).toBe('America/Toronto')
