@@ -261,6 +261,7 @@ type Flake = Speck
 type Bulb = { x: number; y: number; size: number; color: number }
 type Meteor = { x: number; y: number; age: number }
 
+/** The cabin's welcome card: the log cabin in its clearing, the title in the sky, and everything that moves. */
 export type Card = {
   /** Terminal size the card fills. */
   columns: number
@@ -316,6 +317,7 @@ export const cardRows = (columns: number) => Math.max(16, Math.min(26, Math.roun
 /** Narrowest terminal the art draws in. */
 export const MIN_COLUMNS = 60
 
+/** The cabin's welcome card at a size, with its title, for the season and the conditions. */
 export const makeCard = (
   columns: number,
   rows: number,
@@ -947,6 +949,7 @@ export const makeCard = (
   }
 }
 
+/** Moves the card on a frame: what falls, the chimney smoke and everything else that moves. */
 export const stepCard = (c: Card, rand: () => number = Math.random) => {
   c.tick++
   const S = c.S
@@ -993,6 +996,7 @@ export const strikeCard = (c: Card, rand: () => number = Math.random) => {
   }
 }
 
+/** Paints the card's pixels for this frame over its base layer. */
 export const paintCard = (c: Card, rand: () => number = Math.random): Uint32Array => {
   const { w, h, S } = c
   const PAL = c.pal

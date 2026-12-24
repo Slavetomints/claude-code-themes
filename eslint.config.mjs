@@ -2,6 +2,7 @@
 // recommended rules plus the code standards' (docs/development/code-standards.md). Run it
 // with `npx eslint .`; CI runs it in lint.yml. No formatting rules: formatting is by hand.
 import js from '@eslint/js'
+import jsdoc from 'eslint-plugin-jsdoc'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
@@ -33,6 +34,26 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
+    },
+  },
+  // Every export says what it does (docs/development/code-standards.md).
+  {
+    files: ['shared/**/*.{ts,tsx}', 'plugins/*/hooks/**/*.{ts,tsx}', 'spec.tsx'],
+    plugins: { jsdoc },
+    rules: {
+      'jsdoc/require-jsdoc': [
+        'error',
+        {
+          // Each export once, whatever it is: a function, a constant, a type.
+          require: { FunctionDeclaration: false, ArrowFunctionExpression: false, FunctionExpression: false },
+          contexts: [
+            'ExportNamedDeclaration > VariableDeclaration',
+            'ExportNamedDeclaration > FunctionDeclaration',
+            'ExportNamedDeclaration > TSTypeAliasDeclaration',
+            'ExportNamedDeclaration > TSInterfaceDeclaration',
+          ],
+        },
+      ],
     },
   },
   // The themes run inside Claude Code: the engine has $.ui.log, so no console.

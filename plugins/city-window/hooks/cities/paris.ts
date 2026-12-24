@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** Paris along the Seine, with the Eiffel Tower. */
 export const PARIS: City = {
   name: 'Paris',
   title: 'PARIS',

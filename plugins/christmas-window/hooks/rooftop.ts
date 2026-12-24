@@ -15,6 +15,7 @@ import type { SkyWeather } from './shared/weather-fx'
 /** A sprite placed on the roof: its art, top-left corner, and how far each column drops with the slope. */
 type Placed = { art: readonly string[]; x: number; y: number; k: number; drop: number[] }
 
+/** The roof on Christmas Eve at midnight: Santa in the chimney, the sleigh and reindeer waiting, the town below. */
 export type Rooftop = {
   w: number
   h: number
@@ -89,6 +90,7 @@ const INK: Record<string, number> = {
   g: 0xe0b84a,
 }
 
+/** The rooftop at a pixel size, for the view or the card, in the season and conditions. */
 export const makeRooftop = (kind: 'view' | 'card', w: number, h: number, S: number, season: Season, cond: Conditions, title: string): Rooftop => {
   const isCard = kind === 'card'
   const u = h / 40
@@ -277,11 +279,13 @@ export const makeRooftop = (kind: 'view' | 'card', w: number, h: number, S: numb
   }
 }
 
+/** Moves the rooftop's weather on a frame: the sky and what falls through it. */
 export const stepRooftop = (t: Rooftop, tick: number, rand: () => number) => {
   stepSkyWeather(t.skyWx)
   if (t.fall) stepFall(t.fall, tick, windPush(t.cond.wind), rand)
 }
 
+/** Paints the rooftop's pixels for this frame, lit by a lightning flash if there is one. */
 export const paintRooftop = (t: Rooftop, tick: number, flash: number): Uint32Array => {
   const { w, h } = t
   const px = t.base.slice()

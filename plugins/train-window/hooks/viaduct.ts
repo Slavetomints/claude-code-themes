@@ -16,6 +16,7 @@ import { drawThunderhead, funnelColor, paintFunnel, paintGlaze } from './shared/
 
 type Puff = { x: number; y: number; r: number; age: number; life: number }
 
+/** The train's welcome card: the train crossing a viaduct, with its title in the sky. */
 export type Viaduct = {
   columns: number
   rows: number
@@ -48,6 +49,7 @@ const COACHES = 4
 const COACH = 22
 const LOCO = 30
 
+/** The viaduct at a size, with its title, for the season and the conditions. */
 export const makeViaduct = (columns: number, rows: number, title: string, season: Season, cond: Conditions, S = SCALE): Viaduct => {
   const { pal, lighting } = trainPalette(season, cond)
   const country = countryIn(season, cond.precip === 'snow' || cond.precip === 'mix')
@@ -203,6 +205,7 @@ export const makeViaduct = (columns: number, rows: number, title: string, season
   }
 }
 
+/** Moves the card on a frame: the train, its smoke and the weather. */
 export const stepViaduct = (v: Viaduct, rand: () => number = Math.random) => {
   v.tick++
   const S = v.S
@@ -224,6 +227,7 @@ export const stepViaduct = (v: Viaduct, rand: () => number = Math.random) => {
   }
 }
 
+/** Paints the viaduct's pixels for this frame over its base layer. */
 export const paintViaduct = (v: Viaduct): Uint32Array => {
   const { w, h, S, deck } = v
   const px = v.base.slice()
@@ -353,4 +357,5 @@ export const paintViaduct = (v: Viaduct): Uint32Array => {
   return px
 }
 
+/** The viaduct's pixels as the terminal's cells. */
 export const viaductCells = (v: Viaduct, px: Uint32Array) => toCellsFine(v.columns, v.rows, px)

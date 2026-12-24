@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** Seattle on Elliott Bay, with the Space Needle. */
 export const SEATTLE: City = {
   name: 'Seattle',
   title: 'SEATTLE',

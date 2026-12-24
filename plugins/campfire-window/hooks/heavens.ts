@@ -14,6 +14,7 @@ const wrap = (deg: number) => ((deg % 360) + 360) % 360
 /** Days since noon UTC on 1 January 2000. */
 const days = (ms: number) => ms / 86_400_000 - 10_957.5
 
+/** A place on Earth whose sky to draw, in degrees. */
 export type Place = { lat: number; lon: number }
 
 /** With no location set: mid-northern latitudes, at the longitude the host's clock implies. */
@@ -48,6 +49,7 @@ const sunLongitude = (d: number) => {
   return wrap(280.459 + 0.98564736 * d + 1.915 * sin(g) + 0.02 * sin(2 * g))
 }
 
+/** Where the sun is in the sky at a moment, as right ascension and declination. */
 export const sunAt = (ms: number) => fromEcliptic(sunLongitude(days(ms)), 0)
 
 /** The Moon: where it is, how much of it is lit, and whether it's waxing. */
@@ -70,6 +72,7 @@ export const moonAt = (ms: number) => {
 // longitude of the ascending node. Good to a fraction of a degree for centuries around now.
 type Elements = readonly [number, number, number, number, number, number, number]
 const EARTH: Elements = [1.00000261, 0.01671123, -0.00001531, 100.46457166, 35999.37244981, 102.93768193, 0]
+/** The bright planets, with their orbital elements, brightness and color. */
 export const PLANETS = [
   { name: 'Venus', el: [0.72333566, 0.00677672, 3.39467605, 181.9790995, 58517.81538729, 131.60246718, 76.67984255] as Elements, H: -4.4, color: 0xfffbea },
   { name: 'Mars', el: [1.52371034, 0.0933941, 1.84969142, -4.55343205, 19140.30268499, -23.94362959, 49.55953891] as Elements, H: -1.52, color: 0xffa070 },
@@ -189,11 +192,13 @@ const starColor = (bv: number) =>
  */
 export type Dome = { w: number; horizon: number; centerAz: number; degX: number; degY: number }
 
+/** How the sky maps onto a picture w pixels wide with the horizon at a row, looking toward an azimuth. */
 export const makeDome = (w: number, horizon: number, fov: number, centerAz: number, maxAlt = 80): Dome => {
   const degX = fov / w
   return { w, horizon, centerAz, degX, degY: Math.min(degX * 1.6, maxAlt / Math.max(1, horizon)) }
 }
 
+/** Where a point of sky, by altitude and azimuth, lands in the picture. */
 export const project = (d: Dome, alt: number, az: number) => {
   const off = wrap(az - d.centerAz + 180) - 180
   return { x: d.w / 2 + off / d.degX, y: d.horizon - alt / d.degY }
@@ -202,7 +207,9 @@ export const project = (d: Dome, alt: number, az: number) => {
 /** Where a pixel of sky looks: its altitude and azimuth. */
 const unproject = (d: Dome, x: number, y: number) => ({ alt: (d.horizon - y) / d.degY, az: wrap(d.centerAz + (x - d.w / 2) * d.degX) })
 
+/** A star or planet in the picture: its pixel, its brightness, its color and its twinkle. */
 export type Light = { i: number; mag: number; color: number; seed: number }
+/** Where the sun or moon lands in the picture, and how high it stands. */
 export type Body = { x: number; y: number; alt: number }
 
 /** Everything in the sky at one moment, already placed on the picture. */

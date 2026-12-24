@@ -23,6 +23,7 @@ import type { Bolt } from './shared/weather-fx'
 type Screen = { x0: number; y0: number; x1: number; y1: number; c0: number; c1: number; phase: number }
 type Lane = { y: number; size: number; speed: number; cars: number[] }
 
+/** Halcyon's welcome card: the whole megacity, its signs and screens, flying cars and searchlights. */
 export type Panorama = {
   columns: number
   rows: number
@@ -63,6 +64,7 @@ export type Panorama = {
 
 const hash = (a: number, b: number) => (Math.imul(a ^ Math.imul(b, 40503), 2654435761) >>> 0) / 4294967296
 
+/** The panorama of a neon city at a size, with its title, for the season and the conditions. */
 export const makePanorama = (city: City, columns: number, rows: number, title: string, season: Season, cond: Conditions, S = SCALE): Panorama => {
   const colors = city.neon?.colors ?? [0xff2a8a, 0x2af0ff, 0xb04aff, 0xffd02a]
   const { pal } = cityPalette(city, season, cond)
@@ -358,6 +360,7 @@ export const makePanorama = (city: City, columns: number, rows: number, title: s
   }
 }
 
+/** Moves the panorama on a frame: the traffic, the screens, the searchlights and the weather. */
 export const stepPanorama = (p: Panorama, rand: () => number = Math.random) => {
   p.tick++
   for (const lane of p.lanes) {
@@ -381,6 +384,7 @@ export const stepPanorama = (p: Panorama, rand: () => number = Math.random) => {
   }
 }
 
+/** Paints the panorama's pixels for this frame over its base layer. */
 export const paintPanorama = (p: Panorama): Uint32Array => {
   const { w, h, S } = p
   const px = p.base.slice()
@@ -588,4 +592,5 @@ export const paintPanorama = (p: Panorama): Uint32Array => {
   return px
 }
 
+/** The panorama's pixels as the terminal's cells. */
 export const panoramaCells = (p: Panorama, px: Uint32Array) => toCellsFine(p.columns, p.rows, px)

@@ -17,6 +17,7 @@
     "@eslint/js": "10.0.1",
     "@types/node": "22.20.8",
     "eslint": "10.17.0",
+    "eslint-plugin-jsdoc": "65.9.3",
     "globals": "17.15.1",
     "markdownlint-cli2": "0.24.2",
     "typescript": "5.8.3",
