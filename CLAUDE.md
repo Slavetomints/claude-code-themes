@@ -8,7 +8,7 @@ A Claude Code plugin marketplace (`slavetomints-themes`) of pixel-art terminal t
 - `shared/`: the engine (seasons, sun, weather, welcome card, skyline engine, pixels, font).
 - `plugins/<theme>/`: each theme. `hooks/register.tsx` is its only module; `hooks/shared/` is a copy of `shared/`.
 - `docs/<theme>.md`: each theme's docs. `assets/<theme>/`: its previews. `assets/showcase/`: the README's animated showcase and gallery.
-- `site/`: the Jekyll promo site, live at claude-themes.slavetomints.com via `.github/workflows/site.yml`.
+- `site/`: the Jekyll promo site, live at claude-themes.slavetomints.com via `.github/workflows/site.yml`. Link its CSS and JS through the `versioned` filter (`site/_plugins/versioned.rb`), which adds a content hash so a deploy never serves a stale copy.
 - `tools/`: renderers and build scripts.
 
 ## Rules
