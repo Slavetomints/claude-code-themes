@@ -47,6 +47,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
 - `check-engine-bundles.yml`: each playground bundle (`site/assets/js/*-engine.js`) matches the engine it's built from.
 - `previews.yml`: renders every theme's previews on PRs that touch them, as a run artifact.
+- `stale.yml`: daily, marks an issue or PR quiet for 60 days `status: stale` with a comment and closes it 14 days later; never `status: accepting prs`, `claimed`, `blocked` or `in progress`, theme ideas, good first issues or help wanted.
 - `labeler.yml` (rules in `.github/labeler.yml`), `size.yml` (size labels, ignoring generated files and shared/ copies), `welcome.yml` (first issue or PR).
 - `release.yml`: on a `v1.2.3` tag, checks versions, publishes the release from CHANGELOG.md, tags each plugin.
 - Dependabot (`.github/dependabot.yml`) updates the actions, the npm tools and the site's gems weekly.
@@ -79,7 +80,7 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org): `typ
 
 ## Labels and tags
 
-Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, question, dependencies, city request, theme idea, terminal report), `theme:` (one per built theme: cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden, wrigleyville), `area:` (shared engine, site, tools, ci, accessibility) and `status:` (duplicate, invalid, wontfix, in progress, blocked), and `size:` (xs, s, m, l, xl; set by `size.yml`). `good first issue` and `help wanted` keep GitHub's names. A new theme gets a `theme:` label in its accent color and a rule in `.github/labeler.yml`.
+Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, question, dependencies, city request, theme idea, terminal report), `theme:` (one per built theme: cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden, wrigleyville), `area:` (shared engine, site, tools, ci, accessibility) and `status:` (duplicate, invalid, wontfix, in progress, blocked, stale), and `size:` (xs, s, m, l, xl; set by `size.yml`). `good first issue` and `help wanted` keep GitHub's names. A new theme gets a `theme:` label in its accent color and a rule in `.github/labeler.yml`.
 
 Git tags: `v<version>` for a release (it triggers `release.yml`), and `<plugin>--v<version>` for each plugin, which the release workflow adds with `claude plugin tag`. No other tags.
 
