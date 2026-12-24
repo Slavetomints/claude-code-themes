@@ -163,6 +163,38 @@ const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'd
 }
 TS
     ;;
+  wrigleyville-window)
+    cat > "$entry" <<'TS'
+import { makeBox, stepBox, paintBox, boxCells } from './box'
+import { CLEAR, PRESETS } from './shared/conditions'
+import { rng } from './shared/pixels'
+const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'summer', label: 'Summer' }, { v: 'spring', label: 'Spring' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }, { v: 'dawn', label: 'Dawn' }]
+// The month for each season, so a game is on in spring and summer and the park sits empty in
+// autumn (October) and winter.
+const MONTH: Record<string, string> = { spring: '2026-05-14', summer: '2026-07-14', autumn: '2026-10-14', winter: '2026-01-14' }
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Wrigleyville', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { season: 'summer', time: 'day', weather: 'clear' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
+    const now = Date.parse(`${MONTH[state.season] || MONTH.summer}T20:00:00Z`)
+    const b = makeBox(COLS, ROWS, state.season, cond, { now: () => now })
+    const rand = rng(7)
+    for (let i = 0; i < 20; i++) stepBox(b, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepBox(b, rand), cells: () => boxCells(b, paintBox(b)) }
+  },
+}
+TS
+    ;;
   train-window)
     cat > "$entry" <<'TS'
 import { makeCarriage, stepCarriage, paintCarriage, carriageCells } from './carriage'

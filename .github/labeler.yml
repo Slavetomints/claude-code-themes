@@ -45,3 +45,23 @@
 'area: ci':
   - changed-files:
       - any-glob-to-any-file: .github/**
+
+
+'theme: wrigleyville':
+  - changed-files:
+      - any-glob-to-any-file: [plugins/wrigleyville-window/**, docs/wrigleyville-window.md, assets/wrigleyville-window/**]
+'area: shared engine':
+  - changed-files:
+      - any-glob-to-any-file: shared/**
+'area: site':
+  - changed-files:
+      - any-glob-to-any-file: site/**
+'type: docs':
+  - changed-files:
+      - any-glob-to-any-file: ['*.md', docs/**, 'plugins/*/README.md']
+'area: tools':
+  - changed-files:
+      - any-glob-to-any-file: tools/**
+'area: ci':
+  - changed-files:
+      - any-glob-to-any-file: .github/**

@@ -2,6 +2,16 @@
 
 Every theme shares one version. Each release lists what changed in each theme.
 
+## 1.4.0
+
+- **Wrigleyville** (`wrigleyville-window`): a box at Wrigley Field, the ivy on the outfield wall turning with the seasons, the old green scoreboard, the video boards, the bleachers and the rooftops across Waveland; a game on from April to September, with the lights on at night and the tarp out in a rain delay; the red marquee at Clark and Addison on the welcome card, in Chicago's own weather.
+- **Shared engine**: every weather looks like itself in every theme (freezing rain beads and glazes, sleet and hail are pellets, a mix is wet, rain shows against a gray sky), and campfire's twisting tornado comes down in every theme with a sky. The Christmas, Lighthouse, New Year and Garden themes gain clouds, wind, a distant thunderhead and the tornado. A city keeps its layout through any weather, season or hour.
+- **Space Station**: the Earth below shows the live weather under the ISS, wherever it is.
+- **Christmas**: at midnight the view goes up on the roof, Santa in the chimney and the sleigh waiting; more presents and half-eaten cookies after; heavy snow no longer whites out the window.
+- **Lighthouse**: a sturdier tower, and a calm sea that no longer twinkles like falling weather.
+- **Train**: rain and snow tell apart in the carriage window. **Garden**: the koi stay in the pond.
+- **Icons**: each plugin's icon is a focused crop of its card instead of the whole scene squeezed in.
+
 ## 1.3.0
 
 - **Garden** (`garden-window`): a Japanese garden through the seasons, a maple that blossoms in spring and reddens in autumn, a koi pond that ripples in the rain, a stone lantern lit at night and snow-capped in winter, and an arched red bridge.

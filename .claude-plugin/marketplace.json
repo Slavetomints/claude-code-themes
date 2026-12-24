@@ -55,6 +55,11 @@
       "name": "garden-window",
       "source": "./plugins/garden-window",
       "description": "A Japanese garden above your Claude Code prompt in the terminal: a maple that blossoms in spring, greens in summer, reddens in autumn and stands bare under snow in winter, a koi pond that ripples in the rain, a stone lantern and an arched red bridge, all following the real season and weather"
+    },
+    {
+      "name": "wrigleyville-window",
+      "source": "./plugins/wrigleyville-window",
+      "description": "A box at Wrigley Field above your Claude Code prompt in the terminal: the ivy on the outfield wall turning with the seasons, the old scoreboard, the bleachers and the rooftops, a game on all season with the lights on at night, and the red marquee on the welcome card, in Chicago's own weather"
     }
   ]
 }

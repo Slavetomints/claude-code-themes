@@ -39,7 +39,7 @@ cd site && bundle install && bundle exec jekyll serve --port 4000
 
 The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, every action pinned to a commit SHA:
 
-- `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all ten.
+- `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all eleven.
 - `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
 - `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
@@ -71,13 +71,13 @@ Follow `docs/development/add-a-city.md`: data file in `plugins/city-window/hooks
 
 ## Versions and commits
 
-Every theme shares one version. On each release, bump all ten `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so.
+Every theme shares one version. On each release, bump all eleven `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so.
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, like `feat(campfire): draw meteors from their shower's radiant`. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional; when given it's a theme (cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden) or shared, site, tools, ci, deps, release. Subject lowercase and imperative, header at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit). Rules in `commitlint.config.mjs`; commits before 2026-12-15 predate the convention.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, like `feat(campfire): draw meteors from their shower's radiant`. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional; when given it's a theme (cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden, wrigleyville) or shared, site, tools, ci, deps, release. Subject lowercase and imperative, header at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit). Rules in `commitlint.config.mjs`; commits before 2026-12-15 predate the convention.
 
 ## Labels and tags
 
-Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, question, dependencies, city request, theme idea, terminal report), `theme:` (one per built theme: cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden), `area:` (shared engine, site, tools, ci, accessibility) and `status:` (duplicate, invalid, wontfix, in progress, blocked), and `size:` (xs, s, m, l, xl; set by `size.yml`). `good first issue` and `help wanted` keep GitHub's names. A new theme gets a `theme:` label in its accent color and a rule in `.github/labeler.yml`.
+Labels are `category: value`, lowercase: `type:` (bug, enhancement, docs, question, dependencies, city request, theme idea, terminal report), `theme:` (one per built theme: cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden, wrigleyville), `area:` (shared engine, site, tools, ci, accessibility) and `status:` (duplicate, invalid, wontfix, in progress, blocked), and `size:` (xs, s, m, l, xl; set by `size.yml`). `good first issue` and `help wanted` keep GitHub's names. A new theme gets a `theme:` label in its accent color and a rule in `.github/labeler.yml`.
 
 Git tags: `v<version>` for a release (it triggers `release.yml`), and `<plugin>--v<version>` for each plugin, which the release workflow adds with `claude plugin tag`. No other tags.
 

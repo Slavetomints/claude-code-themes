@@ -1,6 +1,6 @@
 {
   "name": "space-window",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "displayName": "Space Station",
   "description": "A space station's cupola above your Claude Code prompt in the terminal, looking down at the Earth wherever the real ISS is right now, with the aurora, city lights and the station on the welcome card",
   "author": {

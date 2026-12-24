@@ -135,9 +135,18 @@ Then pick **Campfire** in `/theme`, and set your town with `/plugin configure ca
 <p><code>garden-window</code> · <a href="docs/garden-window.md">docs</a></p>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/wrigleyville-window.md"><img src="assets/showcase/wrigleyville-window.png" alt="The view from a box at Wrigley Field: the ivy, the scoreboard and the bleachers" width="100%"></a>
+<h3>Wrigleyville</h3>
+<p>A box at Wrigley Field: the ivy on the outfield wall turning with the seasons, the old green scoreboard, the video boards, the bleachers and the rooftops across Waveland. A game is on from April to September, with the lights on at night and the tarp out in a rain delay; the welcome card is the red marquee at Clark and Addison.</p>
+<p><code>wrigleyville-window</code> · <a href="docs/wrigleyville-window.md">docs</a></p>
+</td>
+<td width="50%" valign="top"></td>
+</tr>
 </table>
 
-On the way: **Wrigleyville** and more cities. See the [roadmap](#roadmap).
+On the way: more cities. See the [roadmap](#roadmap).
 
 ## What every theme does
 
@@ -222,17 +231,18 @@ Or inside Claude Code:
 | New Year | `newyear-window@slavetomints-themes` | **New Year** |
 | Lighthouse | `lighthouse-window@slavetomints-themes` | **Lighthouse** |
 | Garden | `garden-window@slavetomints-themes` | **Garden** |
+| Wrigleyville | `wrigleyville-window@slavetomints-themes` | **Wrigleyville** |
 
 Want them all?
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window; do claude plugin install $t@slavetomints-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window wrigleyville-window; do claude plugin install $t@slavetomints-themes; done
 ```
 
 In PowerShell:
 
 ```powershell
-claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window','lighthouse-window','garden-window') { claude plugin install "$t@slavetomints-themes" }
+claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window','lighthouse-window','garden-window','wrigleyville-window') { claude plugin install "$t@slavetomints-themes" }
 ```
 
 A theme starts drawing in your next session, or right away after `/reload-plugins`.
@@ -397,22 +407,21 @@ What does leave your machine, host by host:
 | Host | Which themes | What is sent | When |
 | --- | --- | --- | --- |
 | `geocoding-api.open-meteo.com` | all, with a location set | the place name you typed | each time the weather refreshes (skipped if you give coordinates) |
-| `api.weather.gov` | all, with a location set; the city always | the place's coordinates (the city's own, for the city), then the nearest station's id | the station lookup once per location (remembered across sessions), then the station's latest observation every 15 minutes |
-| `api.open-meteo.com` | all, with a location set; the city always | the place's coordinates | every 15 minutes outside the US, and in the US when the station didn't report a temperature |
+| `api.weather.gov` | all, with a location set; the city and Wrigleyville always | the place's coordinates (the city's or Wrigley Field's own, for those), then the nearest station's id | the station lookup once per location (remembered across sessions), then the station's latest observation every 15 minutes |
+| `api.open-meteo.com` | all, with a location set; the city and Wrigleyville always | the place's coordinates | every 15 minutes outside the US, and in the US when the station didn't report a temperature |
 | `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
 | `api.open-meteo.com` | Space Station | the coordinates of the point under the ISS (never yours) | every 5 minutes, **with or without a location** |
 | `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
 
-- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas, New Year, the Lighthouse and the Garden send nothing at all. The Space Station and the city still do: the station asks where the ISS is and the weather under it, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
+- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas, New Year, the Lighthouse and the Garden send nothing at all. The Space Station, the city and Wrigleyville still do: the station asks where the ISS is and the weather under it, the city asks the weather services about its own city, and Wrigleyville about Wrigley Field (their coordinates, never yours). A location set on one theme applies to every installed theme except the city and Wrigleyville.
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
 - The site's Space Station playground asks `api.wheretheiss.at` and `api.open-meteo.com` the same from your browser while its weather is set to Live; no other page on the site makes a third-party request.
 - Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 
-Shipped since this list started: the **Lighthouse**, the **Japanese garden**, and ten more cities for the city theme (New York, London, Tokyo, Paris, Toronto, Hong Kong, Los Angeles, Seattle, San Francisco and Sydney).
+Shipped since this list started: the **Lighthouse**, the **Japanese garden**, **Wrigleyville**, and ten more cities for the city theme (New York, London, Tokyo, Paris, Toronto, Hong Kong, Los Angeles, Seattle, San Francisco and Sydney).
 
 Still ahead:
 
-- **Wrigleyville**: the marquee, the ivy changing with the seasons, the rooftops and the Red Line at Addison.
 - **Even more cities** for the city theme. Each is a data file in `plugins/city-window/hooks/cities/`; [the add-a-city guide](docs/development/add-a-city.md) walks through adding one.
 - More theme ideas live in the [issues](https://github.com/Slavetomints/claude-code-themes/issues); open one or vote one up.
 
