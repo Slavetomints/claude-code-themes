@@ -390,7 +390,8 @@ const build = (r: Room) => {
   // The outdoors through the glass: the sky, the neighbors' roofs, snow or grass.
   paintOutdoors(r, season, cond)
   const rand = rng(17 + w)
-  r.fall = makeFall(season, cond, wx0, wy0, wx1, wy1, S, r.isNight, rand)
+  // The window is small, so snow falls thicker past it than the engine's usual.
+  r.fall = makeFall(season, cond, wx0, wy0, wx1, wy1, S, r.isNight, rand, 4)
 }
 
 /** The view through the window, drawn once per build. */

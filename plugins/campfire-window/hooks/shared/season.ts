@@ -324,7 +324,8 @@ export const fallColors = (precip: string, isNight: boolean): { speck: readonly 
 /**
  * What falls through one region of a scene that has no weather engine of its own: rain,
  * snow, sleet, hail, a mix, blowing snow or dust, each drawn its own way by `paintSpeck`.
- * The region is in pixels; the specks move in old pixels from its corner.
+ * The region is in pixels; the specks move in old pixels from its corner. `thick` multiplies
+ * how many there are, for a small region (a window) that would otherwise get only a few.
  */
 export type Fall = { drift: Drift; specks: Speck[]; x0: number; y0: number; cols: number; rows: number; S: number; colors: readonly number[]; far: number }
 
@@ -338,6 +339,7 @@ export const makeFall = (
   S: number,
   isNight: boolean,
   rand: () => number,
+  thick = 1,
 ): Fall => {
   const d = driftFor(season, c)
   // Only weather: the seasons' petals, leaves and fireflies are the scene's own business.
@@ -346,7 +348,7 @@ export const makeFall = (
   const colors = drift === 'dust' ? [0xd8b888, 0xc8a070] : drift === 'ash' ? [0xd0ccc8, 0xb8b4b0] : speck
   const cols = Math.max(1, Math.round((x1 - x0) / S))
   const rows = Math.max(1, Math.round((y1 - y0) / S))
-  const count = drift === 'none' ? 0 : Math.floor((cols * rows) / speckDensity(drift, c.intensity))
+  const count = drift === 'none' ? 0 : Math.floor(((cols * rows) / speckDensity(drift, c.intensity)) * thick)
   const specks = Array.from({ length: count }, () => newSpeck(drift, colors, rand, cols, 0, rows, true))
   return { drift, specks, x0, y0, cols, rows, S, colors, far: drift === 'dust' ? 0xb89868 : far }
 }
