@@ -5,7 +5,7 @@ A theme is a bigger job than [adding a city](add-a-city.md). Build it in `plugin
 ## The plugin
 
 - `.claude-plugin/plugin.json`: `version`, `displayName`, description, homepage `https://claude-themes.slavetomints.com/#<theme>`, `icon`, `network.hosts`, and any `userConfig`.
-- `hooks/hooks.json` and `hooks/register.tsx` (calls `registerTheme(on, options, SPEC)`), plus your scene file.
+- `hooks/hooks.json` (`{ "modules": ["./shared/register.tsx"] }`) and `hooks/spec.tsx` (exports `specFor: SpecFor`, returning your `ThemeSpec`), plus your scene file. Copy both from another theme; the spec makes no engine calls.
 - `palettes/<season>.json` for the four seasons, `tests/`, `tsconfig.json`.
 - Add the plugin's copy of the shared engine with `tools/sync-shared.sh`.
 - Add the theme's color-theme slug to `COLOR_THEMES` in `shared/theme.tsx`, then sync.

@@ -2,11 +2,8 @@
 // skyline as a panorama on the welcome card. The `city` option picks which city;
 // everything else (seasons, weather, the sun, the info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { cityNamed } from './cities'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 import { makeSkyline, paintSkyline, skylineCells, stepSkyline } from './shared/skyline'
 
 const citySpec = (name: unknown): ThemeSpec => {
@@ -43,4 +40,4 @@ const citySpec = (name: unknown): ThemeSpec => {
   }
 }
 
-export const register: Register = (on, options) => registerTheme(on, options, citySpec(options.city))
+export const specFor: SpecFor = options => citySpec(options.city)

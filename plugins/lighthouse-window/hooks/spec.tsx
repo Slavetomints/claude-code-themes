@@ -3,13 +3,10 @@
 // night the beam sweeps out across the sky. Everything else (seasons, weather, the sun, the
 // info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { makeScene, paintScene, sceneCells, stepScene } from './lighthouse'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
-export const register: Register = (on, options) => {
+export const specFor: SpecFor = () => {
   const spec: ThemeSpec = {
     plugin: 'lighthouse-window',
     colorTheme: { name: 'Lighthouse', slug: 'lighthouse' },
@@ -38,5 +35,5 @@ export const register: Register = (on, options) => {
       },
     },
   }
-  return registerTheme(on, options, spec)
+  return spec
 }

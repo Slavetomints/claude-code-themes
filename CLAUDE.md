@@ -6,7 +6,7 @@ A Claude Code plugin marketplace (`slavetomints-themes`) of pixel-art terminal t
 
 - `.claude-plugin/marketplace.json`: the marketplace; one entry per theme.
 - `shared/`: the engine (seasons, sun, weather, welcome card, skyline engine, pixels, font).
-- `plugins/<theme>/`: each theme. `hooks/register.tsx` is its only module; `hooks/shared/` is a copy of `shared/`.
+- `plugins/<theme>/`: each theme. `hooks/spec.tsx` is its spec (drawings, colors, place); `hooks/shared/` is a copy of `shared/`, and its `register.tsx` is the module every theme loads (`hooks/hooks.json` names it). Every engine call (`$`, `on`) lives in `shared/register.tsx`, written out at the call, so the Claude directory's scan can read it; `theme.tsx`, `info.ts` and the rest stay plain functions.
 - `docs/<theme>.md`: each theme's docs. `assets/<theme>/`: its previews. `assets/showcase/`: the README's animated showcase and gallery.
 - `site/`: the Jekyll promo site, live at claude-themes.slavetomints.com via `.github/workflows/site.yml`. Link its CSS and JS through the `versioned` filter (`site/_plugins/versioned.rb`), which adds a content hash so a deploy never serves a stale copy.
 - `tools/`: renderers and build scripts.
@@ -57,7 +57,7 @@ Follow `docs/development/add-a-city.md`: data file in `plugins/city-window/hooks
 
 ## Adding a theme
 
-- `plugins/<theme>/`: `.claude-plugin/plugin.json` (version, `displayName`, description, homepage `https://claude-themes.slavetomints.com/#<theme>`, `icon`, `network.hosts`, userConfig), `hooks/hooks.json`, `hooks/register.tsx` calling `registerTheme(on, options, SPEC)`, `palettes/<season>.json`, `tests/`, `tsconfig.json`.
+- `plugins/<theme>/`: `.claude-plugin/plugin.json` (version, `displayName`, description, homepage `https://claude-themes.slavetomints.com/#<theme>`, `icon`, `network.hosts`, userConfig), `hooks/hooks.json` naming `./shared/register.tsx`, `hooks/spec.tsx` exporting `specFor: SpecFor` (returns the theme's `ThemeSpec`; no engine calls), `palettes/<season>.json`, `tests/`, `tsconfig.json`.
 - Its color theme slug in `COLOR_THEMES` in `shared/theme.tsx`, then sync.
 - Plugin README: 80+ words of prose (the directory refuses under 40), install lines, the `/theme` step, a preview by absolute URL, a **Network** line naming every host, and a **What it runs, reads, writes and sends** section (every hook, program, file, stored value and request; the directory's scan refuses a version without it).
 - Any third-party data: its license file in the plugin.
