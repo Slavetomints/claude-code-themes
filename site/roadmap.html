@@ -15,7 +15,7 @@ permalink: /roadmap/
 
 <section class="wrap" style="padding-top: 16px;">
   <div class="lane shipped reveal">
-    <div class="lane-head"><h3 class="pixel">Shipped</h3><span class="lane-note">Install today — {{ site.data.themes | size }} themes</span></div>
+    <div class="lane-head"><h2 class="pixel">Shipped</h2><span class="lane-note">Install today — {{ site.data.themes | size }} themes</span></div>
     <div class="chips">
       {%- for t in site.data.themes %}
       {%- assign tid = t.id | default: t.plugin -%}
@@ -27,7 +27,7 @@ permalink: /roadmap/
   <div class="lanes">
     {%- for lane in site.data.roadmap.lanes %}
     <div class="lane reveal">
-      <div class="lane-head"><h3 class="pixel">{{ lane.name }}</h3><span class="lane-note">{{ lane.note }}</span></div>
+      <div class="lane-head"><h2 class="pixel">{{ lane.name }}</h2><span class="lane-note">{{ lane.note }}</span></div>
       <div class="chips">
         {%- for item in lane.items %}
         {%- if item.issue %}
