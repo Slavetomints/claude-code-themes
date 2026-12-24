@@ -2,6 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { makeScene, paintScene, stepScene } from '../hooks/lighthouse'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
+import { rng } from '../hooks/shared/pixels'
 import { sharedOption } from '../hooks/shared/theme'
 
 test('the scene has a sea below the horizon, a lantern above it, and the rocks in front', async () => {
@@ -15,8 +16,20 @@ test('the scene has a sea below the horizon, a lantern above it, and the rocks i
 test('the surf throws up spray, more of it in a storm', async () => {
   const calm = makeScene('view', 100, 10, 'summer', { ...CLEAR, phase: 'day' }, {})
   const storm = makeScene('view', 100, 10, 'summer', { ...CLEAR, ...PRESETS['thunderstorm'], phase: 'day' }, {})
-  for (let i = 0; i < 200; i++) { stepScene(calm); stepScene(storm) }
-  expect(storm.spray.length >= calm.spray.length).toBe(true)
+  // Spray comes and goes with each breaking wave, so count it over the whole run, from a
+  // seeded random source, not at one moment.
+  const calmRand = rng(5)
+  const stormRand = rng(5)
+  let calmSpray = 0
+  let stormSpray = 0
+  for (let i = 0; i < 200; i++) {
+    stepScene(calm, calmRand)
+    stepScene(storm, stormRand)
+    calmSpray += calm.spray.length
+    stormSpray += storm.spray.length
+  }
+  expect(stormSpray).toBeGreaterThan(0)
+  expect(stormSpray).toBeGreaterThan(calmSpray)
 })
 
 const WHEN = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' } as const
