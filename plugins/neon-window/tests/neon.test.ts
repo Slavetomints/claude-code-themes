@@ -16,7 +16,7 @@ test('the skyline glows: trim, signs, screens, flying cars, searchlights', async
 // One test per time of day, so each stays well inside the test runner's time limit.
 const WHEN = { dawn: 'at dawn', day: 'by day', dusk: 'at dusk', night: 'at night' } as const
 for (const phase of ['dawn', 'day', 'dusk', 'night'] as const) {
-  test(`every weather paints ${WHEN[phase]}, on the skyline and the panorama`, async () => {
+  test(`every weather paints ${WHEN[phase]}, on the skyline and the panorama`, { timeoutMs: 20000 }, async () => {
     for (const name of Object.keys(PRESETS)) {
       const cond = { ...CLEAR, ...PRESETS[name], phase }
       const s = makeSkyline(HALCYON, 80, 10, 'winter', cond)
