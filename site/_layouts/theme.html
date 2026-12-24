@@ -25,12 +25,12 @@ layout: default
     <div class="city-explorer reveal" data-city="{{ t.city | default: 'chicago' }}">
       <div class="post-banner"><img src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} window above the prompt"></div>
     </div>
-    <p class="cx-note reveal">Live, drawn by the real engine in your browser. Pick the time, weather and season.</p>
+    <p class="cx-note reveal">Live, drawn by the real engine in your browser: the window above the prompt and the welcome card. Pick the time, weather and season.</p>
     {%- elsif page.playground %}
     <div class="theme-explorer reveal">
       <div class="post-banner"><img src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} window above the prompt"></div>
     </div>
-    <p class="cx-note reveal">Live, drawn by the real engine in your browser.</p>
+    <p class="cx-note reveal">Live, drawn by the real engine in your browser: the window above the prompt and the welcome card.</p>
     {%- else %}
     <div class="post-banner reveal">
       <img src="{{ '/assets/img/' | append: t.hero | relative_url }}" alt="The {{ t.name }} window above the prompt">
@@ -99,9 +99,11 @@ layout: default
   </section>
 </article>
 {%- if t.plugin == 'city-window' %}
+<script src="{{ '/assets/js/cx-select.js' | versioned | relative_url }}" defer></script>
 <script src="{{ '/assets/js/city-engine.js' | versioned | relative_url }}" defer></script>
 <script src="{{ '/assets/js/city-explorer.js' | versioned | relative_url }}" defer></script>
 {%- elsif page.playground %}
+<script src="{{ '/assets/js/cx-select.js' | versioned | relative_url }}" defer></script>
 <script src="{{ '/assets/js/' | append: page.key | append: '-engine.js' | versioned | relative_url }}" defer></script>
 <script src="{{ '/assets/js/theme-explorer.js' | versioned | relative_url }}" defer></script>
 {%- endif %}

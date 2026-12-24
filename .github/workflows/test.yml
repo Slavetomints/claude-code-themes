@@ -1,7 +1,7 @@
 # Checks every theme on pull requests and pushes to main: the shared engine's copies match
 # shared/, every theme is on one version, each plugin passes strict validation and the plugin
-# directory's checks, and each plugin's tests pass. The tests
-# run offline and need no login.
+# directory's checks, and each plugin's tests pass, on Linux and again on macOS and Windows.
+# The tests run offline and need no login.
 name: Test
 
 on:
@@ -43,5 +43,31 @@ jobs:
           for p in plugins/*/; do
             echo "::group::$p"
             claude plugin test "$p"
+            echo "::endgroup::"
+          done
+
+  # The tests again on macOS and Windows, where a path, line-ending or time-zone difference
+  # would otherwise ship unnoticed. Validation stays on Linux above. A separate job, so the
+  # required `test` check keeps its name.
+  test-other-os:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install the pinned CI tools (package-lock.json)
+        run: npm ci
+      - name: Test each theme
+        shell: bash
+        run: |
+          for p in plugins/*/; do
+            echo "::group::$p"
+            npx --no-install claude plugin test "$p"
             echo "::endgroup::"
           done

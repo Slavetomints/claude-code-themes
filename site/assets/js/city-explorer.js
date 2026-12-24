@@ -1,5 +1,6 @@
-// Live city explorer: runs the real city engine on a canvas and lets you pick the
-// time of day, the weather and the season. Progressive enhancement: if the engine
+// Live city explorer: runs the real city engine on two canvases, the window above the
+// prompt and the welcome card, and lets you pick the time of day, the weather and the
+// season (the dropdown is cx-select.js). Progressive enhancement: if the engine
 // or canvas is unavailable, the static banner image is left in place.
 (function () {
   'use strict'
@@ -63,8 +64,7 @@
     if (!E.CITIES[cityKey]) return
     this.root = root
     this.cityKey = cityKey
-    this.cols = 120
-    this.rows = 15
+    this.dropdowns = {}
     this.state = { phase: 'day', weather: 'clear', season: 'summer' }
     this.seed = 5
     this.raf = null
@@ -79,21 +79,39 @@
     }
   }
 
-  Explorer.prototype.build = function () {
-    var self = this
-    this.root.innerHTML = ''
+  // One canvas: the window (120 by 15) or the welcome card (130 by 19, the city's name
+  // across its sky, as the card in a 130-column terminal).
+  Explorer.prototype.screen = function (caption, label, cols, rows, title) {
+    var fig = document.createElement('figure')
+    fig.className = 'cx-screen'
     var stage = document.createElement('div')
     stage.className = 'cx-stage'
     var canvas = document.createElement('canvas')
-    canvas.width = this.cols * CW
-    canvas.height = this.rows * CH
+    canvas.width = cols * CW
+    canvas.height = rows * CH
+    canvas.style.aspectRatio = canvas.width + ' / ' + canvas.height
     canvas.className = 'cx-canvas'
     canvas.setAttribute('role', 'img')
-    canvas.setAttribute('aria-label', 'Live ' + this.cityKey + ' skyline')
+    canvas.setAttribute('aria-label', label)
     stage.appendChild(canvas)
-    this.canvas = canvas
-    this.ctx = canvas.getContext('2d')
-    this.image = this.ctx.createImageData(canvas.width, canvas.height)
+    fig.appendChild(stage)
+    var cap = document.createElement('figcaption')
+    cap.className = 'cx-caption'
+    cap.textContent = caption
+    fig.appendChild(cap)
+    this.root.appendChild(fig)
+    var ctx = canvas.getContext('2d')
+    return { fig: fig, canvas: canvas, ctx: ctx, image: ctx.createImageData(canvas.width, canvas.height), cols: cols, rows: rows, title: title, visible: true }
+  }
+
+  Explorer.prototype.build = function () {
+    var self = this
+    this.root.innerHTML = ''
+    var city = E.CITIES[this.cityKey]
+    this.screens = [
+      this.screen('Above the prompt', 'Live ' + city.name + ' skyline above the prompt', 120, 15),
+      this.screen('The welcome card', 'Live ' + city.name + ' welcome card', 130, 19, city.title),
+    ]
 
     var controls = document.createElement('div')
     controls.className = 'cx-controls'
@@ -111,8 +129,7 @@
     actions.appendChild(rnd)
     controls.appendChild(actions)
 
-    this.root.appendChild(stage)
-    this.root.appendChild(controls)
+    this.root.insertBefore(controls, this.screens[1].fig)
   }
 
   Explorer.prototype.group = function (label, opts, field) {
@@ -124,23 +141,14 @@
     lab.textContent = label
     wrap.appendChild(lab)
     // A long list of choices (the weather) is a dropdown rather than a wall of buttons.
-    if (opts.length > 8) {
-      var sel = document.createElement('select')
-      sel.className = 'cx-select'
-      sel.dataset.field = field
-      sel.setAttribute('aria-label', label)
-      opts.forEach(function (o) {
-        var opt = document.createElement('option')
-        opt.value = o.key
-        opt.textContent = o.label
-        sel.appendChild(opt)
-      })
-      sel.value = self.state[field]
-      sel.addEventListener('change', function () {
-        self.state[field] = sel.value
+    if (opts.length > 8 && window.cxSelect) {
+      var values = opts.map(function (o) { return { v: o.key, label: o.label } })
+      var dd = window.cxSelect(label, values, self.state[field], function (v) {
+        self.state[field] = v
         self.rebuild()
       })
-      wrap.appendChild(sel)
+      self.dropdowns[field] = dd
+      wrap.appendChild(dd.el)
       return wrap
     }
     var seg = document.createElement('div')
@@ -171,9 +179,7 @@
         c.className = c.dataset.k === self.state[field] ? 'on' : ''
       })
     })
-    Array.prototype.forEach.call(this.root.querySelectorAll('.cx-select'), function (sel) {
-      sel.value = self.state[sel.dataset.field]
-    })
+    for (var key in this.dropdowns) this.dropdowns[key].set(this.state[key])
   }
 
   Explorer.prototype.randomize = function () {
@@ -190,18 +196,29 @@
     var preset = E.PRESETS[this.state.weather] || {}
     for (var p in preset) cond[p] = preset[p]
     cond.phase = this.state.phase
-    this.s = E.makeSkyline(E.CITIES[this.cityKey], this.cols, this.rows, this.state.season, cond, {})
-    this.rand = E.rng(this.seed)
-    for (var i = 0; i < 120; i++) E.stepSkyline(this.s, this.rand)
-    this.draw()
+    var self = this
+    this.screens = this.screens.filter(function (sc, n) {
+      try {
+        sc.s = E.makeSkyline(E.CITIES[self.cityKey], sc.cols, sc.rows, self.state.season, cond, sc.title ? { title: sc.title } : {})
+        sc.rand = E.rng(self.seed)
+        for (var i = 0; i < 120; i++) E.stepSkyline(sc.s, sc.rand)
+        self.draw(sc)
+        return true
+      } catch (e) {
+        // A card that can't draw leaves the window on its own; a window that can't, the banner.
+        if (n === 0) throw e
+        sc.fig.remove()
+        return false
+      }
+    })
   }
 
-  Explorer.prototype.draw = function () {
-    var s = this.s
+  Explorer.prototype.draw = function (sc) {
+    var s = sc.s
     var cells = E.skylineCells(s, E.paintSkyline(s))
     var words = decode(cells)
-    var data = this.image.data
-    var W = this.canvas.width, cols = this.cols, rows = this.rows
+    var data = sc.image.data
+    var W = sc.canvas.width, cols = sc.cols, rows = sc.rows
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         var i = (r * cols + c) * 3
@@ -218,32 +235,34 @@
         }
       }
     }
-    this.ctx.putImageData(this.image, 0, 0)
+    sc.ctx.putImageData(sc.image, 0, 0)
   }
 
   Explorer.prototype.loop = function (t) {
     this.raf = requestAnimationFrame(this.loop)
     if (t - this.last < 60) return // ~16 fps
     this.last = t
-    if (!this.visible) return
-    E.stepSkyline(this.s, this.rand)
-    if (this.s.cond && this.s.cond.lightning !== 'none' && Math.random() < 0.03) E.strikeSkyline(this.s, this.rand)
-    this.draw()
+    var self = this
+    this.screens.forEach(function (sc) {
+      if (!sc.visible) return
+      E.stepSkyline(sc.s, sc.rand)
+      if (sc.s.cond && sc.s.cond.lightning !== 'none' && Math.random() < 0.03) E.strikeSkyline(sc.s, sc.rand)
+      self.draw(sc)
+    })
   }
 
   Explorer.prototype.observeVisibility = function () {
-    var self = this
-    this.visible = true
     if (!window.IntersectionObserver) return
-    var io = new IntersectionObserver(function (entries) {
-      self.visible = entries[0].isIntersecting
-    }, { threshold: 0.05 })
-    io.observe(this.canvas)
+    this.screens.forEach(function (sc) {
+      new IntersectionObserver(function (entries) { sc.visible = entries[0].isIntersecting }, { threshold: 0.05 }).observe(sc.canvas)
+    })
   }
 
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('.city-explorer'), function (el) {
-      try { new Explorer(el) } catch (e) { /* leave the fallback banner */ }
+      // The static banner comes back if the window itself can't draw.
+      var banner = el.innerHTML
+      try { new Explorer(el) } catch (e) { el.innerHTML = banner }
     })
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)

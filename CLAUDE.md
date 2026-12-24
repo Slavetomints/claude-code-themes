@@ -40,7 +40,7 @@ cd site && bundle install && bundle exec jekyll serve --port 4000
 
 The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, every action pinned to a commit SHA:
 
-- `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all eleven.
+- `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all eleven; `test-other-os` reruns the tests on macOS and Windows.
 - `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
 - `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
@@ -66,7 +66,7 @@ Follow `docs/development/add-a-city.md`: data file in `plugins/city-window/hooks
 - `docs/<theme>.md`, previews (a renderer in `tools/` called from `tools/preview.sh`), the showcase and icon in `tools/site-heroes.ts`.
 - README: the themes gallery, the install table, the install-them-all loops (bash and PowerShell), the Privacy table if it makes new requests.
 - The website: a `site/_data/themes.yml` entry, a `site/_themes/<theme>.md` page with its gallery (a theme in `themes.yml` without a page breaks the site build), the previews copied into `site/assets/img/`, and removal from `site/_data/coming.yml` and the README roadmap if it was there. Build the site and run htmlproofer.
-- The live playground: an entry in `tools/build-theme-engine.sh` (its scene mapped into `window.ThemeEngine` with fitting controls), the built `site/assets/js/<theme>-engine.js` bundle, and `playground: true` in its `site/_themes/<theme>.md` page. The city theme uses its own `tools/build-city-engine.sh` and `city-explorer.js` instead.
+- The live playground: an entry in `tools/build-theme-engine.sh` (its scene mapped into `window.ThemeEngine` with fitting controls; the playground draws the welcome card beside it from the spec), the built `site/assets/js/<theme>-engine.js` bundle, and `playground: true` in its `site/_themes/<theme>.md` page. The city theme uses its own `tools/build-city-engine.sh` and `city-explorer.js` instead.
 - A CHANGELOG entry (adding a theme bumps every plugin's version together).
 - Its scope in `scope-enum` in `commitlint.config.mjs` and in `.github/workflows/pr-title.yml` (the two lists must match).
 
