@@ -310,13 +310,16 @@ export const paintScene = (r: Scene): Uint32Array => {
   // The caps are short dashes that travel with the swell and break up slowly, so the water
   // never twinkles like falling rain or snow.
   const foam = r.isNight ? 0x9fb4c8 : 0xeef6fb
+  // The second swell only depends on the column: work it out once a frame, not once a pixel.
+  const swell = new Float64Array(w)
+  for (let x = 0; x < w; x++) swell[x] = 0.5 * Math.sin(x * 0.15 + r.tick * 0.07)
   for (let y = r.horizon; y < h; y++) {
     const depth = (y - r.horizon) / Math.max(1, h - r.horizon)
     const amp = windAmp * (0.4 + depth * 1.6)
     for (let x = 0; x < w; x++) {
       const i = y * w + x
       if (!r.sea[i]) continue
-      const wv = Math.sin(x * 0.07 - r.tick * 0.12 + y * 0.3) + 0.5 * Math.sin(x * 0.15 + r.tick * 0.07)
+      const wv = Math.sin(x * 0.07 - r.tick * 0.12 + y * 0.3) + swell[x]!
       px[i] = mix(px[i]!, 0x000000, Math.max(0, -wv) * 0.14 * (0.4 + depth))
       px[i] = mix(px[i]!, foam, Math.max(0, wv - 1.1) * 0.5 * amp * 0.2)
       if (wv > capAt && hash(x >> 2, y + (r.tick >> 4) * 7) < 0.35 + depth * 0.4) px[i] = mix(px[i]!, foam, 0.55 + depth * 0.2)
@@ -353,11 +356,28 @@ export const paintScene = (r: Scene): Uint32Array => {
     const lx = r.lantern.x
     const ly = r.lantern.y
     const haze = r.cond.haze === 'fog' ? 1.3 : r.cond.haze !== 'none' ? 0.95 : 0.72
+    // The beam's direction is the same for the whole frame, and its falloff only depends on
+    // the distance: work them out once, not once a pixel (the night frame's hot loop).
+    const cos = Math.cos(ang)
+    const sin = Math.sin(ang)
+    // At distance t the beam spans x = lx + t*cos ± |sin|*spread and y = ly + t*sin ± |cos|*spread.
+    // Once that span is past an edge of the picture and still moving away from it, no further
+    // t can land inside, so stop there: the beam mostly points up, out of a short strip.
+    const upward = sin + Math.abs(cos) * half
+    const downward = sin - Math.abs(cos) * half
+    const leftward = cos + Math.abs(sin) * half
+    const rightward = cos - Math.abs(sin) * half
     for (let t = 2; t < reach; t += 1) {
       const spread = t * half
+      const yHi = ly + t * sin + Math.abs(cos) * spread
+      const yLo = ly + t * sin - Math.abs(cos) * spread
+      const xHi = lx + t * cos + Math.abs(sin) * spread
+      const xLo = lx + t * cos - Math.abs(sin) * spread
+      if ((yHi < -1 && upward <= 0) || (yLo > h + 1 && downward >= 0) || (xHi < -1 && leftward <= 0) || (xLo > w + 1 && rightward >= 0)) break
+      const fade = Math.pow(1 - t / reach, 0.7)
       for (let s = -spread; s <= spread; s += 1) {
-        const nx = Math.cos(ang) - Math.sin(ang) * (s / Math.max(1, t))
-        const ny = Math.sin(ang) + Math.cos(ang) * (s / Math.max(1, t))
+        const nx = cos - sin * (s / Math.max(1, t))
+        const ny = sin + cos * (s / Math.max(1, t))
         const x = Math.round(lx + nx * t)
         const y = Math.round(ly + ny * t)
         if (!isIn(x, y)) continue
@@ -366,7 +386,7 @@ export const paintScene = (r: Scene): Uint32Array => {
         if (!r.sky[i] && !r.sea[i]) continue
         const edge = 1 - Math.abs(s) / Math.max(1, spread)
         const core = edge > 0.82 ? 0.45 : 0
-        const falloff = Math.pow(1 - t / reach, 0.7) * edge
+        const falloff = fade * edge
         px[i] = mix(px[i]!, 0xfff4c8, Math.min(0.9, (falloff + core) * haze * (r.sea[i] ? 0.55 : 0.95)))
       }
     }
