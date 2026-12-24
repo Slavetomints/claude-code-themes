@@ -35,7 +35,7 @@ Closes #<!-- the issue this closes. Every pull request closes one; the Linked Is
 ## Testing
 
 - [ ] `npm run check` passes (or I say below what it skipped or why something fails)
-- [ ] A bug fix has a test that fails without the fix
+- [ ] A bug fix has a test that fails without the fix ([testing guide](https://github.com/Slavetomints/claude-code-themes/blob/main/docs/development/testing.md))
 - [ ] Tests use a seeded `rng` and a fixed time, and mocks match the real reply's shape
 - [ ] I edited `shared/` only at the root, then ran `tools/sync-shared.sh`
 

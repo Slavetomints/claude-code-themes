@@ -15,6 +15,7 @@ No setup at all: [![Open in GitHub Codespaces](https://github.com/codespaces/bad
 - **Change something every theme shares**: [changing the shared engine](docs/development/shared-engine.md).
 - **Understand how the project is put together**: [how it fits together](docs/development/architecture.md).
 - **Write code that reads like the rest**: the [code standards](docs/development/code-standards.md).
+- **Work with an AI coding tool**: point it at [AGENTS.md](AGENTS.md), the rules any agent needs here (Claude Code reads them through `CLAUDE.md`).
 - **Look up a word** (cell, spec, conditions, drift, takeover): the [glossary](docs/development/glossary.md).
 
 ## Finding something to work on

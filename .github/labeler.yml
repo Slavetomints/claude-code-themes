@@ -1,5 +1,5 @@
 # Labels for pull requests, by the files they touch (used by .github/workflows/labeler.yml).
-# Label names follow the repo's convention; see CLAUDE.md.
+# Label names follow the repo's convention; see AGENTS.md.
 'theme: cabin':
   - changed-files:
       - any-glob-to-any-file: [plugins/cabin-window/**, docs/cabin-window.md, assets/cabin-window/**]

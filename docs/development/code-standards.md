@@ -100,7 +100,7 @@ The [testing guide](testing.md) has the detail. In short:
 
 ## Generated files
 
-Never edit them by hand; regenerate them. The list, with the command for each, is in [CLAUDE.md](../../CLAUDE.md#rules).
+Never edit them by hand; regenerate them. The list, with the command for each, is in [AGENTS.md](../../AGENTS.md#rules).
 
 ## Changing these standards
 
