@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Checks that every theme's plugin.json has the same version and that it is the newest entry
 # in CHANGELOG.md. With a tag as the first argument (v1.2.0), also that the tag matches.
+# Also that package.json's allowScripts approves the Claude Code version it pins, or npm ci
+# skips its install script and `npx claude` has no binary.
 # Needs jq. Run by CI on every pull request and before a release.
 set -euo pipefail
 
@@ -21,4 +23,11 @@ if [ -n "${1:-}" ] && [ "${1#v}" != "$distinct" ]; then
   echo "The tag $1 doesn't match the themes' version $distinct."
   exit 1
 fi
-echo "All $(wc -l <<<"$versions" | tr -d ' ') themes are at $distinct, matching CHANGELOG.md."
+pinned="$(jq -r '.devDependencies["@anthropic-ai/claude-code"]' "$root/package.json")"
+approved="$(jq -r '.allowScripts // {} | keys[] | select(startswith("@anthropic-ai/claude-code@"))' "$root/package.json")"
+if [ "$approved" != "@anthropic-ai/claude-code@$pinned" ]; then
+  echo "package.json pins Claude Code $pinned but allowScripts approves ${approved:-nothing}."
+  echo "Run: npm install-scripts approve @anthropic-ai/claude-code"
+  exit 1
+fi
+echo "All $(wc -l <<<"$versions" | tr -d ' ') themes are at $distinct, matching CHANGELOG.md; Claude Code $pinned's install script is approved."
