@@ -79,7 +79,7 @@ Follow `docs/development/add-a-city.md`: data file in `plugins/city-window/hooks
 
 ## Versions and commits
 
-Every theme shares one version. On each release, bump all eleven `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so.
+Every theme shares one version. On each release, bump all eleven `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so. The steps, triage, merging and Dependabot are in `docs/development/maintaining.md`.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, like `feat(campfire): draw meteors from their shower's radiant`. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional; when given it's a theme (cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden, wrigleyville) or shared, site, tools, ci, deps, release. Subject lowercase and imperative, header at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit). Rules in `commitlint.config.mjs`; commits before 2026-12-15 predate the convention.
 
