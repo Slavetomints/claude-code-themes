@@ -52,6 +52,17 @@ After editing a plugin, run `/reload-plugins` in Claude Code to see the change, 
 
 ## Running it locally
 
+One command runs every check CI runs, and prints what passed, failed or was skipped:
+
+```sh
+npm run check            # add -- --site to build the site and run htmlproofer too
+npm run fix              # sync shared/, apply ESLint's and markdownlint's fixes, format the Python
+```
+
+It runs the shared-engine sync check, the version check, the tools' type check, ESLint, markdownlint, the marketplace's and each plugin's strict and directory validation and tests, and the playground bundle checks. typos, actionlint, shellcheck, yamllint and ruff run when they're installed (yamllint, ruff and shellcheck also through `pipx`), and are listed as skipped otherwise; CI runs them all.
+
+To run one piece while you work:
+
 ```sh
 claude plugin test plugins/<theme>            # offline, no login
 claude plugin validate --strict plugins/<theme>   # add --profile directory for the directory checks
