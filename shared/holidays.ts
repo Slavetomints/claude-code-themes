@@ -5,8 +5,10 @@
 
 import { mix } from './pixels'
 
+/** The holidays a scene can dress up for. */
 export type Holiday = 'new-year' | 'valentines' | 'st-patricks' | 'easter' | 'independence-day' | 'halloween' | 'christmas' | 'christmas-eve'
 
+/** Every holiday, in calendar order. */
 export const HOLIDAYS: readonly Holiday[] = ['new-year', 'valentines', 'st-patricks', 'easter', 'independence-day', 'halloween', 'christmas', 'christmas-eve']
 
 /** Easter Sunday in a year (the Gregorian computus): its month (0 is January) and day. */
@@ -56,6 +58,7 @@ export const resolveHoliday = (option: unknown, ms: number, offset: number, coun
   return holidayAt(ms, offset, country)
 }
 
+/** Whether the holiday is Christmas Eve or Christmas Day. */
 export const isChristmas = (h: Holiday | undefined) => h === 'christmas' || h === 'christmas-eve'
 
 /** Each holiday's colors, for its lights and its fireworks. */
@@ -94,6 +97,7 @@ export type HolidayFx = {
   tick: number
 }
 
+/** What the holiday puts in the sky above the horizon row: fireworks, bats, the sleigh or hearts. Undefined holiday, nothing. */
 export const makeHolidayFx = (holiday: Holiday | undefined, w: number, h: number, horizon: number, S: number, isNight: boolean, rand: () => number = Math.random): HolidayFx => ({
   holiday,
   w,
@@ -113,6 +117,7 @@ export const makeHolidayFx = (holiday: Holiday | undefined, w: number, h: number
   tick: 0,
 })
 
+/** Moves the holiday's sky on a frame: launches and bursts rockets, flies the bats and the sleigh. */
 export const stepHolidayFx = (fx: HolidayFx, rand: () => number = Math.random) => {
   fx.tick++
   const { S } = fx
@@ -309,4 +314,5 @@ export const paintXmasTree = (put: Put, cx: number, bottom: number, height: numb
 export const paintEgg = (put: Put, cx: number, bottom: number, color: number, band: number) => {
   for (const [dx, dy] of [[0, -3], [-1, -2], [0, -2], [1, -2], [-1, -1], [0, -1], [1, -1], [0, 0]] as const) put(cx + dx, bottom + dy, dy === -1 ? band : color)
 }
+/** The pastels Easter eggs are painted in. */
 export const EGG_COLORS = [0xffb8d8, 0xb8e0ff, 0xfff0a0, 0xc8f0b8, 0xe0c0ff]

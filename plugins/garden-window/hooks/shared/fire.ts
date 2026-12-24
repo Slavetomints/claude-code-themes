@@ -7,8 +7,10 @@
 import type { Conditions } from './conditions'
 import { mix } from './pixels'
 
+/** How a fire burns in the weather: roaring when it's dry, sputtering in rain or snow, smoldering in a downpour, hail or a storm. */
 export type Mood = 'roaring' | 'sputtering' | 'smoldering'
 
+/** The fire's mood for the conditions. */
 export const moodOf = (c: Conditions): Mood => {
   const isDownpour = c.precip !== 'none' && c.intensity === 'heavy'
   if (isDownpour || c.lightning === 'near' || c.precip === 'hail' || (c.precip === 'snow' && c.wind === 'windy')) return 'smoldering'
@@ -18,6 +20,7 @@ export const moodOf = (c: Conditions): Mood => {
 
 type Mote = { x: number; y: number; vx: number; vy: number; age: number; life: number; r: number }
 
+/** A campfire's state: its heat field, mood, lean, sparks, smoke and steam. */
 export type Fire = {
   /** Its box, in pixels: flames rise from the bottom row. */
   w: number
@@ -39,11 +42,13 @@ export type Fire = {
 
 const MAX = 36
 
+/** A fire in a w by h pixel box, leaning with the wind, in the mood the weather puts it in. */
 export const makeFire = (w: number, h: number, c: Conditions, isDay: boolean): Fire => {
   const wind = c.wind === 'windy' ? 0.8 : c.wind === 'breezy' ? 0.4 : 0.08
   return { w, h, heat: new Uint8Array(w * h), mood: moodOf(c), lean: wind, glow: 1, sparks: [], smoke: [], steam: [], sag: 0, isDay, tick: 0 }
 }
 
+/** Moves the fire on a frame: its heat rises and flickers, and its sparks, smoke and steam drift. */
 export const stepFire = (f: Fire, rand: () => number = Math.random) => {
   f.tick++
   const { w, h, heat } = f

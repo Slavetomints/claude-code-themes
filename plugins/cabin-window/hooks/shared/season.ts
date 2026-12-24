@@ -3,7 +3,9 @@
 
 import { mix } from './pixels'
 
+/** A season of the year. */
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn'
+/** Every season, starting with winter. */
 export const SEASONS: readonly Season[] = ['winter', 'spring', 'summer', 'autumn']
 
 const OPPOSITE: Record<Season, Season> = { winter: 'summer', spring: 'autumn', summer: 'winter', autumn: 'spring' }
@@ -161,6 +163,7 @@ export const speckGlow = (drift: Drift, f: Speck, tick: number) => {
  */
 export type Cloud = { x: number; y: number; len: number; tall: number; seed: number; speed: number }
 
+/** A count of clouds scattered across a w-pixel sky, shaped by the wind. */
 export const makeClouds = (
   rand: () => number,
   count: number,
@@ -185,6 +188,7 @@ export const makeClouds = (
     }
   })
 
+/** Drifts the clouds on a frame, wrapping each back to the left edge once it's gone off the right. */
 export const moveClouds = (clouds: Cloud[], w: number) => {
   for (const c of clouds) {
     c.x += c.speed
@@ -329,6 +333,7 @@ export const fallColors = (precip: string, isNight: boolean): { speck: readonly 
  */
 export type Fall = { drift: Drift; specks: Speck[]; x0: number; y0: number; cols: number; rows: number; S: number; colors: readonly number[]; far: number }
 
+/** A region's drift and its specks, for the season and the conditions; nothing falls when nothing should. */
 export const makeFall = (
   season: Season,
   c: Weather & { intensity: string },
@@ -353,6 +358,7 @@ export const makeFall = (
   return { drift, specks, x0, y0, cols, rows, S, colors, far: drift === 'dust' ? 0xb89868 : far }
 }
 
+/** Moves a region's specks on a frame, pushed sideways by the wind, replacing each that leaves. */
 export const stepFall = (f: Fall, tick: number, push: number, rand: () => number) => {
   for (let i = 0; i < f.specks.length; i++) {
     if (!moveSpeck(f.drift, f.specks[i]!, tick, f.cols, 0, f.rows - 1, push)) f.specks[i] = newSpeck(f.drift, [f.specks[i]!.color], rand, f.cols, 0, f.rows - 1, false)

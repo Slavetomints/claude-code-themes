@@ -389,6 +389,7 @@ async function readWeather($: EngineInterface, info: Info, place: string, isForc
   }
 }
 
+/** The module every theme loads: registers the view, the welcome card, /welcome and the rest for the theme its options pick. */
 export const register: Register = (on, options) => {
   const spec = specFor(options)
   // Per load: a reload starts the animation over, which nobody will notice.

@@ -93,6 +93,7 @@ const WINDOW_WARM = [0xffd890, 0xffe8b0, 0xffc870] as const
 const WINDOW_COOL = [0xd8e8ff, 0xc8dcf8] as const
 const WHEEL_LIGHTS = [0xff5f6d, 0xffc94a, 0x6ee7a0, 0x6fb8ff, 0xff8fd1, 0xffffff] as const
 
+/** A city skyline's state: its pixels, its masks (sky, water, solid, letters), its lit windows, its weather and its moving parts. */
 export type Skyline = {
   S: number
   columns: number
@@ -169,6 +170,7 @@ export const cityPalette = (city: City, season: Season, c: Conditions) => {
   return result
 }
 
+/** A city's skyline at a size, season and conditions: the view (framed, with a ledge) or, with a title, the welcome card. */
 export const makeSkyline = (city: City, columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'day' }, opts: Options = {}): Skyline => {
   const S = opts.S ?? SCALE
   const isCard = opts.title !== undefined
@@ -1207,4 +1209,5 @@ export const paintSkyline = (s: Skyline): Uint32Array => {
   return px
 }
 
+/** A skyline's pixels as the terminal's cells. */
 export const skylineCells = (s: Skyline, px: Uint32Array) => toCellsFine(s.columns, s.rows, px)

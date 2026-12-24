@@ -1,7 +1,7 @@
 // Pixels to terminal cells, and the small helpers every scene uses.
 // Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
-// Small seeded PRNG, so the same width always grows the same forest.
+/** Small seeded PRNG, so the same width always grows the same forest. */
 export const rng = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
@@ -9,6 +9,7 @@ export const rng = (seed: number) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296
 }
 
+/** Two 0xRRGGBB colors mixed: t = 0 gives a, 1 gives b. */
 export const mix = (a: number, b: number, t: number) => {
   const k = Math.max(0, Math.min(1, t))
   const ch = (s: number) => {
@@ -130,6 +131,7 @@ export const toCells = (w: number, rows: number, px: Uint32Array): string => {
   return toBase64(words)
 }
 
+/** A cells array as the base64 string a Raster takes. */
 export const toBase64 = (words: Uint32Array) => {
   const bytes = new Uint8Array(words.buffer)
   let binary = ''
