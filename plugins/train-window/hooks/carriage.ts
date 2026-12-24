@@ -492,7 +492,7 @@ export const paintCarriage = (c: Carriage): Uint32Array => {
   // Blossom, leaves, rain and snow, all streaming backwards.
   // Freezing rain glazes everything it lands on.
   if (c.cond.precip === 'freezing') paintGlaze(px, c.tick, i => i >= top * w && i < (bottom + 1) * w && !sky[i], isNight)
-  const look = { S, far: pal.speckFar, isHeavy: c.cond.intensity === 'heavy', isIcy: c.cond.precip === 'freezing', tail: [1, -0.4], push: 0 } as const
+  const look = { S, far: pal.speckFar, isHeavy: c.cond.intensity === 'heavy', isIcy: c.cond.precip === 'freezing', tail: [0.8, -1], push: 0 } as const
   const putSpeck = (x: number, y: number, col: number, t: number) => {
     if (isIn(x, y)) px[at(x, y)] = t >= 1 ? col : mix(px[at(x, y)]!, col, t)
   }
@@ -500,9 +500,14 @@ export const paintCarriage = (c: Carriage): Uint32Array => {
     const x = Math.floor(f.x * S)
     const y = Math.round(f.y * S)
     if (!isIn(x, y) || inTunnel) continue
-    // Rain streaks back along the train; sleet and hail are pellets; snow and the rest streak by.
-    if (c.drift !== 'snow' && !(c.drift === 'mix' && f.isSnow) && paintSpeck(c.drift, f, x, y, look, putSpeck)) continue
-    if (c.drift !== 'none') {
+    // Rain slants back in long thin lines; sleet and hail are pellets.
+    const isFlake = c.drift === 'snow' || (c.drift === 'mix' && f.isSnow)
+    if (!isFlake && paintSpeck(c.drift, f, x, y, look, putSpeck)) continue
+    if (isFlake) {
+      // Snow: a bright flake with a short trail behind it, so it never reads as rain.
+      if (!f.isNear) putSpeck(x, y, pal.speckFar, 0.85)
+      else for (let k = 0; k <= S; k++) putSpeck(x + k, y, f.color, k === 0 ? 1 : 0.5 / k)
+    } else if (c.drift !== 'none') {
       for (let k = 0; k < 2 * S; k++) if (isIn(x + k, y)) px[at(x + k, y)] = mix(px[at(x + k, y)]!, c.drift === 'petal' || c.drift === 'leaf' ? lit(f.color) : f.color, (f.isNear ? 0.9 : 0.5) * (1 - k / (2 * S)))
     }
   }

@@ -176,6 +176,11 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
   const w = columns * S
   const h = rows * 2 * S
   const rand = rng((opts.seed ?? 11) * 7919 + columns)
+  // The stars and the lake's ice and wind change with the weather, the season and the hour,
+  // so they draw from their own streams: the buildings, which come from `rand`, stay put
+  // whatever the weather does.
+  const starRand = rng((opts.seed ?? 11) * 7919 + columns + 1)
+  const lakeRand = rng((opts.seed ?? 11) * 7919 + columns + 2)
   const base = new Uint32Array(w * h)
   const solid = new Uint8Array(w * h)
   const letter = new Uint8Array(w * h)
@@ -217,10 +222,10 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
   const stars: Skyline['stars'] = []
   const starCount = PAL.isDay ? 0 : Math.floor(((w * span * 0.45) / (45 * S * S)) * PAL.starAmt)
   for (let i = 0; i < starCount; i++) {
-    const x = Math.floor(rand() * w)
-    const y = top + Math.floor(rand() * span * 0.45)
+    const x = Math.floor(starRand() * w)
+    const y = top + Math.floor(starRand() * span * 0.45)
     if (PAL.showOrb && Math.hypot(x - mx, y - my) < r + 4 * S) continue
-    stars.push({ x, y, phase: rand() * Math.PI * 2 })
+    stars.push({ x, y, phase: starRand() * Math.PI * 2 })
   }
 
   // Before any building: an overcast deck, a thunderhead out over the lake, a funnel cloud.
@@ -497,10 +502,10 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
       lakeRows[y] = [x0, w - 1]
       const depth = (y - horizon) / Math.max(1, bottom - horizon)
       for (let x = x0; x < w; x++) {
-        let c = y === horizon ? mix(PAL.lakeShallow, PAL.skyLow, 0.5) : mix(PAL.lakeDeep, PAL.lakeShallow, depth * 0.7 + rand() * 0.04)
+        let c = y === horizon ? mix(PAL.lakeShallow, PAL.skyLow, 0.5) : mix(PAL.lakeDeep, PAL.lakeShallow, depth * 0.7 + lakeRand() * 0.04)
         const fromShore = x - x0
-        if (isIce && fromShore < (4 + depth * 10) * S + Math.sin(y * 1.3) * S) c = rand() < 0.15 ? PAL.iceShade : PAL.ice
-        else if (cond.wind === 'windy' && rand() < 0.05) c = mix(c, 0xffffff, 0.7)
+        if (isIce && fromShore < (4 + depth * 10) * S + Math.sin(y * 1.3) * S) c = lakeRand() < 0.15 ? PAL.iceShade : PAL.ice
+        else if (cond.wind === 'windy' && lakeRand() < 0.05) c = mix(c, 0xffffff, 0.7)
         else if (y > horizon) waterPx.push(at(x, y))
         base[at(x, y)] = c
       }

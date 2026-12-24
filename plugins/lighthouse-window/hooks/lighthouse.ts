@@ -227,8 +227,8 @@ const build = (r: Scene) => {
   const towerBase = rockTop - U(1)
   const towerH = Math.round(h * (isCard ? 0.5 : 0.56))
   const towerTop = towerBase - towerH
-  const baseW = U(isCard ? 7 : 6)
-  const topW = U(isCard ? 4.5 : 4)
+  const baseW = U(isCard ? 9.5 : 8)
+  const topW = U(isCard ? 6 : 5.5)
   for (let y = towerTop; y <= towerBase; y++) {
     const t = (y - towerTop) / towerH
     const hw = (topW + (baseW - topW) * t) / 2
@@ -298,9 +298,12 @@ export const paintScene = (r: Scene): Uint32Array => {
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
   if (r.skyWx) paintSkyWeather(px, w, r.skyWx, r.open, r.tick, r.isNight)
   const windAmp = r.cond.wind === 'windy' ? 2.2 : r.cond.wind === 'breezy' ? 1.4 : 0.8
-  const whiteCap = r.cond.wind === 'windy' ? 0.1 : r.cond.wind === 'breezy' ? 0.05 : 0.018
+  // Whitecaps break on the crests: a calm sea has few, a windy one many.
+  const capAt = r.cond.wind === 'windy' ? 0.85 : r.cond.wind === 'breezy' ? 1.05 : 1.25
 
-  // The sea: rolling swell and scattered whitecaps, bigger and whiter nearer and in wind.
+  // The sea: rolling swell, whitecaps riding its crests, bigger and whiter nearer and in wind.
+  // The caps are short dashes that travel with the swell and break up slowly, so the water
+  // never twinkles like falling rain or snow.
   const foam = r.isNight ? 0x9fb4c8 : 0xeef6fb
   for (let y = r.horizon; y < h; y++) {
     const depth = (y - r.horizon) / Math.max(1, h - r.horizon)
@@ -311,7 +314,7 @@ export const paintScene = (r: Scene): Uint32Array => {
       const wv = Math.sin(x * 0.07 - r.tick * 0.12 + y * 0.3) + 0.5 * Math.sin(x * 0.15 + r.tick * 0.07)
       px[i] = mix(px[i]!, 0x000000, Math.max(0, -wv) * 0.14 * (0.4 + depth))
       px[i] = mix(px[i]!, foam, Math.max(0, wv - 1.1) * 0.5 * amp * 0.2)
-      if (hash(x + (r.tick >> 1) * 3, y) < whiteCap * (0.3 + depth)) px[i] = mix(px[i]!, foam, 0.7)
+      if (wv > capAt && hash(x >> 2, y + (r.tick >> 4) * 7) < 0.35 + depth * 0.4) px[i] = mix(px[i]!, foam, 0.55 + depth * 0.2)
     }
   }
   // A band of surf where sea meets rock.
