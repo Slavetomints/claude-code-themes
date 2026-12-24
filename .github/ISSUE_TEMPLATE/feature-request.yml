@@ -1,7 +1,7 @@
 name: Feature request
 description: Suggest an improvement to a theme, the website or the tooling
 title: "Feature: "
-labels: ["type: enhancement"]
+labels: ["type: enhancement", "status: needs triage"]
 body:
   - type: checkboxes
     id: preflight

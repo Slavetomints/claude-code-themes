@@ -2,6 +2,8 @@
 
 <!-- A sentence or two. -->
 
+Closes #<!-- the issue this pull request closes -->
+
 ## Preview
 
 <!-- If it changes what you see, drag in a preview image (tools/preview.sh renders them). -->
