@@ -155,6 +155,8 @@ type Options = {
   title?: string
   seed?: number
   S?: number
+  /** The clock, for the day of the week (a city's fireworks night); the real one by default. */
+  now?: () => number
 }
 
 /** The city's palette for the season, the hour and the weather, and the land's darkening. */
@@ -840,7 +842,7 @@ export const makeSkyline = (city: City, columns: number, rows: number, season: S
     }
   }
   const fw = city.movers.find(m => m.kind === 'fireworks')
-  const today = new Date().getDay()
+  const today = new Date((opts.now ?? Date.now)()).getDay()
   const fireworks =
     fw && fw.kind === 'fireworks' && season === 'summer' && !PAL.isDay && cond.precip === 'none' && fw.days.includes(today) ? { x: Math.round(fw.at * w) } : undefined
 

@@ -14,6 +14,8 @@ import type { Season } from './.build/shared/season.ts'
 import { makeSkyline, paintSkyline, skylineCells, stepSkyline, strikeSkyline } from './.build/shared/skyline.ts'
 import { makePanorama, panoramaCells, paintPanorama, stepPanorama } from './.build/panorama.ts'
 
+/** The day the previews are drawn on (a city's fireworks follow the weekday), so reruns match. */
+const FIXED_DAY = Date.parse('2026-07-04T21:00:00')
 const OUT = join(import.meta.dirname, '..', 'assets', 'neon-window')
 const TMP = join(import.meta.dirname, '.build', 'frames')
 const CW = 8
@@ -57,7 +59,7 @@ const frame = (columns: number, rows: number, cells: string) => {
 }
 const view = (season: Season, phase: Phase, weather = 'clear', columns = 100) => {
   const rand = rng(5)
-  const s = makeSkyline(HALCYON, columns, 10, season, { ...CLEAR, ...PRESETS[weather], phase })
+  const s = makeSkyline(HALCYON, columns, 10, season, { ...CLEAR, ...PRESETS[weather], phase }, { now: () => FIXED_DAY })
   for (let i = 0; i < 120; i++) stepSkyline(s, rand)
   s.flash = 0
   if (s.cond.lightning !== 'none') strikeSkyline(s, rand)
