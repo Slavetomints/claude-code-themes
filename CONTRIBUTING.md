@@ -32,6 +32,8 @@ Issues and pull requests that go quiet for 60 days get a nudge and `status: stal
 
 ## The short version
 
+The whole path, from issue to release and who does each step, is in [the contributor workflow](docs/development/contributor-workflow.md).
+
 - There should be an [issue before a pull request](docs/development/commits-and-prs.md#issues-come-first); link it with `Closes #123`.
 - Work on a branch named `type/scope/subject`; the PR title is set from it automatically.
 - [Commits and PR titles](docs/development/commits-and-prs.md) follow [Conventional Commits](https://www.conventionalcommits.org).
