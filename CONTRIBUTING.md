@@ -34,6 +34,7 @@ Issues and pull requests that go quiet for 60 days get a nudge and `status: stal
 
 - There should be an [issue before a pull request](docs/development/commits-and-prs.md#issues-come-first); link it with `Closes #123`.
 - Work on a branch named `type/scope/subject`; the PR title is set from it automatically.
+- Before you push, `npm run check` runs every check CI runs ([getting set up](docs/development/getting-set-up.md#running-it-locally)).
 - [Commits and PR titles](docs/development/commits-and-prs.md) follow [Conventional Commits](https://www.conventionalcommits.org).
 - A change to what a theme draws ships **screenshots** in its pull request.
 - How pull requests are reviewed: [review expectations](docs/development/review-expectations.md).

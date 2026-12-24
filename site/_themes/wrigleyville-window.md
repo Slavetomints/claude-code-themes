@@ -22,7 +22,7 @@ The **old green scoreboard** stands over center field with its clock and its
 yardarm of pennants, the **video boards** over left and right, the **bleachers**
 full of Cubs blue, and beyond them the **rooftops** across Waveland and Sheffield.
 
-### The season, the hour, the weather
+## The season, the hour, the weather
 
 From **April to September a game is on**: the Cubs in the field, the pitcher
 throwing, the lights on for a night game, and the **tarp** rolled out in a rain
