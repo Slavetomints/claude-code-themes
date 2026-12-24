@@ -45,6 +45,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 - `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
+- `check-engine-bundles.yml`: each playground bundle (`site/assets/js/*-engine.js`) matches the engine it's built from.
 - `previews.yml`: renders every theme's previews on PRs that touch them, as a run artifact.
 - `labeler.yml` (rules in `.github/labeler.yml`), `size.yml` (size labels, ignoring generated files and shared/ copies), `welcome.yml` (first issue or PR).
 - `release.yml`: on a `v1.2.3` tag, checks versions, publishes the release from CHANGELOG.md, tags each plugin.

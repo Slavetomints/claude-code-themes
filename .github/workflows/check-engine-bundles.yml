@@ -1,0 +1,37 @@
+# Fails if a playground's bundle has drifted from the engine it is bundled from: the city's
+# site/assets/js/city-engine.js (tools/build-city-engine.sh) and each theme's
+# site/assets/js/<theme>-engine.js (tools/build-theme-engine.sh <theme>). Rebuild with the
+# command the failure prints.
+name: Playground Bundles
+
+on:
+  pull_request:
+    paths:
+      - shared/**
+      - plugins/*/hooks/**
+      - site/assets/js/*-engine.js
+      - tools/build-city-engine.sh
+      - tools/build-theme-engine.sh
+      - .github/workflows/check-engine-bundles.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: The city's bundle
+        run: tools/build-city-engine.sh --check
+      - name: Each theme's bundle
+        run: |
+          # Every theme with an entry in the build script.
+          status=0
+          for theme in $(grep -oE '^  [a-z]+-window\)' tools/build-theme-engine.sh | tr -d ' )'); do
+            tools/build-theme-engine.sh "$theme" --check || status=1
+          done
+          exit "$status"
