@@ -2,6 +2,8 @@
 
 A theme is a bigger job than [adding a city](add-a-city.md). Build it in `plugins/<theme>/` and work down this checklist; the `cabin-window` and `garden-window` plugins are good references. First make sure your machine is [set up](getting-set-up.md), and that there is an [issue](commits-and-prs.md#issues-come-first) for it.
 
+New to how the drawing works? Read [how a scene is drawn](how-a-scene-is-drawn.md) first: the four functions every scene has, how pixels become terminal cells, and one real piece of a scene followed from start to finish.
+
 ## The plugin
 
 - `.claude-plugin/plugin.json`: `version`, `displayName`, description, homepage `https://claude-themes.slavetomints.com/#<theme>`, `icon`, `network.hosts`, and any `userConfig`.
