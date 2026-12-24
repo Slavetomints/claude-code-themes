@@ -177,7 +177,7 @@ export const makeCupola = (
 
 /** Redraws the Earth and the sky behind the glass for where the station is now. */
 const drawEarth = (c: Cupola) => {
-  const { w, h, S, top, bottom } = c
+  const { w, S, top, bottom } = c
   const ms = c.now()
   const month = new Date(ms).getUTCMonth()
   const iss = station(ms)

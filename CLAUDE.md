@@ -32,6 +32,7 @@ claude plugin validate --strict plugins/<theme>        # also: --profile directo
 claude plugin validate --strict .                      # the marketplace
 claude plugin test plugins/<theme>                     # offline, no login needed
 tools/sync-shared.sh && tools/sync-shared.sh --check
+npx eslint .                                           # after npm ci
 tools/preview.sh                                       # every theme's previews
 tools/site-heroes.sh                                   # showcase, gallery, icons, site hero
 cd site && bundle install && bundle exec jekyll serve --port 4000
@@ -41,7 +42,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 
 - `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all eleven; `test-other-os` reruns the tests on macOS and Windows.
 - `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
-- `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`).
+- `lint.yml`: actionlint, shellcheck on `tools/*.sh`, ESLint (`eslint.config.mjs`), typos (`_typos.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
 - `previews.yml`: renders every theme's previews on PRs that touch them, as a run artifact.

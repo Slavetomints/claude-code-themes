@@ -197,7 +197,6 @@ const build = (r: Scene) => {
   // The rocky headland across the foreground bottom, the lighthouse rising from it.
   const rockTop = Math.round(h * (isCard ? 0.78 : 0.82))
   r.rockTop = rockTop
-  const rand = rng(9 + w)
   const snowy = season === 'winter' || isSnowy(cond)
   const snow = night ? 0xaab6cc : 0xeef4fc
   for (let x = 0; x < w; x++) {
