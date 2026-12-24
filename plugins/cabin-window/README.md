@@ -8,21 +8,20 @@ The view follows the real world. The **season** comes from the calendar for your
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install cabin-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install cabin-window --marketplace Slavetomints/claude-code-themes
 ```
 
 Then pick **Cabin** in `/theme`, and set your town with `/plugin configure cabin-window@slavetomints-themes` so the weather and the sun are yours.
 
 **Network:** `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com`, only when you set a weather location. No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 

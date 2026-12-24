@@ -477,14 +477,14 @@ By weather (every season down the side, dawn, day, dusk and night across):
 
 In Claude Code:
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install cabin-window@slavetomints-themes
 ```
 
 Then set your location so the weather and the sun are yours:
 
-```
+```text
 /plugin configure cabin-window@slavetomints-themes
 ```
 
@@ -524,7 +524,7 @@ The sun's position is worked out on your machine.
 
 The plugin lives in `plugins/cabin-window`. Its spec is `hooks/spec.tsx` (the module it loads is the shared `hooks/shared/register.tsx`); the window is drawn in `hooks/scene.ts`, the welcome card in `hooks/card.ts`, the weather and the sun in `hooks/shared/conditions.ts`, and the seasons in `hooks/shared/season.ts` (both copied from the repo's `shared/`; edit them there and run `tools/sync-shared.sh`).
 
-```
+```text
 claude plugin validate plugins/cabin-window
 claude plugin test plugins/cabin-window
 ```

@@ -30,7 +30,8 @@ def inside(lon, lat, ring):
 
 
 def main():
-    features = json.load(open(sys.argv[1]))["features"]
+    with open(sys.argv[1]) as geojson:
+        features = json.load(geojson)["features"]
     polygons = []
     for f in features:
         g = f["geometry"]
@@ -64,9 +65,7 @@ def main():
         "// Which 1-degree squares of the Earth are land: 360 x 180 bits, rows from 90N, columns\n"
         "// from 180W. Built by tools/build-land-mask.py from Natural Earth's 1:110m land polygons\n"
         "// (public domain, naturalearthdata.com). Don't edit by hand.\n\n"
-        "const LAND =\n"
-        + "\n".join(f"  '{line}' +" for line in lines)[:-2]
-        + "\n\n"
+        "const LAND =\n" + "\n".join(f"  '{line}' +" for line in lines)[:-2] + "\n\n"
         "let bits: Uint8Array | undefined\n\n"
         "/** Whether the point at (lat, lon) in degrees is land. */\n"
         "export const isLand = (lat: number, lon: number) => {\n"
@@ -77,7 +76,7 @@ def main():
         "  return ((bits[k >> 3]! >> (k & 7)) & 1) === 1\n"
         "}\n"
     )
-    land = sum(bin(b).count("1") for b in bits)
+    land = sum(b.bit_count() for b in bits)
     print(f"wrote {out}: {land} of {360 * 180} squares are land ({100 * land / (360 * 180):.1f}%)")
 
 

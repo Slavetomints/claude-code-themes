@@ -8,21 +8,20 @@ The **season** comes from the calendar, from blossom in spring to snow on everyt
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install train-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install train-window --marketplace Slavetomints/claude-code-themes
 ```
 
 Then pick **Train** in `/theme`, and set your town with `/plugin configure train-window@slavetomints-themes` so the weather and the sun are yours.
 
 **Network:** `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com`, only when you set a weather location. No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 

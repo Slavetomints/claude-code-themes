@@ -21,7 +21,7 @@ A Japanese garden above the [Claude Code](https://claude.com/claude-code) prompt
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install garden-window@slavetomints-themes
 /plugin configure garden-window@slavetomints-themes
