@@ -139,50 +139,49 @@ const garden = makeGarden('card', COLS, ROWS, 'spring', { ...CLEAR, phase: 'day'
 for (let i = 0; i < 40; i++) stepGarden(garden, rand)
 save('garden-window', () => gardenCells(garden, paintGarden(garden)), () => stepGarden(garden, rand))
 
-// Each plugin's icon: its welcome card drawn square (64 by 32 cells) with no title, scaled up
-// four times, pixel for pixel, into plugins/<plugin>/.claude-plugin/icon.png.
-const ICON_COLS = 64
-const ICON_ROWS = 32
-const icon = (name: string, cells: string) => {
+// Each plugin's icon: a focused crop of its welcome card, so one thing you'd recognize fills
+// the square instead of the whole wide scene squeezed in. Each card is drawn wide (four
+// columns a row), at a height chosen so its subject fits a 256-pixel square; that square,
+// centered on the subject (as shares of the width and height), is doubled pixel for pixel
+// into plugins/<plugin>/.claude-plugin/icon.png at 512 by 512.
+const ICON_CROP = 256
+type IconSpec = { rows: number; x: number; y: number; cells: (cols: number, rows: number) => string }
+const ICONS: Record<string, IconSpec> = {
+  // The cabin in the snow, its windows lit.
+  'cabin-window': { rows: 30, x: 0.25, y: 0.6, cells: (c, r) => { const k = makeCard(c, r, '', 3, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' }); const g = rng(11); for (let i = 0; i < 60; i++) stepCard(k, g); return cardCells(k, paintCard(k)) } },
+  // Willis Tower's masts and its neighbors against the night.
+  'city-window': { rows: 26, x: 0.33, y: 0.6, cells: (c, r) => { const k = makeSkyline(CHICAGO, c, r, 'autumn', { ...CLEAR, phase: 'night' }, { title: '' }); const g = rng(11); for (let i = 0; i < 60; i++) stepSkyline(k, g); return skylineCells(k, paintSkyline(k)) } },
+  // The station over the Earth's limb.
+  'space-window': { rows: 30, x: 0.63, y: 0.34, cells: (c, r) => { const k = makeCupola(c, r, { ...CLEAR, phase: 'day' }, undefined, { title: '', now: () => at }); const g = rng(11); for (let i = 0; i < 9; i++) stepCupola(k, g); return cupolaCells(k, paintCupola(k)) } },
+  // Halcyon's tallest neon tower and the jellyfish hologram, in the rain.
+  'neon-window': { rows: 20, x: 0.8, y: 0.4, cells: (c, r) => { const k = makePanorama(HALCYON, c, r, '', 'autumn', { ...CLEAR, ...PRESETS['rain'], phase: 'night' }); const g = rng(11); for (let i = 0; i < 40; i++) stepPanorama(k, g); return panoramaCells(k, paintPanorama(k)) } },
+  // The locomotive steaming across the viaduct.
+  'train-window': { rows: 30, x: 0.78, y: 0.55, cells: (c, r) => { const k = makeViaduct(c, r, '', 'autumn', { ...CLEAR, phase: 'dusk' }); const g = rng(11); for (let i = 0; i < 80; i++) stepViaduct(k, g); k.trainX = k.w * 0.85; return viaductCells(k, paintViaduct(k)) } },
+  // The fire and the tent.
+  'campfire-window': { rows: 25, x: 0.54, y: 0.78, cells: (c, r) => { const k = makeCamp('card', c, r, 'summer', { ...CLEAR, phase: 'night' }, { title: '', where: { lat: 45.68, lon: -111.04 }, now: () => night }); const g = rng(11); for (let i = 0; i < 40; i++) stepCamp(k, g); return campCells(k, paintCamp(k)) } },
+  // The tree, lit, with the presents under it.
+  'christmas-window': { rows: 20, x: 0.7, y: 0.55, cells: (c, r) => { const k = makeRoom('card', c, r, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' }, { title: '', now: () => morning, scene: 'morning' }); const g = rng(11); for (let i = 0; i < 40; i++) stepRoom(k, g); return roomCells(k, paintRoom(k)) } },
+  // Fireworks bursting over the lit towers at midnight (a moment when several are open).
+  'newyear-window': { rows: 22, x: 0.3, y: 0.36, cells: (c, r) => { const k = makeScene('card', c, r, 'winter', { ...CLEAR, phase: 'night' }, { title: '', now: () => midnight, scene: 'midnight' }); const g = rng(11); for (let i = 0; i < 160; i++) stepScene(k, g); return sceneCells(k, paintScene(k)) } },
+  // The banded tower, its beam out over the sea.
+  'lighthouse-window': { rows: 22, x: 0.72, y: 0.42, cells: (c, r) => { const k = makeLighthouse('card', c, r, 'summer', { ...CLEAR, phase: 'night' }, { title: '' }); const g = rng(11); for (let i = 0; i < 55; i++) stepLighthouse(k, g); return lighthouseCells(k, paintLighthouse(k)) } },
+  // The cherry tree in blossom over the bridge.
+  'garden-window': { rows: 20, x: 0.25, y: 0.32, cells: (c, r) => { const k = makeGarden('card', c, r, 'spring', { ...CLEAR, phase: 'day' }, { title: '' }); const g = rng(11); for (let i = 0; i < 40; i++) stepGarden(k, g); return gardenCells(k, paintGarden(k)) } },
+}
+const iconFor = (name: string, out: string) => {
+  const spec = ICONS[name]!
+  const cols = spec.rows * 4
   const ppm = join(TMP, `icon-${name}.ppm`)
-  writePpm(cells, ppm, ICON_COLS, ICON_ROWS)
-  const out = join(import.meta.dirname, '..', 'plugins', name, '.claude-plugin', 'icon.png')
-  execFileSync('magick', [ppm, '-filter', 'point', '-resize', '512x512!', '-depth', '8', out])
+  writePpm(spec.cells(cols, spec.rows), ppm, cols, spec.rows)
+  const W = cols * CW
+  const H = spec.rows * CH
+  const x = Math.max(0, Math.min(W - ICON_CROP, Math.round(spec.x * W - ICON_CROP / 2)))
+  const y = Math.max(0, Math.min(H - ICON_CROP, Math.round(spec.y * H - ICON_CROP / 2)))
+  execFileSync('magick', [ppm, '-crop', `${ICON_CROP}x${ICON_CROP}+${x}+${y}`, '+repage', '-filter', 'point', '-resize', '512x512', '-depth', '8', out])
 }
-{
-  const r = rng(11)
-  const cabinIcon = makeCard(ICON_COLS, ICON_ROWS, '', 3, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' })
-  for (let i = 0; i < 60; i++) stepCard(cabinIcon, r)
-  icon('cabin-window', cardCells(cabinIcon, paintCard(cabinIcon)))
-  const cityIcon = makeSkyline(CHICAGO, ICON_COLS, ICON_ROWS, 'autumn', { ...CLEAR, phase: 'night' }, { title: '' })
-  for (let i = 0; i < 60; i++) stepSkyline(cityIcon, r)
-  icon('city-window', skylineCells(cityIcon, paintSkyline(cityIcon)))
-  const spaceIcon = makeCupola(ICON_COLS, ICON_ROWS, { ...CLEAR, phase: 'day' }, undefined, { title: '', now: () => at })
-  for (let i = 0; i < 9; i++) stepCupola(spaceIcon, r)
-  icon('space-window', cupolaCells(spaceIcon, paintCupola(spaceIcon)))
-  const neonIcon = makePanorama(HALCYON, ICON_COLS, ICON_ROWS, '', 'autumn', { ...CLEAR, ...PRESETS['rain'], phase: 'night' })
-  for (let i = 0; i < 40; i++) stepPanorama(neonIcon, r)
-  icon('neon-window', panoramaCells(neonIcon, paintPanorama(neonIcon)))
-  const trainIcon = makeViaduct(ICON_COLS, ICON_ROWS, '', 'autumn', { ...CLEAR, phase: 'dusk' })
-  for (let i = 0; i < 80; i++) stepViaduct(trainIcon, r)
-  trainIcon.trainX = trainIcon.w * 0.85
-  icon('train-window', viaductCells(trainIcon, paintViaduct(trainIcon)))
-  const campIcon = makeCamp('card', ICON_COLS, ICON_ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: '', where: { lat: 45.68, lon: -111.04 }, now: () => night })
-  for (let i = 0; i < 40; i++) stepCamp(campIcon, r)
-  icon('campfire-window', campCells(campIcon, paintCamp(campIcon)))
-  const roomIcon = makeRoom('card', ICON_COLS, ICON_ROWS, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' }, { title: '', now: () => morning, scene: 'morning' })
-  for (let i = 0; i < 40; i++) stepRoom(roomIcon, r)
-  icon('christmas-window', roomCells(roomIcon, paintRoom(roomIcon)))
-  const nyeIcon = makeScene('card', ICON_COLS, ICON_ROWS, 'winter', { ...CLEAR, phase: 'night' }, { title: '', now: () => midnight, scene: 'midnight' })
-  for (let i = 0; i < 60; i++) stepScene(nyeIcon, r)
-  icon('newyear-window', sceneCells(nyeIcon, paintScene(nyeIcon)))
-  const lightIcon = makeLighthouse('card', ICON_COLS, ICON_ROWS, 'summer', { ...CLEAR, phase: 'night' }, { title: '' })
-  for (let i = 0; i < 55; i++) stepLighthouse(lightIcon, r)
-  icon('lighthouse-window', lighthouseCells(lightIcon, paintLighthouse(lightIcon)))
-  const gardenIcon = makeGarden('card', ICON_COLS, ICON_ROWS, 'spring', { ...CLEAR, phase: 'day' }, { title: '' })
-  for (let i = 0; i < 40; i++) stepGarden(gardenIcon, r)
-  icon('garden-window', gardenCells(gardenIcon, paintGarden(gardenIcon)))
-}
+// ICON_OUT=<dir> writes the icons there instead, for trying crops, and stops before the showcase.
+for (const name of Object.keys(ICONS)) iconFor(name, process.env.ICON_OUT ? join(process.env.ICON_OUT, `${name}.png`) : join(import.meta.dirname, '..', 'plugins', name, '.claude-plugin', 'icon.png'))
+if (process.env.ICON_OUT) process.exit(0)
 
 // The showcase: every card in turn, cutting to the next. Twelve centiseconds a frame,
 // the themes' own pace, and a shared palette to keep it small.
