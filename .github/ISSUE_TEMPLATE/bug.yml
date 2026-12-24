@@ -13,6 +13,9 @@ body:
           required: true
         - label: I agree to follow the [Code of Conduct](https://github.com/Slavetomints/claude-code-themes/blob/main/CODE_OF_CONDUCT.md).
           required: true
+  - type: markdown
+    attributes:
+      value: Something not drawing, or drawing the wrong weather? The [debugging guide](https://github.com/Slavetomints/claude-code-themes/blob/main/docs/development/debugging.md) shows how to load a theme from a folder, read its debug log and pin a weather, season or time, which often finds the cause or makes a report easy to reproduce.
   - type: dropdown
     id: theme
     attributes:

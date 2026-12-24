@@ -47,6 +47,7 @@ const DAY: Record<Season, Palette> = (() => {
   }
 })()
 
+/** The carriage window's colors for the season and the conditions. */
 export const trainPalette = (season: Season, c: Conditions) => atmosphere<Palette>(DAY[season], undefined, season, c, {})
 
 /**
@@ -63,6 +64,7 @@ const WOOD_LIT = 0x8a5632
 const BRASS = 0xc8a050
 const WALL = 0x5a2e28
 
+/** The train carriage's state: the window, the country passing outside, and the weather. */
 export type Carriage = {
   columns: number
   rows: number
@@ -89,6 +91,7 @@ export type Carriage = {
   tick: number
 }
 
+/** The carriage window at a size, for the season and the conditions. */
 export const makeCarriage = (columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'day' }, opts: { S?: number; start?: number } = {}): Carriage => {
   const S = opts.S ?? SCALE
   const { pal, lighting } = trainPalette(season, cond)
@@ -191,6 +194,7 @@ const tunnelAt = (wx: number): 'inside' | 'portal' | 'none' => {
   return fromMiddle < TUNNEL / 2 ? 'inside' : fromMiddle < TUNNEL / 2 + 14 ? 'portal' : 'none'
 }
 
+/** Moves the carriage on a frame: the country rolls past and the weather falls. */
 export const stepCarriage = (c: Carriage, rand: () => number = Math.random) => {
   c.tick++
   const S = c.S
@@ -230,6 +234,7 @@ const inTree = (dx: number, k: number, tall: number, isPine: boolean, S: number)
   return Math.abs(dx) <= half
 }
 
+/** Paints the carriage window's pixels for this frame. */
 export const paintCarriage = (c: Carriage): Uint32Array => {
   const { w, h, S, top, bottom, pal, country } = c
   const px = new Uint32Array(w * h)
@@ -533,4 +538,5 @@ export const paintCarriage = (c: Carriage): Uint32Array => {
   return px
 }
 
+/** The carriage's pixels as the terminal's cells. */
 export const carriageCells = (c: Carriage, px: Uint32Array) => toCellsFine(c.columns, c.rows, px)

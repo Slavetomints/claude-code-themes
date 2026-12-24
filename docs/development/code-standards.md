@@ -44,7 +44,7 @@ By hand, matching the code around it. There is no formatter: the drawing code is
 ### Comments and documentation
 
 - **Every file opens with a comment** of one to five lines: what it is, and for a shared file, the reminder to edit `shared/` and sync.
-- **Every export has a doc comment** (`/** ... */`): one line on what it does, then anything a caller needs (units, ranges, what it returns when it can't). **New**: [#159](https://github.com/Slavetomints/claude-code-themes/issues/159) enforces it on exports with `eslint-plugin-jsdoc`.
+- **Every export has a doc comment** (`/** ... */`): one line on what it does, then anything a caller needs (units, ranges, what it returns when it can't). ESLint enforces it on every export in `shared/` and the plugins (`eslint-plugin-jsdoc`).
 - Inside functions, comment the why, not the what. "Dusk comes on its own time, between weather reports" is a good comment; "update conditions" is not.
 - No TODOs in merged code. Open an issue and link it instead.
 
@@ -70,7 +70,7 @@ By hand, matching the code around it. There is no formatter: the drawing code is
 
 ## Tests
 
-A testing guide is coming (**new**: [#170](https://github.com/Slavetomints/claude-code-themes/issues/170)). In short:
+The [testing guide](testing.md) has the detail. In short:
 
 - Each theme has `tests/module.test.tsx` (the module loads and draws) and tests for what it draws.
 - A drawing change adds or updates a test that would have failed before it: a pixel difference between two weathers, a feature that appears at night, a fish that stays in its pond.

@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** New York: One World Trade Center, the Empire State and Chrysler buildings and Midtown's towers. */
 export const NEW_YORK: City = {
   name: 'New York',
   title: 'NEW YORK',

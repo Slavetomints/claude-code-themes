@@ -40,4 +40,5 @@ const citySpec = (name: unknown): ThemeSpec => {
   }
 }
 
+/** The city theme's spec for the city its required `city` option picks. */
 export const specFor: SpecFor = options => citySpec(options.city)

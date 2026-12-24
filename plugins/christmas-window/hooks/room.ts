@@ -22,6 +22,7 @@ import type { Fall, Season } from './shared/season'
 import { isSnowy, makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
 import type { SkyWeather } from './shared/weather-fx'
 
+/** Which picture: the view above the prompt or the welcome card. */
 export type Kind = 'view' | 'card'
 
 /** Where the night is: before Santa, while his sleigh is about, or after he's been. */
@@ -49,6 +50,7 @@ export const resolveStage = (option: unknown, d: Date): Stage => {
 }
 
 
+/** The Christmas room's state: the window, the fire, the tree and presents, and the night's story. */
 export type Room = {
   kind: Kind
   columns: number
@@ -96,8 +98,10 @@ const hash = (x: number, y: number) => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
+/** The card's title, the clock the night's story follows, and a stage to pin (eve, visit or morning). */
 export type RoomOptions = { title?: string; now?: () => number; scene?: unknown }
 
+/** The room at a size, for the season and conditions, at the night's stage by the clock or the one pinned. */
 export const makeRoom = (kind: Kind, columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'night' }, opts: RoomOptions = {}, S = SCALE): Room => {
   const w = columns * S
   const h = rows * 2 * S
@@ -498,6 +502,7 @@ const paintOutdoors = (r: Room, season: Season, cond: Conditions) => {
   }
 }
 
+/** Moves the room on a frame: the fire, the snow at the window, and the stage as the clock moves on. */
 export const stepRoom = (r: Room, rand: () => number = Math.random) => {
   r.tick++
   // Every few seconds: has the night moved on (the sleigh, or Santa having been)?
@@ -517,6 +522,7 @@ export const stepRoom = (r: Room, rand: () => number = Math.random) => {
   else if (r.cond.lightning !== 'none' && rand() < (r.cond.lightning === 'near' ? 0.02 : 0.008)) r.flash = r.cond.lightning === 'near' ? 4 : 2
 }
 
+/** Paints the room's pixels for this frame over its base layer. */
 export const paintRoom = (r: Room): Uint32Array => {
   if (r.roof) return paintRooftop(r.roof, r.tick, r.flash)
   const { w, h } = r
@@ -579,4 +585,5 @@ export const paintRoom = (r: Room): Uint32Array => {
   return px
 }
 
+/** The room's pixels as the terminal's cells. */
 export const roomCells = (r: Room, px: Uint32Array) => toCellsFine(r.columns, r.rows, px)

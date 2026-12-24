@@ -6,16 +6,22 @@
 
 import type { Season } from './season'
 
+/** The time of day the sun sets: night, dawn, day or dusk. */
 export type Phase = 'night' | 'dawn' | 'day' | 'dusk'
+/** How much of the sky is cloud. */
 export type Cloud = 'clear' | 'partly' | 'overcast'
 /** What falls. `mix` is rain and snow together; `freezing` is rain that ices on contact. */
 export type Precip = 'none' | 'drizzle' | 'rain' | 'freezing' | 'sleet' | 'hail' | 'snow' | 'mix'
 /** What hangs in the air and dims the view. */
 export type Haze = 'none' | 'mist' | 'fog' | 'haze' | 'smoke' | 'dust' | 'ash'
+/** How hard the wind blows: calm, breezy (25 km/h or more) or windy (40 km/h or more). */
 export type Wind = 'calm' | 'breezy' | 'windy'
+/** How hard it rains or snows. */
 export type Intensity = 'light' | 'moderate' | 'heavy'
+/** A storm overhead (near), off in the distance, or none. */
 export type Lightning = 'none' | 'near' | 'distant'
 
+/** What the sky is doing, as a scene draws it: cloud, what falls and how hard, haze, wind, lightning, blowing specks and a funnel. */
 export type Sky = {
   cloud: Cloud
   precip: Precip
@@ -28,8 +34,10 @@ export type Sky = {
   /** A funnel cloud or tornado on the horizon. */
   isFunnel: boolean
 }
+/** What it's like outside: the sky, at a phase of the day. */
 export type Conditions = Sky & { phase: Phase }
 
+/** A clear, calm sky: the starting point a preset or a weather report changes. */
 export const CLEAR: Sky = {
   cloud: 'clear',
   precip: 'none',
@@ -41,6 +49,7 @@ export const CLEAR: Sky = {
   isFunnel: false,
 }
 
+/** A string that changes when the conditions do, so a scene redraws only when they change. */
 export const conditionsKey = (c: Conditions) =>
   [c.phase, c.cloud, c.precip, c.intensity, c.haze, c.wind, c.lightning, c.isBlowing ? 'blowing' : '', c.isFunnel ? 'funnel' : ''].join('/')
 
@@ -80,6 +89,7 @@ export const phaseByClock = (ms: number, utcOffset: number): Phase => {
   return h < 6 ? 'night' : h < 7 ? 'dawn' : h < 17.5 ? 'day' : h < 18.5 ? 'dusk' : 'night'
 }
 
+/** The wind from its speed and gusts in km/h; a gust counts at 70% of its speed. Calm with no reading. */
 export const windOf = (kmh: number | null | undefined, gustKmh?: number | null): Wind => {
   const v = Math.max(kmh ?? 0, (gustKmh ?? 0) * 0.7)
   return v >= 40 ? 'windy' : v >= 25 ? 'breezy' : 'calm'
@@ -285,6 +295,7 @@ const HAZE: Record<Exclude<Haze, 'none'>, readonly [number, number]> = {
   ash: [0x6a6668, 0.3],
 }
 
+/** Two 0xRRGGBB colors mixed: t = 0 gives a, 1 gives b, clamped between. */
 export const mixColor = (a: number, b: number, t: number) => {
   const k = Math.max(0, Math.min(1, t))
   const ch = (s: number) => Math.round(((a >> s) & 0xff) + (((b >> s) & 0xff) - ((a >> s) & 0xff)) * k) << s

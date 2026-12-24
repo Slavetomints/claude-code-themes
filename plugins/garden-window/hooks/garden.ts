@@ -14,6 +14,7 @@ import type { Fall, Season } from './shared/season'
 import { isSnowy, makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
 import type { SkyWeather } from './shared/weather-fx'
 
+/** Which picture: the view above the prompt or the welcome card. */
 export type Kind = 'view' | 'card'
 
 /** A koi: `home` is the row it swims along, `y` where it is now, swaying a little about it. */
@@ -22,6 +23,7 @@ type Petal = { x: number; y: number; vy: number; vx: number; phase: number; colo
 type Lily = { x: number; y: number; r: number; flower: number }
 type Bug = { x: number; y: number; phase: number; vx: number; color: number }
 
+/** The garden's state: the maple, the koi pond, the stone lantern, the bridge and everything that moves. */
 export type Scene = {
   kind: Kind
   columns: number
@@ -75,8 +77,10 @@ const foliageOf = (season: Season): { leaves: readonly number[]; drift: number[]
   }
 }
 
+/** The card's title, and the clock the scene is drawn at. */
 export type SceneOptions = { title?: string; now?: () => number }
 
+/** The garden at a size, for the season and the conditions. */
 export const makeScene = (kind: Kind, columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'day' }, opts: SceneOptions = {}, S = SCALE): Scene => {
   const w = columns * S
   const h = rows * 2 * S
@@ -434,6 +438,7 @@ const build = (r: Scene) => {
     : []
 }
 
+/** Moves the garden on a frame: the koi, the petals and leaves, fireflies and the weather. */
 export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   r.tick++
   for (const k of r.koi) {
@@ -471,6 +476,7 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   else if (r.cond.lightning !== 'none' && rand() < (r.cond.lightning === 'near' ? 0.02 : 0.008)) r.flash = r.cond.lightning === 'near' ? 4 : 2
 }
 
+/** Paints the garden's pixels for this frame over its base layer: the pond's shimmer, the koi, the lantern's glow. */
 export const paintScene = (r: Scene): Uint32Array => {
   const { w, h } = r
   const px = r.base.slice()
@@ -564,4 +570,5 @@ export const paintScene = (r: Scene): Uint32Array => {
   return px
 }
 
+/** The garden's pixels as the terminal's cells. */
 export const sceneCells = (r: Scene, px: Uint32Array) => toCellsFine(r.columns, r.rows, px)

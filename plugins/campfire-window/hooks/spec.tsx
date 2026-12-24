@@ -35,4 +35,5 @@ const CAMPFIRE: ThemeSpec = {
   },
 }
 
+/** The campfire's spec; it takes no options of its own. */
 export const specFor: SpecFor = () => CAMPFIRE

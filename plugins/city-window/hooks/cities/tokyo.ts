@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** Tokyo's skyline, with Tokyo Tower and the Skytree. */
 export const TOKYO: City = {
   name: 'Tokyo',
   title: 'TOKYO',

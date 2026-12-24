@@ -39,4 +39,5 @@ const neonSpec = (name: unknown): ThemeSpec => {
   }
 }
 
+/** The neon theme's spec for its city. */
 export const specFor: SpecFor = options => neonSpec(options.city)

@@ -13,6 +13,7 @@ import { SYDNEY } from './sydney'
 import { TOKYO } from './tokyo'
 import { TORONTO } from './toronto'
 
+/** Every city the city theme draws, by the key the `city` option takes. */
 export const CITIES: Record<string, City> = {
   chicago: CHICAGO,
   'new-york': NEW_YORK,

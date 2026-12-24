@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** Chicago: Willis Tower, the Hancock, Trump Tower, Marina City, the L, Lake Michigan and Navy Pier. */
 export const CHICAGO: City = {
   name: 'Chicago',
   title: 'CHICAGO',

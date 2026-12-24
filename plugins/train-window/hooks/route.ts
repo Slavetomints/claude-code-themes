@@ -5,6 +5,7 @@
 
 import type { Season } from './shared/season'
 
+/** A kind of country the train passes through. */
 export type Stretch = 'fields' | 'forest' | 'village' | 'river' | 'station' | 'tunnel'
 
 /** How long a stretch of route is, in old pixels: longer than the window is wide. */
@@ -52,6 +53,7 @@ export type Country = {
   isSnowy: boolean
 }
 
+/** The country's colors and what grows in it, for the season and whether it's snowing. */
 export const countryIn = (season: Season, isSnowing: boolean): Country => {
   const snowy = season === 'winter' || isSnowing
   const base: Record<Season, Country> = {

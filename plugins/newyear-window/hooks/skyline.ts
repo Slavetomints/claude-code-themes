@@ -15,6 +15,7 @@ import type { Fall, Season } from './shared/season'
 import { makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
 import type { SkyWeather } from './shared/weather-fx'
 
+/** Which picture: the view above the prompt or the welcome card. */
 export type Kind = 'view' | 'card'
 
 /**
@@ -47,6 +48,7 @@ export const resolveStage = (option: unknown, d: Date): Stage => {
 
 type Win = { x: number; y: number; w: number; h: number; color: number; seed: number }
 
+/** New Year's state: the city at night, the countdown and the fireworks. */
 export type Scene = {
   kind: Kind
   columns: number
@@ -91,8 +93,10 @@ const hash = (x: number, y: number) => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
+/** The card's title, the clock the countdown follows, and a stage to pin. */
 export type SceneOptions = { title?: string; now?: () => number; scene?: unknown }
 
+/** The New Year skyline at a size, for the season and conditions, at the night's stage by the clock or the one pinned. */
 export const makeScene = (kind: Kind, columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'night' }, opts: SceneOptions = {}, S = SCALE): Scene => {
   const w = columns * S
   const h = rows * 2 * S
@@ -349,6 +353,7 @@ const build = (r: Scene) => {
   r.fall = makeFall(season, cond, 0, 0, w, street, S, r.isNightScene, frand)
 }
 
+/** Moves the scene on a frame: the countdown, the fireworks after midnight, and the weather. */
 export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   r.tick++
   // Every few seconds, has the night moved on?
@@ -380,6 +385,7 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
 /** The width in dots of `text` drawn at dot size `f`. */
 const textWidth = (text: string, f: number) => text.toUpperCase().split('').reduce((s, ch) => s + glyph(ch)[0]!.length * f, 0) + Math.max(0, text.length - 1) * f
 
+/** Paints the skyline's pixels for this frame over its base layer. */
 export const paintScene = (r: Scene): Uint32Array => {
   const { w, h } = r
   const px = r.base.slice()
@@ -493,4 +499,5 @@ const drawCount = (r: Scene, px: Uint32Array, text: string, cx: number, topY: nu
   }
 }
 
+/** The skyline's pixels as the terminal's cells. */
 export const sceneCells = (r: Scene, px: Uint32Array) => toCellsFine(r.columns, r.rows, px)
