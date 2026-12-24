@@ -2,6 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { makeRoom, paintRoom, resolveStage, stageAt, stepRoom } from '../hooks/room'
 import { CLEAR, PRESETS } from '../hooks/shared/conditions'
+import { rng } from '../hooks/shared/pixels'
 import { sharedOption, takingOver } from '../hooks/shared/theme'
 
 const at = (s: string) => new Date(s)
@@ -49,4 +50,26 @@ test('it keeps its own greeting instead of a title set on another theme', async 
   expect(sharedOption(s, 'christmas-window', 'weatherLocation')).toBe('Bozeman, Montana')
   const own = { pluginConfigs: { ...s.pluginConfigs, 'christmas-window@slavetomints-themes': { options: { title: 'HO HO HO' } } } }
   expect(sharedOption(own, 'christmas-window', 'title', true)).toBe('HO HO HO')
+})
+
+// Heavy snow used to fill the small window with white noise (#97); it should read as more
+// snow than a light fall, without blanking the glass.
+test('heavy snow falls thicker past the window without whiting it out', async () => {
+  const white = (name: string) => {
+    const r = makeRoom('view', 120, 12, 'winter', { ...CLEAR, ...PRESETS[name], phase: 'night' }, { scene: 'eve' })
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepRoom(r, rand)
+    const px = paintRoom(r)
+    let glass = 0
+    let n = 0
+    for (let i = 0; i < px.length; i++) {
+      if (!r.glass[i]) continue
+      glass++
+      const c = px[i]!
+      if (((c >> 16) & 0xff) > 200 && ((c >> 8) & 0xff) > 200 && (c & 0xff) > 200) n++
+    }
+    return n / glass
+  }
+  expect(white('heavy-snow') > white('snow')).toBe(true)
+  expect(white('heavy-snow') < 0.08).toBe(true)
 })
