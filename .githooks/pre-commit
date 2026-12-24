@@ -14,7 +14,11 @@ staged() { git diff --cached --name-only --diff-filter=ACMR -- "$@"; }
 
 # A change to shared/ must reach every plugin's copy, and a copy must never be edited.
 if [ -n "$(staged shared/ 'plugins/*/hooks/shared/')" ]; then
-  if ! tools/sync-shared.sh --check >/dev/null; then
+  # The check reads the working tree, so the copies have to be staged as they are there.
+  if [ -n "$(git diff --name-only -- shared/ 'plugins/*/hooks/shared/')" ]; then
+    echo "pre-commit: shared/ or a plugin's hooks/shared/ has unstaged changes. Stage them (or stash them) so what's checked is what's committed." >&2
+    status=1
+  elif ! tools/sync-shared.sh --check >/dev/null; then
     echo "pre-commit: plugins' hooks/shared/ don't match shared/. Run tools/sync-shared.sh and stage the copies." >&2
     status=1
   fi
@@ -22,7 +26,7 @@ fi
 
 mapfile -t code < <(staged '*.ts' '*.tsx' '*.js' '*.mjs' | grep -vE '(^plugins/[^/]+/hooks/(shared/|stars\.ts|land\.ts))|-engine\.js$')
 if [ "${#code[@]}" -gt 0 ] && [ -x "$bin/eslint" ]; then
-  "$bin/eslint" --max-warnings 0 "${code[@]}" || status=1
+  "$bin/eslint" --max-warnings 0 --no-warn-ignored "${code[@]}" || status=1
 fi
 
 mapfile -t docs < <(staged '*.md')
@@ -32,7 +36,7 @@ fi
 
 mapfile -t all < <(staged)
 if [ "${#all[@]}" -gt 0 ] && command -v typos >/dev/null 2>&1; then
-  typos "${all[@]}" || status=1
+  typos --force-exclude "${all[@]}" || status=1
 fi
 
 if [ "$status" -ne 0 ]; then
