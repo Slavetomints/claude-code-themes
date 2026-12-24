@@ -400,10 +400,12 @@ What does leave your machine, host by host:
 | `api.weather.gov` | all, with a location set; the city always | the place's coordinates (the city's own, for the city), then the nearest station's id | the station lookup once per location (remembered across sessions), then the station's latest observation every 15 minutes |
 | `api.open-meteo.com` | all, with a location set; the city always | the place's coordinates | every 15 minutes outside the US, and in the US when the station didn't report a temperature |
 | `api.wheretheiss.at` | Space Station | nothing but the request | every minute, **with or without a location** |
+| `api.open-meteo.com` | Space Station | the coordinates of the point under the ISS (never yours) | every 5 minutes, **with or without a location** |
 | `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
 
-- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas, New Year, the Lighthouse and the Garden send nothing at all. The Space Station and the city still do: the station asks where the ISS is, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
+- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas, New Year, the Lighthouse and the Garden send nothing at all. The Space Station and the city still do: the station asks where the ISS is and the weather under it, and the city asks the weather services about its own city (Chicago's coordinates, never yours). A location set on one theme applies to every installed theme except the city.
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
+- The site's Space Station playground asks `api.wheretheiss.at` and `api.open-meteo.com` the same from your browser while its weather is set to Live; no other page on the site makes a third-party request.
 - Requests to the National Weather Service, wheretheiss.at and NOAA carry a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). Nothing about you is in any request beyond the place you chose.
 
 Shipped since this list started: the **Lighthouse**, the **Japanese garden**, and ten more cities for the city theme (New York, London, Tokyo, Paris, Toronto, Hong Kong, Los Angeles, Seattle, San Francisco and Sydney).

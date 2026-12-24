@@ -251,20 +251,34 @@ TS
   space-window)
     cat > "$entry" <<'TS'
 import { makeCupola, stepCupola, paintCupola, cupolaCells } from './cupola'
+import { belowUrl, ISS_URL, setBelow, takeBelow, takeIss } from './orbit'
 import { CLEAR, PRESETS } from './shared/conditions'
 import { rng } from './shared/pixels'
 const COLS = 120, ROWS = 13
 const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
-const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+// Live: the real weather under the station right now; or pick a weather to preview under it.
+const weather = [{ v: 'live', label: 'Live, under the ISS' }, ...Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))]
+// The real ISS from wheretheiss.at, and while Live is picked the weather under it from
+// Open-Meteo, both from the visitor's browser, every five minutes.
+let isLive = false
+let timer: ReturnType<typeof setInterval> | undefined
+const pull = async () => {
+  try { const r = await fetch(ISS_URL); if (r.ok) takeIss(await r.text()) } catch { /* offline: the orbit model carries on */ }
+  if (!isLive) return
+  try { const r = await fetch(belowUrl()); if (r.ok && isLive) takeBelow(await r.text()) } catch { /* offline: the Earth shows without it */ }
+}
 ;(globalThis as Record<string, unknown>).ThemeEngine = {
   name: 'Space Station', columns: COLS, rows: ROWS,
   controls: [
     { key: 'weather', label: 'Weather below', values: weather },
   ],
-  defaults: { weather: 'partly' },
+  defaults: { weather: 'live' },
   make(state: Record<string, string>) {
-    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}) }
-    const c = makeCupola(COLS, ROWS, cond)
+    isLive = state.weather === 'live' || !PRESETS[state.weather]
+    setBelow(isLive ? undefined : { ...CLEAR, ...PRESETS[state.weather] })
+    void pull()
+    if (timer === undefined) timer = setInterval(() => void pull(), 5 * 60_000)
+    const c = makeCupola(COLS, ROWS, { ...CLEAR, phase: 'day' })
     const rand = rng(7)
     for (let i = 0; i < 60; i++) stepCupola(c, rand)
     return { columns: COLS, rows: ROWS, step: () => stepCupola(c, rand), cells: () => cupolaCells(c, paintCupola(c)) }

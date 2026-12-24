@@ -6,7 +6,7 @@
 // Also the welcome card: the station itself against the Earth, with the title in space.
 
 import { cloudAt, earthAt } from './earth'
-import { distance, station, travel } from './orbit'
+import { distance, station, travel, weatherBelow } from './orbit'
 import type { Conditions } from './shared/conditions'
 import { sunAt } from './shared/conditions'
 import { glyph } from './shared/font'
@@ -32,6 +32,10 @@ export type Cupola = {
   w: number
   h: number
   cond: Conditions
+  /** The weather on the ground in view: the live weather under the station, or yours. */
+  wx: Conditions
+  /** A weather picked to preview: shown under the station, in place of the live weather. */
+  isPreview: boolean
   where: Where | undefined
   /** The window's frame and the panel; 1 where they are. */
   solid: Uint8Array
@@ -60,7 +64,13 @@ const hash = (n: number) => {
   return ((x ^ (x >>> 13)) >>> 0) / 4294967296
 }
 
-export const makeCupola = (columns: number, rows: number, cond: Conditions, where?: Where, opts: { title?: string; now?: () => number; S?: number } = {}): Cupola => {
+export const makeCupola = (
+  columns: number,
+  rows: number,
+  cond: Conditions,
+  where?: Where,
+  opts: { title?: string; now?: () => number; S?: number; isPreview?: boolean } = {},
+): Cupola => {
   const S = opts.S ?? SCALE
   const w = columns * S
   const h = rows * 2 * S
@@ -146,6 +156,8 @@ export const makeCupola = (columns: number, rows: number, cond: Conditions, wher
     w,
     h,
     cond,
+    wx: cond,
+    isPreview: opts.isPreview === true,
     where,
     solid,
     frame,
@@ -171,10 +183,16 @@ const drawEarth = (c: Cupola) => {
   const iss = station(ms)
   const at = (x: number, y: number) => y * w + x
   const sunHere = sunAt(iss.lat, iss.lon, ms).elevation
-  // Your weather, when the station is near enough for the ground in view to be yours.
-  const isNearYou = c.where !== undefined && distance(iss, c.where) < HORIZON_KM + NEAR_KM
-  const yourCover = c.cond.cloud === 'overcast' || c.cond.precip !== 'none' ? 0.9 : c.cond.cloud === 'partly' ? 0.5 : 0.12
-  const isSnowing = c.cond.precip === 'snow' || c.cond.precip === 'mix'
+  // The weather on the ground below: the live weather under the station, wherever it is;
+  // until that has come in, yours, when the station is near enough for the ground to be yours.
+  // A weather picked to preview shows under the station at once.
+  const below = c.isPreview ? undefined : weatherBelow()
+  const wx: Conditions = below ? { ...c.cond, ...below } : c.cond
+  const spot = below || c.isPreview ? iss : c.where
+  c.wx = wx
+  const isNearYou = spot !== undefined && distance(iss, spot) < HORIZON_KM + NEAR_KM
+  const yourCover = wx.cloud === 'overcast' || wx.precip !== 'none' ? 0.9 : wx.cloud === 'partly' ? 0.5 : 0.12
+  const isSnowing = wx.precip === 'snow' || wx.precip === 'mix'
   c.storms = []
 
   for (let x = 0; x < w; x++) {
@@ -199,12 +217,12 @@ const drawEarth = (c: Cupola) => {
       const along = HORIZON_KM * (1 - t) ** 1.7
       const across = u * (600 + along * 0.85)
       const p = travel(travel(iss, iss.heading, along), iss.heading + 90, across)
-      const near = isNearYou && c.where ? distance(p, c.where) < NEAR_KM : false
+      const near = isNearYou && spot ? distance(p, spot) < NEAR_KM : false
       const s = earthAt(p.lat, p.lon, ms, month, near ? yourCover : undefined, near && isSnowing, t)
       // Haze thickens toward the horizon.
       const haze = (1 - t) ** 4 * 0.7
       c.earth[i] = mix(s.color, s.light > 0.3 ? 0x8ab8f0 : 0x0a1020, haze)
-      if (s.light < 0.25 && s.cloud > 0.75 && (near ? c.cond.lightning !== 'none' : Math.abs(p.lat) < 25)) c.storms.push(i)
+      if (s.light < 0.25 && s.cloud > 0.75 && (near ? wx.lightning !== 'none' : Math.abs(p.lat) < 25)) c.storms.push(i)
     }
   }
 }
@@ -213,10 +231,10 @@ const drawEarth = (c: Cupola) => {
 export const stepCupola = (c: Cupola, rand: () => number = Math.random) => {
   c.tick++
   if (c.tick % EARTH_EVERY === 0) drawEarth(c)
-  // Lightning: in your storms when you're below, in the tropics' storms at night.
+  // Lightning: in the storms below the station, and the tropics' storms at night.
   for (const f of c.flashes) f.age++
   c.flashes = c.flashes.filter(f => f.age < 3)
-  if (c.storms.length && rand() < (c.cond.lightning !== 'none' ? 0.12 : 0.03)) c.flashes.push({ i: c.storms[Math.floor(rand() * c.storms.length)]!, age: 0 })
+  if (c.storms.length && rand() < (c.wx.lightning !== 'none' ? 0.12 : 0.03)) c.flashes.push({ i: c.storms[Math.floor(rand() * c.storms.length)]!, age: 0 })
   const p = c.pen
   p.x += p.vx
   p.y += p.vy

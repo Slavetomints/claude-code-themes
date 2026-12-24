@@ -21,9 +21,11 @@ Because the real station circles the Earth every ninety minutes, you get a
 **lightning** flicker on the dark Earth below, and **aurora** glows as bright as
 tonight's real K index.
 
-### Your own weather, from orbit
+### The real weather, from orbit
 
-When the station's track passes over your location, the **weather below is your
-weather**, drawn into the scene far underneath. The welcome card shows the ISS
-itself. Nothing here is faked: the position, the lighting and the aurora all come
-from live data.
+The **weather below is the live weather under the station**, wherever it is:
+the clouds, rain, snow and storms on the ground beneath it right now. The welcome
+card shows the ISS itself. Nothing here is faked: the position, the weather, the
+lighting and the aurora all come from live data. (The playground below does the
+same from your browser while its weather is set to Live, asking `api.wheretheiss.at`
+where the station is and `api.open-meteo.com` for the weather under it.)

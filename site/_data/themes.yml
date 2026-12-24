@@ -201,7 +201,7 @@
   points:
     - Follows the real International Space Station, with a sunrise or sunset every 45 minutes
     - City lights and lightning on the night side, aurora as bright as tonight's K index
-    - Your own weather below when the station passes over you; the ISS itself on the welcome card
+    - The live weather on the ground under the station, wherever it is; the ISS itself on the welcome card
 
 - name: Halcyon
   plugin: neon-window
