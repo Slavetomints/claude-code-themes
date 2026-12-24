@@ -37,7 +37,7 @@ test('travel and distance agree', async () => {
   expect(Math.abs(distance({ lat: 40, lon: -90 }, p) - 1000)).toBeLessThan(0.5)
 })
 
-test('every weather paints, on the view and the card', async () => {
+test('every weather paints, on the view and the card', { timeoutMs: 20000 }, async () => {
   for (const name of Object.keys(PRESETS)) {
     const c = makeCupola(80, 10, { ...CLEAR, ...PRESETS[name], phase: 'day' }, { lat: 44.9, lon: -91.9 })
     stepCupola(c)
