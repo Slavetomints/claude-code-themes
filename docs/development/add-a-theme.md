@@ -22,7 +22,7 @@ A theme is a bigger job than [adding a city](add-a-city.md). Build it in `plugin
 - Add the theme to `tools/site-heroes.ts` (showcase, rotating hero, icon) and run `tools/site-heroes.sh`.
 - **Website**: a `site/_data/themes.yml` entry, a `site/_themes/<theme>.md` page with its gallery, the preview images copied into `site/assets/img/`, and removal from `site/_data/coming.yml` and the README roadmap if it was listed. Build the site and run htmlproofer.
 - **A live playground**: add the theme's entry to `tools/build-theme-engine.sh` (map its scene's make/step/paint/cells into a `window.ThemeEngine` with the controls that fit it), run `tools/build-theme-engine.sh <theme>` to build `site/assets/js/<theme>-engine.js`, and set `playground: true` in the `site/_themes/<theme>.md` page so the explorer appears.
-- **Docs**: `docs/<theme>.md`, and the plugin's own `README.md` (80+ words of prose, install lines, the `/theme` step, a preview by absolute URL, and a **Network** line naming every host). Running `tools/sync-site-docs.sh` renders the doc on the site.
+- **Docs**: `docs/<theme>.md`, and the plugin's own `README.md` (80+ words of prose, install lines, the `/theme` step, a preview by absolute URL, a **Network** line naming every host, and a **What it runs, reads, writes and sends** section copied from another theme's README and fitted to this one's hosts, files and feeds). Running `tools/sync-site-docs.sh` renders the doc on the site.
 - Update the root [README](../../README.md): the gallery, the install table, the install-them-all loops, and the Privacy table if the theme makes new requests.
 
 ## Version and changelog
