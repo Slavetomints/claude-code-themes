@@ -13,7 +13,8 @@ cd "$root" || exit 2
 [ -x node_modules/.bin/claude ] || { echo "No node_modules: run npm ci first." >&2; exit 2; }
 bin="$root/node_modules/.bin"
 log="$(mktemp)"
-trap 'rm -f "$log"' EXIT
+tmp="$(mktemp -d)"
+trap 'rm -rf "$log" "$tmp"' EXIT
 
 passed=() failed=() skipped=()
 
@@ -38,7 +39,7 @@ have() { "$1" --version >/dev/null 2>&1; }
 shellcheck=""
 if have shellcheck; then shellcheck="$(command -v shellcheck)"
 elif have pipx; then
-  shellcheck="$(mktemp -d)/shellcheck"
+  shellcheck="$tmp/shellcheck"
   printf '#!/bin/sh\nexec pipx run --spec shellcheck-py==0.11.0.1 shellcheck "$@"\n' > "$shellcheck"
   chmod +x "$shellcheck"
 fi
