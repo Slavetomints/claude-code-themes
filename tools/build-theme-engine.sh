@@ -166,6 +166,8 @@ TS
   wrigleyville-window)
     cat > "$entry" <<'TS'
 import { makeBox, stepBox, paintBox, boxCells } from './box'
+import { makeMarquee, stepMarquee, paintMarquee, marqueeCells } from './marquee'
+import { specFor } from './spec'
 import { CLEAR, PRESETS } from './shared/conditions'
 import { rng } from './shared/pixels'
 const COLS = 120, ROWS = 12
@@ -191,6 +193,18 @@ const MONTH: Record<string, string> = { spring: '2026-05-14', summer: '2026-07-1
     const rand = rng(7)
     for (let i = 0; i < 20; i++) stepBox(b, rand)
     return { columns: COLS, rows: ROWS, step: () => stepBox(b, rand), cells: () => boxCells(b, paintBox(b)) }
+  },
+  // The marquee at Clark and Addison, on the same month as the view; its size and title
+  // are the spec's.
+  card(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time }
+    const now = Date.parse(`${MONTH[state.season] || MONTH.summer}T20:00:00Z`)
+    const spec = specFor({})
+    const columns = 130, rows = spec.card.rows(columns)
+    const m = makeMarquee(columns, rows, state.season, cond, { title: spec.defaultTitle, now: () => now })
+    const rand = rng(7)
+    for (let i = 0; i < 20; i++) stepMarquee(m, rand)
+    return { columns, rows, step: () => stepMarquee(m, rand), cells: () => marqueeCells(m, paintMarquee(m)) }
   },
 }
 TS
@@ -300,7 +314,7 @@ const pull = async () => {
   try { const r = await fetch(belowUrl()); if (r.ok && isLive) takeBelow(await r.text()) } catch { /* offline: the Earth shows without it */ }
 }
 ;(globalThis as Record<string, unknown>).ThemeEngine = {
-  name: 'Space Station', columns: COLS, rows: ROWS,
+  name: 'Space Station', columns: COLS, rows: ROWS, cardPhase: 'day',
   controls: [
     { key: 'weather', label: 'Weather below', values: weather },
   ],
@@ -321,6 +335,29 @@ TS
   *)
     echo "no web entry defined for $plugin yet" >&2; exit 2 ;;
 esac
+
+# Every playground also draws the welcome card, from the theme's own spec (the card the
+# terminal shows), on the same controls. An entry that sets ThemeEngine.card keeps its own.
+cat >> "$entry" <<'TS'
+import { specFor as cardSpecFor } from './spec'
+import { CLEAR as CARD_CLEAR, PRESETS as CARD_PRESETS } from './shared/conditions'
+import type { Phase } from './shared/conditions'
+import type { Season } from './shared/season'
+{
+  const engine = (globalThis as Record<string, unknown>).ThemeEngine as Record<string, unknown>
+  const CARD_COLS = 130
+  if (!engine.card) {
+    engine.card = (state: Record<string, string>) => {
+      const spec = cardSpecFor({ scene: state.stage })
+      const cond = { ...CARD_CLEAR, ...(CARD_PRESETS[state.weather] || {}), phase: (state.time || engine.cardPhase || 'night') as Phase }
+      const rows = spec.card.rows(CARD_COLS)
+      const d = spec.card.make(CARD_COLS, rows, spec.defaultTitle, (state.season || engine.cardSeason || 'winter') as Season, cond)
+      for (let i = 0; i < 60; i++) d.step()
+      return d
+    }
+  }
+}
+TS
 
 npx --yes esbuild@0.25.0 "$entry" \
   --bundle --format=iife --minify --target=es2020 \
