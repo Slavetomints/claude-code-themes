@@ -38,3 +38,52 @@ cd site && bundle exec jekyll serve           # the promo site at http://localho
 ```
 
 When you are ready to open a pull request, see [commits and pull requests](commits-and-prs.md).
+
+## Troubleshooting
+
+### A theme doesn't load
+
+**Symptom:** after an edit, nothing draws above the prompt, or Claude Code reports that a plugin's hooks module failed to load.
+
+**Cause:** the module threw while loading: a syntax error, an import that doesn't resolve (a renamed export, a file that moved), or a `required` option left unset.
+
+**Fix:** run `claude plugin validate --strict plugins/<theme>`, which type-checks the module and names the line. Then `/reload-plugins`. To see what the module logged, start Claude Code with `claude --debug-file /tmp/claude-debug.log` and search the file for the plugin's name.
+
+### Your installed themes broke when you switched branches
+
+**Symptom:** you checked out a branch and every theme you use stopped drawing, or a half-finished one took over.
+
+**Cause:** if you installed the themes from your clone (`claude plugin marketplace add ./claude-code-themes`), Claude Code loads them from the folder you are editing. Whatever branch is checked out there is what your terminal runs.
+
+**Fix:** keep that folder on `main`, and do risky or multi-step work in a git worktree beside it:
+
+```sh
+git worktree add ../claude-code-themes-wip -b fix/my-change
+cd ../claude-code-themes-wip
+# work, commit, push; then, once it's merged:
+cd ../claude-code-themes && git worktree remove ../claude-code-themes-wip
+```
+
+### `tools/sync-shared.sh --check` fails
+
+**Symptom:** CI's `test` job, or the check locally, says `out of date: plugins/<theme>/hooks/shared`.
+
+**Cause:** a file in a plugin's `hooks/shared/` was edited, or `shared/` was edited without syncing. The plugin copies are generated from `shared/` at the repo root.
+
+**Fix:** make the change in `shared/` at the root (move it there if you edited a copy), then run `tools/sync-shared.sh` and commit every copy it rewrites.
+
+### The preview tools fail with ImageMagick
+
+**Symptom:** `tools/preview.sh` or `tools/site-heroes.sh` fails with `magick: command not found`, or `convert` complains about its options.
+
+**Cause:** the tools need ImageMagick 7, whose command is `magick`. ImageMagick 6 (still the default on some Linux distributions) only has `convert`.
+
+**Fix:** install ImageMagick 7 and check `magick --version` prints `Version: ImageMagick 7`. On macOS, `brew install imagemagick`; on Linux, your distribution's `imagemagick` package if it is version 7, or the AppImage from imagemagick.org.
+
+### `npx claude` says the native binary isn't installed
+
+**Symptom:** after `npm ci`, `npx --no-install claude --version` fails with `claude native binary not installed`.
+
+**Cause:** npm 11 and later run a package's install script only when `allowScripts` in `package.json` approves that exact version. Claude Code fetches its binary in its install script, so if the approval names another version, npm skips it.
+
+**Fix:** on `main` the approval matches the pinned version (`tools/check-versions.sh` checks it). If you bumped Claude Code yourself, run `npm install-scripts approve @anthropic-ai/claude-code`, commit the `package.json` change, and run `npm ci` again.
