@@ -69,6 +69,8 @@ type State = {
   isCelsius: boolean
   isAnimating: boolean
   isInfoTicking: boolean
+  /** Whether the live feeds' timers are running; they start once per load, not per conversation. */
+  isLive: boolean
   shownMinute: string
   isStill: boolean
   isBandHidden: boolean
@@ -211,6 +213,8 @@ async function wearSeason($: EngineInterface, home: string | undefined, spec: Th
 
 // Fetches each live source now, then on its own clock.
 async function startLive($: EngineInterface, st: State) {
+  if (st.isLive) return
+  st.isLive = true
   for (const source of st.spec.live ?? []) {
     await pull($, source)
     $.clock.every(source.everyMs, () => pull($, source))
@@ -386,6 +390,7 @@ export const register: Register = (on, options) => {
     isCelsius: options.temperatureUnit === 'C',
     isAnimating: false,
     isInfoTicking: false,
+    isLive: false,
     shownMinute: '',
     isStill: false,
     isBandHidden: false,
