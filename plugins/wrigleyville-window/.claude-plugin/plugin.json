@@ -1,0 +1,115 @@
+{
+  "name": "wrigleyville-window",
+  "version": "1.4.0",
+  "displayName": "Wrigleyville",
+  "description": "A box at Wrigley Field above your Claude Code prompt in the terminal: the ivy on the outfield wall turning with the seasons, the old scoreboard, the bleachers and the rooftops, a game on all season with the lights on at night, and the red marquee on the welcome card, in Chicago's own weather",
+  "author": {
+    "name": "Slavetomints"
+  },
+  "homepage": "https://claude-themes.slavetomints.com/#wrigleyville-window",
+  "repository": "https://github.com/Slavetomints/claude-code-themes",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "baseball",
+    "chicago",
+    "ballpark",
+    "weather",
+    "pixel-art",
+    "terminal"
+  ],
+  "userConfig": {
+    "clock": {
+      "type": "string",
+      "title": "Clock",
+      "description": "place shows Chicago's local time on the welcome card (it says \"local time\") and Wrigleyville's own sun in the sky. mine shows your clock instead, and the park's sky keeps your hours.",
+      "options": [
+        "place",
+        "mine"
+      ],
+      "default": "place"
+    },
+    "temperatureUnit": {
+      "type": "string",
+      "title": "Temperature unit",
+      "description": "F or C. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
+      "options": [
+        "F",
+        "C"
+      ],
+      "default": "F"
+    },
+    "season": {
+      "type": "string",
+      "title": "Season",
+      "description": "auto follows the calendar (Dec to Feb winter, Mar to May spring, Jun to Aug summer, Sep to Nov autumn). Pick a season to pin the view and its color theme to it.",
+      "options": [
+        "auto",
+        "winter",
+        "spring",
+        "summer",
+        "autumn"
+      ],
+      "default": "auto"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Shown in lights on the marquee's message board on the welcome card. A to Z, digits, spaces and hyphens. Empty shows WRIGLEYVILLE. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
+      "default": ""
+    },
+    "weather": {
+      "type": "string",
+      "title": "Weather",
+      "description": "auto shows the weather the National Weather Service last reported at Wrigley Field. Pick one to preview it.",
+      "options": [
+        "auto",
+        "clear",
+        "partly",
+        "overcast",
+        "drizzle",
+        "rain",
+        "heavy-rain",
+        "freezing-rain",
+        "sleet",
+        "hail",
+        "snow",
+        "heavy-snow",
+        "blizzard",
+        "blowing-snow",
+        "mix",
+        "thunderstorm",
+        "distant-storm",
+        "fog",
+        "mist",
+        "haze",
+        "smoke",
+        "dust",
+        "ash",
+        "windy",
+        "tornado"
+      ],
+      "default": "auto"
+    },
+    "timeOfDay": {
+      "type": "string",
+      "title": "Time of day",
+      "description": "auto follows the sun over Wrigleyville (on your hours, with clock set to mine). Pick one to preview it.",
+      "options": [
+        "auto",
+        "night",
+        "dawn",
+        "day",
+        "dusk"
+      ],
+      "default": "auto"
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.weather.gov",
+      "api.open-meteo.com"
+    ]
+  }
+}

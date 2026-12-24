@@ -50,3 +50,6 @@ rm -rf "$build"
 copy garden-window
 node "$here/garden.ts"
 rm -rf "$build"
+copy wrigleyville-window
+node "$here/wrigleyville.ts"
+rm -rf "$build"

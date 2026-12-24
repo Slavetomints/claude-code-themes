@@ -22,6 +22,7 @@ import { makeRoom, paintRoom, roomCells, stepRoom } from './.heroes/christmas-wi
 import { makeScene, paintScene, sceneCells, stepScene } from './.heroes/newyear-window/skyline.ts'
 import { makeScene as makeLighthouse, paintScene as paintLighthouse, sceneCells as lighthouseCells, stepScene as stepLighthouse } from './.heroes/lighthouse-window/lighthouse.ts'
 import { makeScene as makeGarden, paintScene as paintGarden, sceneCells as gardenCells, stepScene as stepGarden } from './.heroes/garden-window/garden.ts'
+import { makeMarquee, marqueeCells, paintMarquee, stepMarquee } from './.heroes/wrigleyville-window/marquee.ts'
 
 const OUT = join(import.meta.dirname, '..', 'site', 'assets', 'img')
 const SHOWCASE = join(import.meta.dirname, '..', 'assets', 'showcase')
@@ -139,13 +140,20 @@ const garden = makeGarden('card', COLS, ROWS, 'spring', { ...CLEAR, phase: 'day'
 for (let i = 0; i < 40; i++) stepGarden(garden, rand)
 save('garden-window', () => gardenCells(garden, paintGarden(garden)), () => stepGarden(garden, rand))
 
+// Wrigleyville: the marquee at Clark and Addison on a summer game day.
+const gameDay = () => Date.parse('2026-07-14T20:00:00Z')
+const wrigley = makeMarquee(COLS, ROWS, 'summer', { ...CLEAR, phase: 'day' }, { title: 'WRIGLEYVILLE', now: gameDay })
+for (let i = 0; i < 20; i++) stepMarquee(wrigley, rand)
+save('wrigleyville-window', () => marqueeCells(wrigley, paintMarquee(wrigley)), () => stepMarquee(wrigley, rand))
+
 // Each plugin's icon: a focused crop of its welcome card, so one thing you'd recognize fills
 // the square instead of the whole wide scene squeezed in. Each card is drawn wide (four
 // columns a row), at a height chosen so its subject fits a 256-pixel square; that square,
 // centered on the subject (as shares of the width and height), is doubled pixel for pixel
 // into plugins/<plugin>/.claude-plugin/icon.png at 512 by 512.
 const ICON_CROP = 256
-type IconSpec = { rows: number; x: number; y: number; cells: (cols: number, rows: number) => string }
+// A spec may set its own `cols` (a narrower card) and `crop` (a bigger square, scaled less).
+type IconSpec = { rows: number; cols?: number; crop?: number; x: number; y: number; cells: (cols: number, rows: number) => string }
 const ICONS: Record<string, IconSpec> = {
   // The cabin in the snow, its windows lit.
   'cabin-window': { rows: 30, x: 0.25, y: 0.6, cells: (c, r) => { const k = makeCard(c, r, '', 3, 'winter', { ...CLEAR, ...PRESETS['snow'], phase: 'night' }); const g = rng(11); for (let i = 0; i < 60; i++) stepCard(k, g); return cardCells(k, paintCard(k)) } },
@@ -165,19 +173,23 @@ const ICONS: Record<string, IconSpec> = {
   'newyear-window': { rows: 22, x: 0.3, y: 0.36, cells: (c, r) => { const k = makeScene('card', c, r, 'winter', { ...CLEAR, phase: 'night' }, { title: '', now: () => midnight, scene: 'midnight' }); const g = rng(11); for (let i = 0; i < 160; i++) stepScene(k, g); return sceneCells(k, paintScene(k)) } },
   // The banded tower, its beam out over the sea.
   'lighthouse-window': { rows: 22, x: 0.72, y: 0.42, cells: (c, r) => { const k = makeLighthouse('card', c, r, 'summer', { ...CLEAR, phase: 'night' }, { title: '' }); const g = rng(11); for (let i = 0; i < 55; i++) stepLighthouse(k, g); return lighthouseCells(k, paintLighthouse(k)) } },
+  // The marquee's red crown: WRIGLEY FIELD, HOME OF CHICAGO CUBS.
+  'wrigleyville-window': { rows: 40, cols: 140, crop: 640, x: 0.5, y: 0.5, cells: (c, r) => { const k = makeMarquee(c, r, 'summer', { ...CLEAR, phase: 'day' }, { title: 'WRIGLEYVILLE', now: gameDay }); const g = rng(11); for (let i = 0; i < 20; i++) stepMarquee(k, g); return marqueeCells(k, paintMarquee(k)) } },
   // The cherry tree in blossom over the bridge.
   'garden-window': { rows: 20, x: 0.25, y: 0.32, cells: (c, r) => { const k = makeGarden('card', c, r, 'spring', { ...CLEAR, phase: 'day' }, { title: '' }); const g = rng(11); for (let i = 0; i < 40; i++) stepGarden(k, g); return gardenCells(k, paintGarden(k)) } },
 }
 const iconFor = (name: string, out: string) => {
   const spec = ICONS[name]!
-  const cols = spec.rows * 4
+  const cols = spec.cols ?? spec.rows * 4
+  const crop = spec.crop ?? ICON_CROP
   const ppm = join(TMP, `icon-${name}.ppm`)
   writePpm(spec.cells(cols, spec.rows), ppm, cols, spec.rows)
   const W = cols * CW
   const H = spec.rows * CH
-  const x = Math.max(0, Math.min(W - ICON_CROP, Math.round(spec.x * W - ICON_CROP / 2)))
-  const y = Math.max(0, Math.min(H - ICON_CROP, Math.round(spec.y * H - ICON_CROP / 2)))
-  execFileSync('magick', [ppm, '-crop', `${ICON_CROP}x${ICON_CROP}+${x}+${y}`, '+repage', '-filter', 'point', '-resize', '512x512', '-depth', '8', out])
+  const x = Math.max(0, Math.min(W - crop, Math.round(spec.x * W - crop / 2)))
+  const y = Math.max(0, Math.min(H - crop, Math.round(spec.y * H - crop / 2)))
+  // Doubled pixel for pixel; a bigger crop is shrunk smoothly instead.
+  execFileSync('magick', [ppm, '-crop', `${crop}x${crop}+${x}+${y}`, '+repage', '-filter', crop > 512 ? 'box' : 'point', '-resize', '512x512', '-depth', '8', out])
 }
 // ICON_OUT=<dir> writes the icons there instead, for trying crops, and stops before the showcase.
 for (const name of Object.keys(ICONS)) iconFor(name, process.env.ICON_OUT ? join(process.env.ICON_OUT, `${name}.png`) : join(import.meta.dirname, '..', 'plugins', name, '.claude-plugin', 'icon.png'))
