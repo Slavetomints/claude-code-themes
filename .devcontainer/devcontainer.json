@@ -1,0 +1,27 @@
+{
+  // A ready-to-work container for GitHub Codespaces or VS Code's Dev Containers: Node (the
+  // version in .nvmrc), Ruby for the site (site/.ruby-version), ImageMagick 7 for the
+  // previews, shellcheck and pipx for the linters, and npm ci run on create. Then
+  // `npm run check` runs every check. CI builds it and runs that (devcontainer.yml).
+  "name": "claude-code-themes",
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/ruby:1": { "version": "3.4.13" }
+  },
+  "postCreateCommand": ".devcontainer/setup.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "editorconfig.editorconfig",
+        "davidanson.vscode-markdownlint",
+        "redhat.vscode-yaml",
+        "charliermarsh.ruff",
+        "tekumara.typos-vscode"
+      ]
+    }
+  },
+  "forwardPorts": [4000],
+  "portsAttributes": { "4000": { "label": "Site (bundle exec jekyll serve)" } }
+}
