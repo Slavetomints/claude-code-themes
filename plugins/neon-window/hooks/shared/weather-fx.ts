@@ -192,7 +192,8 @@ export type Gust = { x: number; y: number; len: number; speed: number; lap?: num
  */
 const restartAt = (g: Gust) => {
   g.lap = (g.lap ?? 0) + 1
-  const h = Math.imul((g.y | 0) * 73856093 ^ (g.len | 0) * 19349663 ^ g.lap * 83492791, 2654435761) >>> 0
+  // Its speed is in the hash too, so two gusts at the same height and length don't move in step.
+  const h = Math.imul((g.y | 0) * 73856093 ^ (g.len | 0) * 19349663 ^ Math.round(g.speed * 1000) * 2654435 ^ g.lap * 83492791, 2654435761) >>> 0
   return g.len * ((h % 1000) / 1000)
 }
 
