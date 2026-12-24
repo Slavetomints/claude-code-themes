@@ -49,7 +49,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 - `release.yml`: on a `v1.2.3` tag, checks versions, publishes the release from CHANGELOG.md, tags each plugin.
 - Dependabot (`.github/dependabot.yml`) updates the actions, the npm tools and the site's gems weekly.
 - The repo requires every action pinned to a full commit SHA (a repository setting), and each workflow is read-only at the top with write permissions only on the job that needs them.
-- CI's npm tools (Claude Code, commitlint) are in the root `package.json`, pinned by `package-lock.json` and installed with `npm ci`. Its `allowScripts` approves Claude Code's install script by exact version, so a Claude Code bump updates that entry too (`npm install-scripts approve @anthropic-ai/claude-code`). The themes have no npm dependencies.
+- CI's npm tools (Claude Code, commitlint) are in the root `package.json`, pinned by `package-lock.json` and installed with `npm ci`. Its `allowScripts` approves Claude Code's install script by exact version, so a Claude Code bump updates that entry too (`npm install-scripts approve @anthropic-ai/claude-code`); `tools/check-versions.sh` fails when they differ. The themes have no npm dependencies.
 
 ## Adding a city
 

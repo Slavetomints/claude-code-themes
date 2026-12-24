@@ -119,7 +119,14 @@ const startSession = async ($: Engine, on: On) => {
       text: e.url.includes('geocoding')
         ? JSON.stringify({ results: [{ name: 'Bozeman', latitude: 45.68, longitude: -111.04, admin1: 'Montana', country_code: 'US' }] })
         : e.url.includes('api.weather.gov/points')
-          ? JSON.stringify({ properties: { observationStations: 'https://api.weather.gov/gridpoints/TFX/100,50/stations' } })
+          ? JSON.stringify({
+              properties: {
+                gridId: 'TFX',
+                gridX: 100,
+                gridY: 50,
+                observationStations: 'https://api.weather.gov/gridpoints/TFX/100,50/stations',
+              },
+            })
           : e.url.endsWith('/stations')
             ? JSON.stringify({ features: [{ properties: { stationIdentifier: 'KBZN' } }] })
             : e.url.includes('/observations/latest')
@@ -132,7 +139,8 @@ const startSession = async ($: Engine, on: On) => {
                     cloudLayers: [{ amount: 'OVC' }],
                   },
                 })
-              : JSON.stringify({ current: { temperature_2m: 12.4, weather_code: 71 } }),
+              : // Open-Meteo, if NWS fell through: other numbers, so the card shows which answered.
+                JSON.stringify({ current: { temperature_2m: 40.2, weather_code: 3 } }),
     },
   }
   })
@@ -217,6 +225,10 @@ test('the info lines: effort, repo, time, weather, cost and limits', { options: 
   expect(await ui.find({ type: 'Text', text: '12°F' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: ' light snow' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: ' in Bozeman' })).toBeDefined()
+  // The weather came from the NWS station nearest Bozeman, by its grid, not from Open-Meteo.
+  expect(fetched).toContain('https://api.weather.gov/gridpoints/TFX/100,50/stations')
+  expect(fetched).toContain('https://api.weather.gov/stations/KBZN/observations/latest')
+  expect(fetched.some(url => url.includes('api.open-meteo.com/v1/forecast'))).toBe(false)
   expect(await ui.find({ type: 'Text', text: '$0.42' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: ' 38%' })).toBeDefined()
   expect((await ui.find({ type: 'Text', text: '███████' }))?.props).toMatchObject({ color: 'error' })
