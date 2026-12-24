@@ -227,8 +227,8 @@ const build = (r: Scene) => {
   const towerBase = rockTop - U(1)
   const towerH = Math.round(h * (isCard ? 0.5 : 0.56))
   const towerTop = towerBase - towerH
-  const baseW = U(isCard ? 7 : 6)
-  const topW = U(isCard ? 4.5 : 4)
+  const baseW = U(isCard ? 9.5 : 8)
+  const topW = U(isCard ? 6 : 5.5)
   for (let y = towerTop; y <= towerBase; y++) {
     const t = (y - towerTop) / towerH
     const hw = (topW + (baseW - topW) * t) / 2
