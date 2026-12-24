@@ -142,20 +142,22 @@ export const makeMarquee = (columns: number, rows: number, season: Season, cond:
   const redDark = 0x9a1418
   const inkC = 0xf6eedc
   const cx = Math.round(w * 0.5)
-  const mw = Math.min(w - U(10), Math.max(Math.round(w * 0.56), U(44)))
-  const x0 = cx - Math.floor(mw / 2)
-  const x1 = x0 + mw
   const pad = Math.max(1, Math.round(u * 0.8))
   const room = awning - U(1) - Math.round(h * 0.04)
-  // The largest letters that fit across and, with everything else, down.
+  // The largest letters that fit down the card (and across it), then a sign just wide enough
+  // for them, as the real one is: about twice as wide as it is tall, not a banner.
+  const widest = (f: number) => Math.max(layout('WRIGLEY FIELD', f, false).width, layout('CHICAGO CUBS', f, false).width)
   let f1 = 1
   for (let f = 4 * S; f >= 1; f--) {
-    const width = Math.max(layout('WRIGLEY FIELD', f, false).width, layout('CHICAGO CUBS', f, false).width)
-    const homeH = f >= 2 ? 7 * (f - 1) : 5
-    if (width <= mw - 4 * pad && 7 * f * 3 + homeH + 7 * pad + U(3) <= room) { f1 = f; break }
+    const homeH = 7 * Math.max(1, f - 1)
+    if (widest(f) + 8 * pad <= w - U(10) && 7 * f * 3 + homeH + 7 * pad + U(3) <= room) { f1 = f; break }
   }
+  const mw = Math.min(w - U(10), widest(f1) + 8 * pad + 2 * f1)
+  const x0 = cx - Math.floor(mw / 2)
+  const x1 = x0 + mw
   const wf = layout('WRIGLEY FIELD', f1, false)
-  const homeOf = f1 >= 2 ? layout('HOME OF', Math.max(1, f1 - 1), false) : layout('HOME OF', 1, true)
+  // HOME OF in the same letters, smaller when there's room: the tiny font turns to mush in cells.
+  const homeOf = layout('HOME OF', Math.max(1, f1 - 1), false)
   const cubs = layout('CHICAGO CUBS', f1, false)
   const arc = Math.max(U(2), f1 * 3)
   const shoulder = Math.round(h * 0.04) + arc
