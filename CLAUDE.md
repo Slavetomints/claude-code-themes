@@ -49,7 +49,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 - `linked-issue.yml`: fails a PR that doesn't link an issue it closes (a `Closes #N` or the sidebar) and comments how to add one; Dependabot and `status: no linked issue` skip it.
 - `lint.yml`: actionlint, shellcheck on `tools/*.sh`, ESLint (`eslint.config.mjs`), typos (`_typos.toml`), markdownlint (`.markdownlint-cli2.jsonc`), yamllint (`.yamllint.yml`), ruff on `tools/*.py` (`ruff.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
-- `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
+- `links.yml`: lychee over the Markdown. `site.yml`: builds, html-proofs and checks every page with axe (`tools/a11y.ts`) on PRs, deploys from main.
 - `check-engine-bundles.yml`: each playground bundle (`site/assets/js/*-engine.js`) matches the engine it's built from.
 - `previews.yml`: renders every theme's previews on PRs that touch them, as a run artifact.
 - `stale.yml`: daily, marks an issue or PR quiet for 60 days `status: stale` with a comment and closes it 14 days later; never `status: accepting prs`, `claimed`, `blocked` or `in progress`, theme ideas, good first issues or help wanted.

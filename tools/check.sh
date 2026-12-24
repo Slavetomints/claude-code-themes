@@ -81,6 +81,7 @@ if [ "${1:-}" = "--site" ]; then
   if have bundle; then
     run "site builds" sh -c 'tools/sync-site-docs.sh && cd site && bundle exec jekyll build -q'
     run "htmlproofer" sh -c 'cd site && bundle exec htmlproofer _site --disable-external --checks Links,Images,Scripts'
+    run "site accessibility (axe)" node tools/a11y.ts site/_site
   else skip "site" "Ruby and Bundler, then cd site && bundle install"; fi
 fi
 

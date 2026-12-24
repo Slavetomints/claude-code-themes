@@ -49,6 +49,6 @@ for plugin in "$root"/plugins/*/; do copy "$(basename "$plugin")" "$here/.heroes
 check site-heroes.ts
 
 # The rest read no theme code.
-check build-site-docs.ts social.ts
+check build-site-docs.ts social.ts a11y.ts
 
 exit "$status"
