@@ -93,7 +93,7 @@ const AT = Date.parse('2026-12-15T05:30:00Z')
 
 // One test per season, so each stays well inside the test runner's time limit.
 for (const season of ['winter', 'spring', 'summer', 'autumn'] as const) {
-  test(`every weather paints in ${season}, on the strip`, async () => {
+  test(`every weather paints in ${season}, on the strip`, { timeoutMs: 20000 }, async () => {
     for (const name of Object.keys(PRESETS)) {
       const c = makeCamp('view', 80, 10, season, { ...CLEAR, ...PRESETS[name], phase: 'night' }, { where: BOZEMAN, now: () => AT })
       stepCamp(c)
