@@ -14,10 +14,27 @@ Ideas you don't want to build yourself are welcome as [issues](https://github.co
 - **Understand how the project is put together**: [how it fits together](docs/development/architecture.md).
 - **Write code that reads like the rest**: the [code standards](docs/development/code-standards.md).
 
+## Finding something to work on
+
+Every open issue carries one `status:` label saying where it stands:
+
+| Label | Means | What to do |
+| --- | --- | --- |
+| `status: accepting prs` | Ready to pick up. | Comment that you're taking it. `good first issue` marks the small, well-defined ones. |
+| `status: claimed` | Someone said they'll take it. | Pick another, or ask in the issue if it's been quiet a while. |
+| `status: in progress` | A pull request is open for it. | Review it, or pick another. |
+| `status: needs triage` | New; a maintainer hasn't sorted it yet. | Wait, or add what you know. Every new issue starts here. |
+| `status: needs reproduction` | A bug nobody has seen happen again yet. | Try it and say what you found. |
+| `status: awaiting response` | Waiting on whoever opened it. | Nothing, unless that's you. |
+| `status: blocked` | Waiting on something else, named in the issue. | Help with the blocker, if you can. |
+
+Issues and pull requests that go quiet for 60 days get a nudge and `status: stale`, and close 14 days later unless something happens; anything accepting PRs, claimed, in progress or blocked is never nudged.
+
 ## The short version
 
 - There should be an [issue before a pull request](docs/development/commits-and-prs.md#issues-come-first); link it with `Closes #123`.
 - Work on a branch named `type/scope/subject`; the PR title is set from it automatically.
+- Before you push, `npm run check` runs every check CI runs ([getting set up](docs/development/getting-set-up.md#running-it-locally)).
 - [Commits and PR titles](docs/development/commits-and-prs.md) follow [Conventional Commits](https://www.conventionalcommits.org).
 - A change to what a theme draws ships **screenshots** in its pull request.
 - How pull requests are reviewed: [review expectations](docs/development/review-expectations.md).

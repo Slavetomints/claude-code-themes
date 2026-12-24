@@ -21,7 +21,7 @@ There is a **tree** with twinkling lights, a **fire** under a mantel hung with
 **stockings**, and a **window** onto your real weather outside. The whole room is
 warm and lit for the night.
 
-### It unfolds on your clock
+## It unfolds on your clock
 
 The night moves by your own local time. Before midnight the **stockings hang empty**;
 at **midnight** the view goes up on the **roof**, Santa in the chimney; and after midnight the
