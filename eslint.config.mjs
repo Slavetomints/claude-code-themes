@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint'
 export default tseslint.config(
   {
     ignores: [
-      // Generated: regenerate these, never lint them (CLAUDE.md lists the commands).
+      // Generated: regenerate these, never lint them (AGENTS.md lists the commands).
       'plugins/*/hooks/stars.ts',
       'plugins/*/hooks/land.ts',
       'site/assets/js/*-engine.js',
