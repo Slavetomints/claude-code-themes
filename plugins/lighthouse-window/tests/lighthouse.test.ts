@@ -38,3 +38,22 @@ test('it takes a title set on another theme of the collection', async () => {
   expect(sharedOption(s, 'lighthouse-window', 'title')).toBe('MINTS')
   expect(sharedOption(s, 'lighthouse-window', 'weatherLocation')).toBe('Bozeman, Montana')
 })
+
+// Whitecaps ride the crests and grow with the wind (#96).
+test('the wind whips up whitecaps on the sea', async () => {
+  const lum = (c: number) => ((c >> 16) & 0xff) * 0.3 + ((c >> 8) & 0xff) * 0.59 + (c & 0xff) * 0.11
+  const foamy = (wind: 'calm' | 'windy') => {
+    const r = makeScene('view', 120, 12, 'summer', { ...CLEAR, wind, phase: 'night' }, {})
+    for (let i = 0; i < 40; i++) stepScene(r, () => 0.5)
+    const px = paintScene(r)
+    let n = 0
+    let sea = 0
+    for (let i = 0; i < px.length; i++) {
+      if (!r.sea[i]) continue
+      sea++
+      if (lum(px[i]!) - lum(r.base[i]!) > 40) n++
+    }
+    return n / sea
+  }
+  expect(foamy('windy') > foamy('calm') * 1.5).toBe(true)
+})
