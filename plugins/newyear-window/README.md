@@ -10,21 +10,20 @@ On New Year's Eve and New Year's Day it takes over from whichever theme is showi
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install newyear-window@slavetomints-themes
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
-```
+```text
 /plugin install newyear-window --marketplace Slavetomints/claude-code-themes
 ```
 
 Set your town once on any theme with `/plugin configure`, so the weather over the city is yours.
 
 **Network:** `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com`, only when you set a weather location. No accounts, keys or tracking.
-
 
 ## What it runs, reads, writes and sends
 

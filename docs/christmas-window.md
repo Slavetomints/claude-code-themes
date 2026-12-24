@@ -25,7 +25,7 @@ A living room on Christmas Eve above the [Claude Code](https://claude.com/claude
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install christmas-window@slavetomints-themes
 /plugin configure christmas-window@slavetomints-themes

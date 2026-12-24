@@ -24,7 +24,7 @@ A box at Wrigley Field above the [Claude Code](https://claude.com/claude-code) p
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install wrigleyville-window@slavetomints-themes
 ```

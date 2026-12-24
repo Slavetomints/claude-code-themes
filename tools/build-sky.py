@@ -50,8 +50,10 @@ for f in load("constellations.lines.json")["features"]:
             flat += [ra(lon), round(lat * 100)]
         lines.append(flat)
 
+
 def chunk(nums, per):
-    return "\n".join("  " + ", ".join(str(n) for n in nums[i:i + per]) + "," for i in range(0, len(nums), per))
+    return "\n".join("  " + ", ".join(str(n) for n in nums[i : i + per]) + "," for i in range(0, len(nums), per))
+
 
 flat = [n for s in stars for n in s[1:]]
 OUT.write_text(

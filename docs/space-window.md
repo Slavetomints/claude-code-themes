@@ -22,7 +22,7 @@ A space station's cupola above the [Claude Code](https://claude.com/claude-code)
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install space-window@slavetomints-themes
 /plugin configure space-window@slavetomints-themes

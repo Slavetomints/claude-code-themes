@@ -1,0 +1,4 @@
+# ruff (lint.yml) for the two Python generators in tools/: its default rules, and the
+# formatter at the width the scripts already use.
+line-length = 120
+target-version = "py311"
