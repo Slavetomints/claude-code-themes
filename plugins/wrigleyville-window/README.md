@@ -25,4 +25,6 @@ There's no location to set: the weather comes from Wrigley Field.
 
 **Network:** `api.weather.gov` and `api.open-meteo.com`, for the weather at Wrigley Field (its coordinates, never yours). No accounts, keys or tracking.
 
+**On your machine:** for the info box it runs `date +%z` (your time zone) and `git status --porcelain=v1 --branch` in the current repository, and nothing else; it writes its terminal color theme to `~/.claude/themes/wrigleyville.json` and keeps the latest weather and the nearest weather station in Claude Code's plugin storage. Nothing is sent anywhere but the hosts above.
+
 More: the [full docs](https://github.com/Slavetomints/claude-code-themes/blob/main/docs/wrigleyville-window.md), and [this theme on the site](https://claude-themes.slavetomints.com/#wrigleyville-window).

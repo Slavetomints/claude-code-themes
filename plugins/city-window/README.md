@@ -23,4 +23,6 @@ Then pick **Chicago** in `/theme`. There's no location to set: the city shows it
 
 **Network:** `api.weather.gov` and `api.open-meteo.com`, every 15 minutes, with the city's own coordinates (never yours), whether or not you've set a location anywhere. No accounts, keys or tracking.
 
+**On your machine:** for the info box it runs `date +%z` (your time zone) and `git status --porcelain=v1 --branch` in the current repository, and nothing else; it writes its terminal color theme to `~/.claude/themes/<city>.json` (the city you picked, like `chicago.json`) and keeps the latest weather and the nearest weather station in Claude Code's plugin storage. Nothing is sent anywhere but the hosts above.
+
 More: the [full docs](https://github.com/Slavetomints/claude-code-themes/blob/main/docs/city-window.md), and [this theme on the site](https://claude-themes.slavetomints.com/#city-window).

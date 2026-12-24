@@ -23,4 +23,6 @@ Then pick **Space Station** in `/theme`, and set your town with `/plugin configu
 
 **Network:** `api.wheretheiss.at` every minute, `api.open-meteo.com` every 5 minutes for the weather under the station (its coordinates, not yours) and `services.swpc.noaa.gov` every 30 minutes, with or without a location; also `api.weather.gov`, `api.open-meteo.com` and `geocoding-api.open-meteo.com` when you set a weather location. No accounts, keys or tracking.
 
+**On your machine:** for the info box it runs `date +%z` (your time zone) and `git status --porcelain=v1 --branch` in the current repository, and nothing else; it writes its terminal color theme to `~/.claude/themes/space-station.json` and keeps the latest weather and the nearest weather station in Claude Code's plugin storage. Nothing is sent anywhere but the hosts above.
+
 More: the [full docs](https://github.com/Slavetomints/claude-code-themes/blob/main/docs/space-window.md), and [this theme on the site](https://claude-themes.slavetomints.com/#space-window).

@@ -1,0 +1,68 @@
+# List the themes in the Claude directory
+
+The Claude directory is Anthropic's plugin listing, which Claude Code shows to everyone as the `claude-plugins-official` marketplace. Each theme here is listed there separately. This page is the owner's checklist for getting them listed, and for listing a new theme once it merges.
+
+Sources: [submit a plugin](https://claude.com/docs/plugins/submit.md), [publish to the directory](https://claude.com/docs/directory/publish.md), [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist.md).
+
+## Before you start
+
+- A claude.ai account on Pro, Max, Ultra, Team or Enterprise (free accounts can't submit), with GitHub connected on claude.ai through an account that can push to `Slavetomints/claude-code-themes`.
+- **One submission per plugin folder.** This repo has eleven plugins, so eleven submissions. All the cities are one plugin, `city-window`.
+- **Release first.** Each listing follows a release tag, not `main` (see below), so push the `v<version>` tag before submitting. `release.yml` then adds each plugin's `<plugin>--v<version>` tag.
+- **At most 10 submissions a day** per organization, drafts and withdrawn ones included. Eleven takes two days.
+- Each theme already passes the checklist's hard rules, and `claude plugin validate --profile directory --strict plugins/<theme>` checks them locally:
+  - a valid name, plus a version, description, author and license
+  - a README of at least 40 words outside code blocks
+  - under 512 files, and no non-image file over 256 KiB
+  - no binaries but the icon
+  - a repository under 50 MiB archived
+- Each README names every host it calls (**Network**) and everything it does on your machine (**On your machine**). The directory's security scan holds undisclosed behavior.
+
+## Submitting one theme
+
+At [claude.ai/directory/manage](https://claude.ai/directory/manage):
+
+1. **Submit new**, then **Plugin bundle**.
+2. **Repository:** `Slavetomints/claude-code-themes`. **Plugin path:** `plugins/<theme>`, from the table below. **Branch or tag:** the plugin's release tag, like `campfire-window--v1.4.0`. Don't leave it empty: an empty field follows `main`, so every merge, including the ones that land without your review, would reach directory users.
+3. **Validate.** Fix anything blocking, merge, and validate again.
+4. **Listing details** come from the plugin's `plugin.json` and README. Check them.
+5. **Data handling:** the answers are below.
+6. **Compliance:** your contact email, and the four acknowledgements. Those are you agreeing to Anthropic's directory terms, so tick them yourself.
+7. **Review and submit:** keep publishing manual, so a version that passes the scan still waits for you, then **Submit for review**. (The update setting, webhook or scheduled check, matters little when the listing follows a tag.)
+
+Review time isn't fixed. A version passes, gets held for a reviewer (not a rejection), or fails. Until a new version is published, the listing keeps the last one.
+
+## The themes
+
+| Plugin path | Listed as | Hosts | What it sends |
+| --- | --- | --- | --- |
+| `plugins/cabin-window` | Cabin | `api.weather.gov`, `api.open-meteo.com`, `geocoding-api.open-meteo.com` | The town you set, only if you set one |
+| `plugins/campfire-window` | Campfire | the same three | The town you set, only if you set one |
+| `plugins/christmas-window` | Christmas | the same three | The town you set, only if you set one |
+| `plugins/city-window` | City Skyline | `api.weather.gov`, `api.open-meteo.com` | The chosen city's own coordinates, never yours |
+| `plugins/garden-window` | Garden | the same three as Cabin | The town you set, only if you set one |
+| `plugins/lighthouse-window` | Lighthouse | the same three | The town you set, only if you set one |
+| `plugins/neon-window` | Halcyon | the same three | The town you set, only if you set one |
+| `plugins/newyear-window` | New Year | the same three | The town you set, only if you set one |
+| `plugins/space-window` | Space Station | `api.wheretheiss.at`, `services.swpc.noaa.gov`, `api.open-meteo.com`, `api.weather.gov`, `geocoding-api.open-meteo.com` | Nothing to the ISS and NOAA feeds. The point under the ISS to Open-Meteo. The town you set, if any |
+| `plugins/train-window` | Train | the same three as Cabin | The town you set, only if you set one |
+| `plugins/wrigleyville-window` | Wrigleyville | `api.weather.gov`, `api.open-meteo.com` | Wrigley Field's coordinates, never yours |
+
+**Order:** submit the first ten on day one. Leave Wrigleyville for day two, after reading the [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy). Its marquee shows real trademarks (WRIGLEY FIELD, HOME OF CHICAGO CUBS), and the submission pages don't say how brand use is treated. If you're new to the portal, submit one theme first (Campfire is a good one) to learn the form, then the rest.
+
+## Data-handling answers
+
+The same for every theme, adjusted for what the table says it sends.
+
+- **Does it read or store personal data?** Only what you choose to give it. You can set an optional weather location (a town, or latitude and longitude), which Claude Code keeps as a plugin option. The plugin keeps the latest weather and the nearest weather station for that place in Claude Code's plugin storage on your machine. For its info box it reads the current repository's `git status` and the session's usage on your machine; neither leaves it. The City Skyline, Wrigleyville and Space Station themes work without any location.
+- **Does it send data anywhere besides its declared connectors?** It has no connectors. It calls only the hosts in its `network.hosts`. With a location set, it sends the place name to Open-Meteo's geocoder (skipped if you give coordinates), and the coordinates to the National Weather Service and Open-Meteo for the weather. The city and Wrigleyville themes send only their own fixed coordinates. The Space Station theme also asks wheretheiss.at and NOAA for public feeds, and Open-Meteo for the weather at the point under the ISS. Requests carry a User-Agent naming the project and nothing that identifies you.
+- **How long is data kept?** On your machine, the plugin keeps only the latest weather and the nearest station, each replaced on the next refresh. It keeps nothing anywhere else. The weather services' own logs follow their policies.
+- **Is it intended for people under 18?** No, it isn't directed at them. It's a decoration for a developer tool.
+
+## After approval
+
+- Merges to `main` don't reach the directory. Only a release does.
+- On each release, after `release.yml` adds the new `<plugin>--v<version>` tags, change each listing's tag on its **Settings** tab, then **Check for new commits**. That's eleven edits a release, and it's the gate that keeps unreviewed work out.
+- Raise `version` with every release, as `tools/check-versions.sh` already requires. Keep publishing manual, so each passing version also waits for your publish.
+- A plugin's repository and folder can't change after submission. Renaming a theme's folder means a new submission.
+- A new theme, once it merges, gets its own submission following this page.
