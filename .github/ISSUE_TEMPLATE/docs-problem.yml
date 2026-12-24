@@ -1,0 +1,49 @@
+name: Documentation problem
+description: A doc that's wrong, unclear, out of date or missing
+title: "Docs: "
+labels: ["type: docs"]
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before you open this
+      options:
+        - label: I searched the [existing issues](https://github.com/Slavetomints/claude-code-themes/issues?q=is%3Aissue) and this isn't a duplicate.
+          required: true
+        - label: I agree to follow the [Code of Conduct](https://github.com/Slavetomints/claude-code-themes/blob/main/CODE_OF_CONDUCT.md).
+          required: true
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      description: A link to the page on the site or GitHub, or its path in the repo (`docs/cabin-window.md`). For a doc that doesn't exist yet, where you looked for it.
+      placeholder: https://claude-themes.slavetomints.com/docs/...
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem?
+      options:
+        - Wrong (it says something that isn't so)
+        - Out of date
+        - Unclear or hard to follow
+        - Missing (a step, a page, an explanation)
+        - A broken link or image
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong or missing
+      description: Quote the passage if there is one, and say what tripped you up.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What it should say
+      description: Optional. Your suggested wording or the steps that worked for you.
+    validations:
+      required: false
