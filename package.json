@@ -8,7 +8,8 @@
   },
   "scripts": {
     "check": "tools/check.sh",
-    "fix": "tools/fix.sh"
+    "fix": "tools/fix.sh",
+    "hooks": "git config core.hooksPath .githooks && echo \"pre-commit hook on (git config --unset core.hooksPath to turn it off)\""
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.353",
@@ -27,5 +28,8 @@
   },
   "allowScripts": {
     "@anthropic-ai/claude-code@2.1.353": true
+  },
+  "overrides": {
+    "katex": "0.18.2"
   }
 }

@@ -12,7 +12,7 @@ A box at Wrigley Field above the [Claude Code](https://claude.com/claude-code) p
 - **The old scoreboard** over center field, NATIONAL and AMERICAN either side of the umpires and the batter, its clock on top and the yardarm of pennants above; the batter's eye below it; the video boards in left and right; the bleachers full of Cubs blue.
 - **The rooftops** across Waveland and Sheffield, with their rooftop stands, and Lakeview's high-rises beyond.
 - **A game, in season**: from April to September the Cubs are in the field in home whites, a batter at the plate, the pitcher throwing, the lights on for a night game, and the tarp out in a rain delay. From October to March the park is empty, the grass dormant or under snow.
-- **The marquee** on the welcome card: WRIGLEY FIELD on its arched crown, HOME OF CHICAGO CUBS, and your title on its message board, lit at night, in front of the park's green steel and cream panels with the red tile awning over the gates.
+- **The marquee** on the welcome card: WRIGLEY FIELD on its arched crown, HOME OF CHICAGO CUBS, and your title on its message board, lit at night, in front of the park's green steel and cream panels, with the red tile awning and its WELCOME TO THE FRIENDLY CONFINES banner over the gates: standing open on the lit concourse in season, roll-up shutters down the rest of the year.
 - **Chicago's own weather**, sun and clock, from Wrigley Field.
 - **The Wrigleyville color theme** for the terminal: Cubs blue and red, the marquee's cream, and an ivy green that turns with the season.
 
