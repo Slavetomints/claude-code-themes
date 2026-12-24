@@ -29,6 +29,8 @@ A Claude Code plugin marketplace (`slavetomints-themes`) of pixel-art terminal t
 ## Commands
 
 ```sh
+npm run check                                          # every check CI runs (after npm ci); -- --site adds the site
+npm run fix                                            # sync, ESLint and markdownlint fixes, ruff format
 claude plugin validate --strict plugins/<theme>        # also: --profile directory
 claude plugin validate --strict .                      # the marketplace
 claude plugin test plugins/<theme>                     # offline, no login needed
