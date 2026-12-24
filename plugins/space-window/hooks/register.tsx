@@ -1,11 +1,11 @@
 // The space station: the cupola above the prompt looking down at the Earth wherever the
-// real ISS is right now, and the station itself on the welcome card. Everything else
-// (your weather, the info box) is shared.
+// real ISS is right now, with the live weather on the ground under it, and the station
+// itself on the welcome card. Everything else (the info box) is shared.
 
 import type { Register } from 'claude-code'
 
 import { cupolaCells, makeCupola, paintCupola, stepCupola } from './cupola'
-import { ISS_URL, KP_URL, takeIss, takeKp } from './orbit'
+import { belowUrl, ISS_URL, KP_URL, takeBelow, takeIss, takeKp } from './orbit'
 import { registerTheme } from './shared/theme'
 import type { ThemeSpec } from './shared/theme'
 
@@ -24,13 +24,15 @@ const SPACE: ThemeSpec = {
     branch: '#4aff9a',
     dim: '#8a90a0',
   },
-  // The ISS's position each minute, the aurora's K index each half hour.
+  // The ISS's position each minute, the weather on the ground under it every five, the
+  // aurora's K index each half hour.
   live: [
     { url: ISS_URL, everyMs: 60_000, take: takeIss },
+    { url: () => belowUrl(), everyMs: 5 * 60_000, take: takeBelow },
     { url: KP_URL, everyMs: 30 * 60_000, take: takeKp },
   ],
-  view: (columns, rows, _season, cond, where) => {
-    const c = makeCupola(columns, rows, cond, where)
+  view: (columns, rows, _season, cond, where, isPreview) => {
+    const c = makeCupola(columns, rows, cond, where, { isPreview })
     return { columns, rows, step: () => stepCupola(c), cells: () => cupolaCells(c, paintCupola(c)) }
   },
   card: {

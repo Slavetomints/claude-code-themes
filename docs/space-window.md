@@ -12,7 +12,7 @@ A space station's cupola above the [Claude Code](https://claude.com/claude-code)
 - **Clouds** in their usual places: the thunderstorm belt near the equator, clear skies under the subtropical highs, the storm tracks further out.
 - **City lights** on the night side, and **lightning** flickering inside storm clouds in the tropics at night.
 - **The aurora** in tall green and violet curtains when the station is far north or south on the night side, as bright as NOAA's planetary K index says it is right now.
-- **Your weather**, when the station passes within sight of your weather location: your clouds, your snow, your storms and their lightning.
+- **The live weather under the station**, wherever it is: the real clouds, rain, snow and storms on the ground below it right now, fetched from Open-Meteo every five minutes for the point under the ISS.
 - **The atmosphere** as a thin line along the limb: blue by day, red and violet at sunrise and sunset, a faint green airglow at night.
 - **Inside the cupola**: a bolted frame, a panel of blinking lights, and a pen drifting by in zero-g.
 - **The welcome card**: the station itself, solar arrays, truss, radiators and modules, against the Earth, with your title.
@@ -28,20 +28,20 @@ A space station's cupola above the [Claude Code](https://claude.com/claude-code)
 /plugin configure space-window@slavetomints-themes
 ```
 
-Set `weatherLocation` so your weather shows when the station passes over you. Then pick **Space Station** in `/theme`.
+Pick **Space Station** in `/theme`. A `weatherLocation` is optional: it sets the temperature on the welcome card; the weather below always follows the station.
 
 ## Options
 
 | Option | What it does | Default |
 | --- | --- | --- |
-| `weatherLocation` | Your town, like `Bozeman, Montana`, or `lat,lon`. Your weather shows below when the station passes near it. | empty |
+| `weatherLocation` | Your town, like `Bozeman, Montana`, or `lat,lon`, for the temperature on the welcome card. | empty |
 | `temperatureUnit` | `F` or `C`, for the welcome card. | `F` |
 | `title` | The big letters across the welcome card. | `ORBIT` |
-| `weather` | `auto` shows your real weather. Pick a condition to preview it the next time the station passes near you. | `auto` |
+| `weather` | `auto` shows the live weather under the station. Pick a condition to preview it on the ground below. | `auto` |
 
 ## Privacy
 
-On top of the weather lookups every theme makes (see the [repository README](../README.md#privacy)), the station fetches two public feeds that know nothing about you: the ISS's position from `api.wheretheiss.at` each minute, and the K index from NOAA's Space Weather Prediction Center (`services.swpc.noaa.gov`) each half hour. These two run whenever the theme is installed and enabled, with or without a location set, and even while another theme is the one showing in `/theme`. Whether the station is near you is worked out on your machine.
+On top of the weather lookups every theme makes (see the [repository README](../README.md#privacy)), the station fetches three public feeds that know nothing about you: the ISS's position from `api.wheretheiss.at` each minute, the weather at the point under it from `api.open-meteo.com` every five minutes (the station's coordinates, never yours), and the K index from NOAA's Space Weather Prediction Center (`services.swpc.noaa.gov`) each half hour. These three run whenever the theme is installed and enabled, with or without a location set, and even while another theme is the one showing in `/theme`. The site's Space Station playground makes the same position and weather requests from your browser while its weather is set to Live.
 
 ## Data
 

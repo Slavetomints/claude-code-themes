@@ -3,6 +3,9 @@
 // inclination and period carries it on, anchored to the last fix, so the ground below
 // glides smoothly instead of jumping.
 
+import { skyFromWmo } from './shared/conditions'
+import type { Sky } from './shared/conditions'
+
 const RAD = Math.PI / 180
 /** The ISS's orbital inclination, in degrees. */
 const INCLINATION = 51.64
@@ -25,7 +28,7 @@ export type Fix = { lat: number; lon: number; at: number }
  */
 type Anchor = { u0: number; node0: number; t0: number }
 
-const state: { anchor: Anchor; last?: Fix; altitude: number; kp: number } = {
+const state: { anchor: Anchor; last?: Fix; altitude: number; kp: number; below?: Sky } = {
   // With no fix yet: an orbit that starts over Chicago's longitude at the start of 2026.
   anchor: { u0: 0, node0: -88, t0: Date.UTC(2026, 0, 1) },
   altitude: 420,
@@ -109,3 +112,27 @@ export const takeKp = (text: string) => {
   const kp = Number(Array.isArray(last) ? last[1] : last?.Kp)
   if (Number.isFinite(kp)) state.kp = kp
 }
+
+/**
+ * Where to fetch the weather under the station: Open-Meteo's current conditions at the point
+ * below it right now. Only the station's position is sent, nothing about you.
+ */
+export const belowUrl = (ms: number = Date.now()) => {
+  const p = subPoint(ms)
+  return `https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(2)}&longitude=${p.lon.toFixed(2)}&current=weather_code,wind_speed_10m,wind_gusts_10m`
+}
+
+/** Open-Meteo's reply: the weather now under the station, for the Earth below to show. */
+export const takeBelow = (text: string) => {
+  const current = (JSON.parse(text) as { current?: { weather_code?: unknown; wind_speed_10m?: number; wind_gusts_10m?: number } }).current
+  if (typeof current?.weather_code !== 'number') return
+  state.below = skyFromWmo(current.weather_code, current.wind_speed_10m, current.wind_gusts_10m)
+}
+
+/** Sets the weather under the station directly (the site's playground previews a weather), or clears it. */
+export const setBelow = (sky: Sky | undefined) => {
+  state.below = sky
+}
+
+/** The weather under the station, once it has come in. */
+export const weatherBelow = () => state.below

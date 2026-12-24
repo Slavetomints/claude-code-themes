@@ -29,8 +29,11 @@ export type Drawing = {
 export type Where = { lat: number; lon: number }
 export type Home = Where & { name: string; timeZone: string; country: string }
 
-/** A source of live data: fetched now and then, its reply handed to the theme. */
-export type Live = { url: string; everyMs: number; take: (text: string) => void }
+/**
+ * A source of live data: fetched now and then, its reply handed to the theme. `url` may be a
+ * function, for a source whose address changes, like the weather under a moving station.
+ */
+export type Live = { url: string | (() => string); everyMs: number; take: (text: string) => void }
 
 /** The info box's colors. */
 export type Ink = { frame: string; label: string; gold: string; accent: string; text: string; path: string; branch: string; dim: string }
@@ -57,8 +60,11 @@ export type ThemeSpec = {
    */
   home?: Home
   ink: Ink
-  /** The view above the prompt. `where` is the weather location's coordinates, when set. */
-  view: (columns: number, rows: number, season: Season, cond: Conditions, where?: Where) => Drawing
+  /**
+   * The view above the prompt. `where` is the weather location's coordinates, when set;
+   * `isPreview` is true when the `weather` option picks a weather to preview instead of `auto`.
+   */
+  view: (columns: number, rows: number, season: Season, cond: Conditions, where?: Where, isPreview?: boolean) => Drawing
   /**
    * Data the theme follows live, fetched at the start of a session and every `everyMs`
    * after: each reply's text goes to `take`. Nothing about the person is sent.
@@ -336,7 +342,8 @@ async function startLive($: EngineInterface, st: State) {
 
 async function pull($: EngineInterface, source: Live) {
   try {
-    const res = await $.http.fetch(source.url, { headers: { 'User-Agent': 'claude-code-themes (a Claude Code plugin)' } })
+    const url = typeof source.url === 'function' ? source.url() : source.url
+    const res = await $.http.fetch(url, { headers: { 'User-Agent': 'claude-code-themes (a Claude Code plugin)' } })
     if (res.ok) source.take(res.text)
   } catch {
     // Offline or the service is down: the theme keeps what it had, or its own fallback.
@@ -649,7 +656,8 @@ export function registerTheme(on: On, options: PluginOptions, spec: ThemeSpec) {
     const w = whereOf(st)
     const key = `${st.season}/${conditionsKey(st.cond)}/${w ? `${w.lat},${w.lon}` : ''}`
     if (st.view?.requestId !== e.requestId || st.view.columns !== columns || st.view.rows !== rows || st.view.key !== key) {
-      const drawing = spec.view(columns, rows, st.season, st.cond, w)
+      const isPreview = typeof st.weatherOption === 'string' && PRESETS[st.weatherOption] !== undefined
+      const drawing = spec.view(columns, rows, st.season, st.cond, w, isPreview)
       st.view = { requestId: e.requestId, columns, rows, key, drawing, cells: drawing.cells() }
     }
     startClock($, st)
