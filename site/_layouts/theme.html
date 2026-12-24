@@ -11,7 +11,7 @@ layout: default
 {%- endfor -%}
 
 <article class="post" style="--accent: {{ t.accent }}">
-  <section class="hero wrap post-hero" style="grid-template-columns: 1fr; padding-bottom: 8px;">
+  <section class="hero wrap post-hero" style="grid-template-columns: minmax(0, 1fr); padding-bottom: 8px;">
     <div class="hero-text reveal">
       <p class="post-crumb"><a href="{{ '/themes/' | relative_url }}">← All themes</a></p>
       <span class="eyebrow">{{ t.plugin }}{% if t.city %} · city {{ t.city }}{% endif %}</span>

@@ -1,0 +1,81 @@
+# Fails a pull request that doesn't link an issue it closes, and leaves a comment saying how
+# to add one; the comment goes away once it's fixed. A link is GitHub's own: a closing keyword
+# in the description (Closes, Fixes or Resolves #123) or an issue linked from the sidebar.
+# Skipped for Dependabot and for pull requests a maintainer labels `status: no linked issue`.
+# Runs on pull_request_target so it can comment on pull requests from forks; it never checks
+# out or runs their code, and reads the description from the event, through the environment.
+name: Linked Issue
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+# One run per pull request at a time, so two quick edits can't both post the comment.
+concurrency:
+  group: linked-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  linked-issue:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: The pull request links an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BODY: ${{ github.event.pull_request.body }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          marker='<!-- linked-issue-check -->'
+          comments=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")
+
+          # Whether this pull request closes an issue in this repository.
+          links_issue() {
+            # GitHub's record: keywords it has parsed, and issues linked from the sidebar.
+            if [ "$(gh pr view "$PR" --repo "$REPO" --json closingIssuesReferences --jq '.closingIssuesReferences | length')" != 0 ]; then
+              return 0
+            fi
+            # Just opened or edited, GitHub may not have parsed the description yet: read the
+            # keywords here, and count a number only if it's an issue in this repository.
+            local n
+            while read -r n; do
+              if [ -n "$n" ] && [ "$(gh api "repos/$REPO/issues/$n" --jq 'has("pull_request") | not' 2>/dev/null)" = true ]; then
+                return 0
+              fi
+            done < <(grep -oiE "\b(close[sd]?|fix(e[sd])?|resolve[sd]?):? +(${REPO}#|https://github\.com/${REPO}/issues/|#)[0-9]+" <<<"$BODY" | grep -oE '[0-9]+$')
+            return 1
+          }
+
+          if [ "$AUTHOR" = 'dependabot[bot]' ] || [[ ",$LABELS," == *',status: no linked issue,'* ]] || links_issue; then
+            for id in $comments; do
+              gh api -X DELETE "repos/$REPO/issues/comments/$id" >/dev/null
+            done
+            echo "A linked issue, or none needed."
+            exit 0
+          fi
+
+          message="$marker
+          Every pull request here closes an issue, so the work is tracked and the issue closes when this merges. Add a line like this to the description:
+
+          \`\`\`text
+          Closes #123
+          \`\`\`
+
+          No issue for this yet? [Open one](https://github.com/$REPO/issues/new/choose) with the form that fits, then link it. (\`Fixes\` and \`Resolves\` work too, and so does linking it from the sidebar.) This check reruns when you edit the description."
+          first=$(head -n 1 <<<"$comments")
+          if [ -n "$first" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$first" -f body="$message" >/dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$message" >/dev/null
+          fi
+          echo "::error::This pull request doesn't link an issue. Add 'Closes #<number>' to the description."
+          exit 1

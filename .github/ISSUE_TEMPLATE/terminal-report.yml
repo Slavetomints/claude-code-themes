@@ -1,7 +1,7 @@
 name: Terminal report
 description: Tell us whether the themes work in your OS and terminal
 title: "Terminal: "
-labels: ["type: terminal report"]
+labels: ["type: terminal report", "status: needs triage"]
 body:
   - type: markdown
     attributes:
