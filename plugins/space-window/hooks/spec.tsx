@@ -2,12 +2,9 @@
 // real ISS is right now, with the live weather on the ground under it, and the station
 // itself on the welcome card. Everything else (the info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { cupolaCells, makeCupola, paintCupola, stepCupola } from './cupola'
 import { belowUrl, ISS_URL, KP_URL, takeBelow, takeIss, takeKp } from './orbit'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
 const SPACE: ThemeSpec = {
   plugin: 'space-window',
@@ -45,4 +42,4 @@ const SPACE: ThemeSpec = {
   },
 }
 
-export const register: Register = (on, options) => registerTheme(on, options, SPACE)
+export const specFor: SpecFor = () => SPACE

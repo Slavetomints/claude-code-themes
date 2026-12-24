@@ -2,11 +2,8 @@
 // as a panorama on the welcome card. Everything else (seasons, weather, the sun, the info
 // box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { cityNamed } from './cities'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 import { makeSkyline, paintSkyline, skylineCells, stepSkyline } from './shared/skyline'
 import { makePanorama, panoramaCells, paintPanorama, stepPanorama } from './panorama'
 
@@ -42,4 +39,4 @@ const neonSpec = (name: unknown): ThemeSpec => {
   }
 }
 
-export const register: Register = (on, options) => registerTheme(on, options, neonSpec(options.city))
+export const specFor: SpecFor = options => neonSpec(options.city)

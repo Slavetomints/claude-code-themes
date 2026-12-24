@@ -3,13 +3,10 @@
 // stands bare under snow in winter; the pond ripples in the rain. Everything else (the season,
 // the sun, the weather, the info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { makeScene, paintScene, sceneCells, stepScene } from './garden'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
-export const register: Register = (on, options) => {
+export const specFor: SpecFor = () => {
   const spec: ThemeSpec = {
     plugin: 'garden-window',
     colorTheme: { name: 'Garden', slug: 'garden' },
@@ -38,5 +35,5 @@ export const register: Register = (on, options) => {
       },
     },
   }
-  return registerTheme(on, options, spec)
+  return spec
 }

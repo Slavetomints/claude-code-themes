@@ -2,12 +2,9 @@
 // past, and a steam locomotive crossing a viaduct on the welcome card. Everything else (seasons, weather, the sun, the
 // info box) is shared.
 
-import type { Register } from 'claude-code'
-
 import { carriageCells, makeCarriage, paintCarriage, stepCarriage } from './carriage'
 import { makeViaduct, paintViaduct, stepViaduct, viaductCells } from './viaduct'
-import { registerTheme } from './shared/theme'
-import type { ThemeSpec } from './shared/theme'
+import type { SpecFor, ThemeSpec } from './shared/theme'
 
 const TRAIN: ThemeSpec = {
   plugin: 'train-window',
@@ -38,4 +35,4 @@ const TRAIN: ThemeSpec = {
   },
 }
 
-export const register: Register = (on, options) => registerTheme(on, options, TRAIN)
+export const specFor: SpecFor = () => TRAIN
