@@ -20,7 +20,7 @@ Regis** and the twin corncobs of **Marina City** fill in around them. The **L**
 runs across on its elevated track, and **Navy Pier's** Ferris wheel turns out over
 the water, lit after dark.
 
-### The lake does what the real one does
+## The lake does what the real one does
 
 Lake Michigan ices over along the shore in winter and thaws the rest of the year.
 In summer, sailboats cross it and fireworks go up over Navy Pier on the weekend

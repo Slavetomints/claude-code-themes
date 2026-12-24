@@ -24,6 +24,7 @@ A PR to `main` must pass all of these before it can merge. You can push fixes af
 - **The shared engine stays shared.** Changes to the engine are made in `shared/` at the root and synced, never edited in a plugin's copy.
 - **The checklist is complete.** A new theme or city also updated the website (the `site/_themes/<slug>.md` page and its images) and the docs (`docs/`, the README), per [CONTRIBUTING](../../CONTRIBUTING.md).
 - **No secrets or session links.** No Claude session URL in a commit message or PR description; no keys, accounts or tracking added.
+- **It doesn't reopen a settled decision by accident.** [Settled decisions](decisions.md) lists the choices made on purpose (no npm dependencies in the themes, one shared version, every engine call in one file, and more); changing one starts with an issue.
 
 ## Merging
 

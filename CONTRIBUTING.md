@@ -13,6 +13,7 @@ Ideas you don't want to build yourself are welcome as [issues](https://github.co
 - **Change something every theme shares**: [changing the shared engine](docs/development/shared-engine.md).
 - **Understand how the project is put together**: [how it fits together](docs/development/architecture.md).
 - **Write code that reads like the rest**: the [code standards](docs/development/code-standards.md).
+- **Look up a word** (cell, spec, conditions, drift, takeover): the [glossary](docs/development/glossary.md).
 
 ## Finding something to work on
 
@@ -36,6 +37,7 @@ The whole path, from issue to release and who does each step, is in [the contrib
 
 - There should be an [issue before a pull request](docs/development/commits-and-prs.md#issues-come-first); link it with `Closes #123`.
 - Work on a branch named `type/scope/subject`; the PR title is set from it automatically.
+- Before you push, `npm run check` runs every check CI runs ([getting set up](docs/development/getting-set-up.md#running-it-locally)).
 - [Commits and PR titles](docs/development/commits-and-prs.md) follow [Conventional Commits](https://www.conventionalcommits.org).
 - A change to what a theme draws ships **screenshots** in its pull request.
 - How pull requests are reviewed: [review expectations](docs/development/review-expectations.md).
