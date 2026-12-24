@@ -34,4 +34,5 @@ const CABIN: ThemeSpec = {
   },
 }
 
+/** The cabin's spec; it takes no options of its own. */
 export const specFor: SpecFor = () => CABIN

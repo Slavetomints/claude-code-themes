@@ -20,6 +20,7 @@ import { driftFor, makeClouds, moveClouds, moveSpeck, newSpeck, paintButterfly, 
 import { drawThunderhead, funnelColor, isSnowy, makeBolt, makeGusts, moveGusts, paintBolt, paintFunnel, paintGlaze, paintGusts } from './shared/weather-fx'
 import type { Bolt, Gust } from './shared/weather-fx'
 
+/** The camp's colors: the sky's, and the ground, trees, tent and fire around it. */
 export type Palette = SkyPalette & {
   ground: number
   groundFar: number
@@ -120,10 +121,12 @@ export const campPalette = (season: Season, c: Conditions) => {
   return atmosphere<Palette>(day, undefined, season, c, { skyTop: 0x03050c, skyLow: 0x1a2644, moonHalo: 0x1c2a4a })
 }
 
+/** Which picture: the view above the prompt or the welcome card. */
 export type Kind = 'view' | 'card'
 
 type Meteor = { x: number; y: number; vx: number; vy: number; age: number; life: number }
 
+/** The camp's state: the night sky from where you are, the treeline, the tent, the fire and the weather. */
 export type Camp = {
   kind: Kind
   columns: number
@@ -181,8 +184,10 @@ const hash = (x: number, y: number) => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
+/** The card's title, the place whose sky to draw, and the clock to draw it at. */
 export type CampOptions = { title?: string; where?: Place; now?: () => number }
 
+/** The camp at a size, for the season and the conditions, under the real sky for the place and time. */
 export const makeCamp = (kind: Kind, columns: number, rows: number, season: Season, cond: Conditions, opts: CampOptions = {}, S = SCALE): Camp => {
   const { pal, lighting } = campPalette(season, cond)
   const w = columns * S
@@ -539,6 +544,7 @@ const visibility = (c: Camp) => {
   return { limit: (c.kind === 'view' ? 4.6 : 5) - moonWash * 1.4, galaxy: 1 - moonWash * 0.85 }
 }
 
+/** Moves the camp on a frame: the fire, the sky and the weather. */
 export const stepCamp = (c: Camp, rand: () => number = Math.random) => {
   c.tick++
   const ms = c.now()
@@ -586,6 +592,7 @@ export const stepCamp = (c: Camp, rand: () => number = Math.random) => {
   }
 }
 
+/** Paints the camp's pixels for this frame over its base layer. */
 export const paintCamp = (c: Camp): Uint32Array => {
   const { w, h, S, pal, chart, dome } = c
   const px = c.skyBase.slice()
@@ -731,6 +738,7 @@ export const paintCamp = (c: Camp): Uint32Array => {
   return px
 }
 
+/** The camp's pixels as the terminal's cells. */
 export const campCells = (c: Camp, px: Uint32Array) => toCellsFine(c.columns, c.rows, px)
 
 /** Where a point of the sky lands on the picture, for tests and previews. */

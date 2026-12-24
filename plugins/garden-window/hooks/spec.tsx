@@ -6,6 +6,7 @@
 import { makeScene, paintScene, sceneCells, stepScene } from './garden'
 import type { SpecFor, ThemeSpec } from './shared/theme'
 
+/** The garden's spec; it takes no options of its own. */
 export const specFor: SpecFor = () => {
   const spec: ThemeSpec = {
     plugin: 'garden-window',

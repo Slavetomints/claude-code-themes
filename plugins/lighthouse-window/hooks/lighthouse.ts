@@ -12,10 +12,12 @@ import type { Fall, Season } from './shared/season'
 import { isSnowy, makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
 import type { SkyWeather } from './shared/weather-fx'
 
+/** Which picture: the view above the prompt or the welcome card. */
 export type Kind = 'view' | 'card'
 
 type Spray = { x: number; y: number; vx: number; vy: number; age: number; life: number }
 
+/** The lighthouse's state: the tower on its rocks, the sea, the surf and the beam. */
 export type Scene = {
   kind: Kind
   columns: number
@@ -59,8 +61,10 @@ const hash = (x: number, y: number) => {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
+/** The card's title, and the clock the scene is drawn at. */
 export type SceneOptions = { title?: string; now?: () => number }
 
+/** The lighthouse at a size, for the season and the conditions. */
 export const makeScene = (kind: Kind, columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'night' }, opts: SceneOptions = {}, S = SCALE): Scene => {
   const w = columns * S
   const h = rows * 2 * S
@@ -272,6 +276,7 @@ const build = (r: Scene) => {
   r.fall = makeFall(season, cond, 0, 0, w, h, S, r.isNight, frand)
 }
 
+/** Moves the scene on a frame: the swell, the surf and its spray, the beam and the weather. */
 export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   r.tick++
   // Spray thrown up where the surf hits the rocks, more in wind, bursting in a storm.
@@ -291,6 +296,7 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   else if (r.cond.lightning !== 'none' && rand() < (r.cond.lightning === 'near' ? 0.02 : 0.008)) r.flash = r.cond.lightning === 'near' ? 4 : 2
 }
 
+/** Paints the lighthouse's pixels for this frame over its base layer. */
 export const paintScene = (r: Scene): Uint32Array => {
   const { w, h } = r
   const px = r.base.slice()
@@ -400,4 +406,5 @@ export const paintScene = (r: Scene): Uint32Array => {
   return px
 }
 
+/** The lighthouse's pixels as the terminal's cells. */
 export const sceneCells = (r: Scene, px: Uint32Array) => toCellsFine(r.columns, r.rows, px)

@@ -4,6 +4,8 @@ Thanks for wanting to help. This page is a map; each answer points to a focused 
 
 Ideas you don't want to build yourself are welcome as [issues](https://github.com/Slavetomints/claude-code-themes/issues/new/choose).
 
+No setup at all: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Slavetomints/claude-code-themes) opens the repo in a ready container with every tool installed.
+
 ## What do you want to do?
 
 - **Install and use the themes**: the install guides for [Linux](docs/install/linux.md), [macOS](docs/install/macos.md) and [Windows](docs/install/windows.md).

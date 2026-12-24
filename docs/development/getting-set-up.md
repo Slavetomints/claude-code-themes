@@ -18,6 +18,10 @@ claude --version   # any recent version; npx --no-install claude --version for C
 cd site && ruby --version   # ruby 3.4.x, only for the site
 ```
 
+## Or skip all that
+
+The repo has a dev container (`.devcontainer/`) with Node, Ruby, ImageMagick 7, shellcheck and pipx, and `npm ci` already run. Open it in [GitHub Codespaces](https://codespaces.new/Slavetomints/claude-code-themes), or in VS Code with the Dev Containers extension (**Reopen in Container**), and `npm run check` works straight away. CI builds it and runs that on every change to it.
+
 ## Clone and bootstrap
 
 ```sh

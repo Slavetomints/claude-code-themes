@@ -7,6 +7,7 @@
 import { makeScene, paintScene, sceneCells, stepScene } from './skyline'
 import type { SpecFor, ThemeSpec } from './shared/theme'
 
+/** The New Year spec, with the night's stage pinned by the `scene` option if it's set. */
 export const specFor: SpecFor = options => {
   const scene = options.scene
   const spec: ThemeSpec = {

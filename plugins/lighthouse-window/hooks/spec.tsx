@@ -6,6 +6,7 @@
 import { makeScene, paintScene, sceneCells, stepScene } from './lighthouse'
 import type { SpecFor, ThemeSpec } from './shared/theme'
 
+/** The lighthouse's spec; it takes no options of its own. */
 export const specFor: SpecFor = () => {
   const spec: ThemeSpec = {
     plugin: 'lighthouse-window',

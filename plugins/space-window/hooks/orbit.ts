@@ -13,6 +13,7 @@ const INCLINATION = 51.64
 const PERIOD = 92.68 * 60
 /** The Earth's sidereal rotation, in degrees a second. */
 const EARTH_SPIN = 360 / 86164.1
+/** The Earth's mean radius, in kilometers. */
 export const EARTH_RADIUS = 6371
 
 /** Where to fetch the ISS's position: free, no key, nothing about you is sent. */
@@ -20,6 +21,7 @@ export const ISS_URL = 'https://api.wheretheiss.at/v1/satellites/25544'
 /** NOAA's planetary K index, for how bright the aurora is. */
 export const KP_URL = 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json'
 
+/** A known position of the ISS: latitude and longitude at a time. */
 export type Fix = { lat: number; lon: number; at: number }
 
 /**

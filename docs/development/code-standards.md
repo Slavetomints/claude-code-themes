@@ -44,7 +44,7 @@ By hand, matching the code around it. There is no formatter: the drawing code is
 ### Comments and documentation
 
 - **Every file opens with a comment** of one to five lines: what it is, and for a shared file, the reminder to edit `shared/` and sync.
-- **Every export has a doc comment** (`/** ... */`): one line on what it does, then anything a caller needs (units, ranges, what it returns when it can't). **New**: [#159](https://github.com/Slavetomints/claude-code-themes/issues/159) enforces it on exports with `eslint-plugin-jsdoc`.
+- **Every export has a doc comment** (`/** ... */`): one line on what it does, then anything a caller needs (units, ranges, what it returns when it can't). ESLint enforces it on every export in `shared/` and the plugins (`eslint-plugin-jsdoc`).
 - Inside functions, comment the why, not the what. "Dusk comes on its own time, between weather reports" is a good comment; "update conditions" is not.
 - No TODOs in merged code. Open an issue and link it instead.
 

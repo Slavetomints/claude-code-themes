@@ -27,6 +27,7 @@ const MINI: Record<string, string[]> = {
   V: ['#.#', '#.#', '#.#', '#.#', '.#.'], X: ['#.#', '#.#', '.#.', '#.#', '#.#'], Z: ['###', '..#', '.#.', '#..', '###'],
 }
 
+/** Wrigleyville's welcome card: the red marquee at Clark and Addison. */
 export type Marquee = {
   columns: number
   rows: number
@@ -62,6 +63,7 @@ const layout = (text: string, f: number, mini: boolean) => {
   return { dots, width: Math.max(0, x - f), height: (mini ? 5 : 7) * f }
 }
 
+/** The marquee at a size, for the season and conditions; its sign reads by the clock's month. */
 export const makeMarquee = (columns: number, rows: number, season: Season, cond: Conditions = { ...CLEAR, phase: 'day' }, opts: { title?: string; now?: () => number } = {}, S = SCALE): Marquee => {
   const w = columns * S
   const h = rows * 2 * S
@@ -246,6 +248,7 @@ export const makeMarquee = (columns: number, rows: number, season: Season, cond:
   }
 }
 
+/** Moves the card on a frame: the fans walking past, the weather and any lightning. */
 export const stepMarquee = (m: Marquee, rand: () => number = Math.random) => {
   m.tick++
   stepSkyWeather(m.skyWx)
@@ -255,6 +258,7 @@ export const stepMarquee = (m: Marquee, rand: () => number = Math.random) => {
   else if (m.cond.lightning !== 'none' && rand() < (m.cond.lightning === 'near' ? 0.02 : 0.008)) m.flash = m.cond.lightning === 'near' ? 4 : 2
 }
 
+/** Paints the marquee's pixels for this frame over its base layer. */
 export const paintMarquee = (m: Marquee): Uint32Array => {
   const { w, h } = m
   const px = m.base.slice()
@@ -278,4 +282,5 @@ export const paintMarquee = (m: Marquee): Uint32Array => {
   return px
 }
 
+/** The marquee's pixels as the terminal's cells. */
 export const marqueeCells = (m: Marquee, px: Uint32Array) => toCellsFine(m.columns, m.rows, px)

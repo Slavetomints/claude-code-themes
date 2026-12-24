@@ -1,7 +1,7 @@
 // Big pixel letters for welcome-card titles.
 // Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
-// 5x7 capitals, '#' lit. Anything missing draws as a space.
+/** 5x7 capitals, '#' lit. Anything missing draws as a space. */
 export const FONT: Record<string, string[]> = {
   A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
   B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
@@ -42,4 +42,5 @@ export const FONT: Record<string, string[]> = {
   '-': ['.....', '.....', '.....', '#####', '.....', '.....', '.....'],
   ' ': ['...', '...', '...', '...', '...', '...', '...'],
 }
+/** A character's 5 by 7 glyph, or a space for one the font doesn't have. */
 export const glyph = (ch: string) => FONT[ch] ?? FONT[' ']!

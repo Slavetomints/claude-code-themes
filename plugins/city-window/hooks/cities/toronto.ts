@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** Toronto on Lake Ontario, with the CN Tower. */
 export const TORONTO: City = {
   name: 'Toronto',
   title: 'TORONTO',
