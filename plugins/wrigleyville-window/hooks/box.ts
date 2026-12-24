@@ -133,7 +133,14 @@ export const makeBox = (columns: number, rows: number, season: Season, cond: Con
 
   // The bleachers round the outfield, the dark green batter's eye in center, and the old
   // scoreboard on top: dark green, rows of white numbers, a clock, pennants flying above.
-  const wallY = (x: number) => U(16) - Math.round(U(2.5) * (1 - ((x - cx) / (w / 2)) ** 2))
+  // The wall's top, snapped to whole terminal cells (each 2S tall, in two S-tall halves) so the
+  // ribbon board, the ivy and the warning track each get cells of their own instead of being
+  // mashed together in one.
+  const cellH = 2 * S
+  const wallY = (x: number) => Math.round((U(16) - U(2.5) * (1 - ((x - cx) / (w / 2)) ** 2)) / cellH) * cellH
+  const ivyH = Math.max(1, Math.round(U(4) / cellH)) * cellH
+  /** Where the grass starts below the wall: under the ivy and a half-cell of warning track. */
+  const fieldTop = (x: number) => wallY(x) + ivyH + S
   const sw = Math.max(U(12), Math.round(w * 0.085))
   for (let x = 0; x < w; x++)
     for (let y = bleachTop(x); y < wallY(x); y++) {
@@ -199,24 +206,22 @@ export const makeBox = (columns: number, rows: number, season: Season, cond: Con
   // center; then the ivy below it.
   for (let x = 0; x < w; x++) {
     const y0 = wallY(x)
-    const ry = y0 - 1
     const center = Math.abs(x - cx) < Math.round(sw * 0.7)
-    put(x, ry, shade(center ? 0xf0f0ea : (x % U(9) < U(5) && x % 2 === 0 ? 0xd8dcd4 : 0x0e2418)))
-    // The ivy: a thick, leafy band, darker where it meets the bleachers.
-    for (let y = y0; y < y0 + U(4); y++) {
-      const leaf = hash(x * 3 + (y >> 1), y * 7)
-      const tone = y === y0 ? 0 : leaf < 0.22 ? 0 : leaf < 0.58 ? 1 : leaf < 0.95 ? 2 : 3
-      put(x, y, shade(IVY[season][tone]!))
-    }
-    for (let y = y0 + U(4); y < y0 + U(5.5); y++) put(x, y, shade(snow ? 0xe4eaf2 : y === y0 + U(4) ? 0x8a5a36 : 0xc8925a))
+    // The ribbon board fills the cell above the wall: dark green, a row of white lettering.
+    for (let y = y0 - cellH; y < y0; y++) put(x, y, shade(y >= y0 - S && (center || (x % U(9) < U(5) && x % 2 === 0)) ? 0xe8ece4 : 0x0e2418))
+    // The ivy: its own cells, two greens only (leaves in shade, leaves in the light), so the
+    // terminal draws it as leaves rather than a smear.
+    for (let y = y0; y < y0 + ivyH; y++) put(x, y, shade(IVY[season][hash(x * 3 + (y >> 1), y * 7) < 0.55 ? 1 : 2]!))
+    // The warning track: the top half of the next cell, all tan.
+    for (let y = y0 + ivyH; y < y0 + ivyH + S; y++) put(x, y, shade(snow ? 0xe4eaf2 : 0xc8925a))
   }
-  for (const fx of [Math.round(w * 0.04), Math.round(w * 0.96)]) for (let y = bleachTop(fx) - U(4); y < wallY(fx) + U(4); y++) put(fx, y, shade(0xf0c830))
+  for (const fx of [Math.round(w * 0.04), Math.round(w * 0.96)]) for (let y = bleachTop(fx) - U(4); y < wallY(fx) + ivyH; y++) put(fx, y, shade(0xf0c830))
 
   // The field: grass mown in a diagonal check, or snow; out of season, dormant and pale.
   const grassA = snow ? 0xf0f4f8 : isGame ? 0x48a83e : 0x8a9a5a
   const grassB = snow ? 0xe4eaf2 : isGame ? 0x5cba4a : 0x7a8a50
   for (let x = 0; x < w; x++)
-    for (let y = wallY(x) + U(5.5); y < counterTop; y++) {
+    for (let y = fieldTop(x); y < counterTop; y++) {
       const check = Math.floor((x + 3 * y) / U(8)) % 2 === 0
       put(x, y, shade(check ? grassA : grassB))
     }
@@ -249,7 +254,7 @@ export const makeBox = (columns: number, rows: number, season: Season, cond: Con
     // The foul lines out from the plate through first and third, the bases, the plate.
     for (let x = 0; x < w; x++) {
       const y = Math.round(plate.y - (Math.abs(x - cx) / (2 * halfW)) * (plate.y - second.y))
-      if (y > wallY(x) + U(5.5)) put(x, y, shade(0xf4f4f0, dark * 0.6))
+      if (y >= fieldTop(x) + S) put(x, y, shade(0xf4f4f0, dark * 0.6))
     }
     for (const [bx, by] of [[cx + halfW, side], [cx, second.y], [cx - halfW, side]] as const)
       for (let d = 0; d < U(1.5); d++) put(bx + d - 1, by, 0xf4f4f0)
@@ -284,7 +289,7 @@ export const makeBox = (columns: number, rows: number, season: Season, cond: Con
     const spots: [number, number][] = [[0, 0.55], [0.9, 0.62], [0.42, 1.02], [-0.42, 1.02], [-0.9, 0.62], [-1.5, 1.7], [0, 2.05], [1.5, 1.7]]
     for (const [a, b] of spots) {
       const p = onField(a, b)
-      if (p.y > wallY(p.x) + U(6.5)) players.push({ ...p, jersey: white, cap: blue })
+      if (p.y > fieldTop(p.x) + U(2)) players.push({ ...p, jersey: white, cap: blue })
     }
     players.push({ x: plate.x - U(2), y: plate.y, jersey: 0x9a9ea6, cap: 0xc8282a, isBatter: true })
     players.push({ x: plate.x, y: plate.y + U(1), jersey: white, cap: blue })
