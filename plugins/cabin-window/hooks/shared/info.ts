@@ -210,7 +210,23 @@ export const placeParts = (place: string) => {
   return { city, qualifier }
 }
 
-/** The best match in Open-Meteo's geocoding reply. */
+/** The two-letter US state codes, so `Portland, ME` finds Maine (the geocoder spells states out). */
+const US_STATES: Record<string, string> = {
+  al: 'alabama', ak: 'alaska', az: 'arizona', ar: 'arkansas', ca: 'california', co: 'colorado', ct: 'connecticut',
+  de: 'delaware', dc: 'district of columbia', fl: 'florida', ga: 'georgia', hi: 'hawaii', id: 'idaho', il: 'illinois',
+  in: 'indiana', ia: 'iowa', ks: 'kansas', ky: 'kentucky', la: 'louisiana', me: 'maine', md: 'maryland',
+  ma: 'massachusetts', mi: 'michigan', mn: 'minnesota', ms: 'mississippi', mo: 'missouri', mt: 'montana',
+  ne: 'nebraska', nv: 'nevada', nh: 'new hampshire', nj: 'new jersey', nm: 'new mexico', ny: 'new york',
+  nc: 'north carolina', nd: 'north dakota', oh: 'ohio', ok: 'oklahoma', or: 'oregon', pa: 'pennsylvania',
+  ri: 'rhode island', sc: 'south carolina', sd: 'south dakota', tn: 'tennessee', tx: 'texas', ut: 'utah',
+  vt: 'vermont', va: 'virginia', wa: 'washington', wv: 'west virginia', wi: 'wisconsin', wy: 'wyoming',
+}
+
+/**
+ * The best match in Open-Meteo's geocoding reply. The part after the comma is tried as a US
+ * state code (`ME`), then a country code (`FR`), then the start of a state or country name
+ * (`Ill`, `France`); with no match, or nothing after the comma, the geocoder's first result.
+ */
 export const placeFrom = (text: string, qualifier: string) => {
   const results = (JSON.parse(text).results ?? []) as {
     name: string
@@ -220,8 +236,14 @@ export const placeFrom = (text: string, qualifier: string) => {
     country?: string
     country_code?: string
   }[]
-  const q = qualifier.toLowerCase()
-  const hit = results.find(r => !q || [r.admin1, r.country, r.country_code].some(v => v?.toLowerCase().startsWith(q))) ?? results[0]
+  const q = qualifier.trim().toLowerCase()
+  const state = US_STATES[q]
+  const hit =
+    (q &&
+      ((state && results.find(r => r.country_code?.toLowerCase() === 'us' && r.admin1?.toLowerCase() === state)) ||
+        (q.length === 2 && results.find(r => r.country_code?.toLowerCase() === q)) ||
+        results.find(r => [r.admin1, r.country].some(v => v?.toLowerCase().startsWith(q))))) ||
+    results[0]
   return hit ? { lat: hit.latitude, lon: hit.longitude, name: hit.name } : undefined
 }
 
