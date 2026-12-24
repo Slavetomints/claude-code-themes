@@ -21,7 +21,7 @@ The sea is alive. The **surf builds with the real wind** and crashes on the rock
 a storm, and **fog rolls in off the water** when the weather turns. The sea takes a
 different cast with the season, and in winter snow settles on the rocks.
 
-### The beam
+## The beam
 
 After dark the **lantern turns** and the **beam sweeps out** across the sky and the
 sea, the way a real light does. Set your town once and the coast runs on your
