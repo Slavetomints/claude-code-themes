@@ -39,7 +39,7 @@ cd site && bundle install && bundle exec jekyll serve --port 4000
 
 The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, every action pinned to a commit SHA:
 
-- `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all eleven.
+- `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all eleven; `test-other-os` reruns the tests on macOS and Windows.
 - `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
 - `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
