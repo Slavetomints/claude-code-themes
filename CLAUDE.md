@@ -44,6 +44,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 
 - `test.yml`: sync check, `tools/check-versions.sh`, `tools/typecheck.sh` (the tools' TypeScript), strict and directory validation, tests for all eleven; `test-other-os` reruns the tests on macOS and Windows.
 - `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
+- `linked-issue.yml`: fails a PR that doesn't link an issue it closes (a `Closes #N` or the sidebar) and comments how to add one; Dependabot and `status: no linked issue` skip it.
 - `lint.yml`: actionlint, shellcheck on `tools/*.sh`, ESLint (`eslint.config.mjs`), typos (`_typos.toml`), markdownlint (`.markdownlint-cli2.jsonc`), yamllint (`.yamllint.yml`), ruff on `tools/*.py` (`ruff.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
