@@ -22,12 +22,16 @@ jobs:
           # Authenticated requests, so github.com links aren't rate-limited.
           GITHUB_TOKEN: ${{ github.token }}
         with:
-          # Gently: GitHub Pages answers a burst of requests with 503s.
+          # Gently: GitHub Pages answers a burst of requests with 503s. Links to the project's
+          # own files on main and on its site are checked against this checkout instead, so a
+          # pull request that adds a doc or an image passes before it's merged and deployed.
           args: >-
             --no-progress
             --max-concurrency 4
             --max-retries 4
             --retry-wait-time 10
+            --remap 'https://github\.com/Slavetomints/claude-code-themes/(?:blob|tree)/main/([^#?]*) file://${{ github.workspace }}/$1'
+            --remap 'https://claude-themes\.slavetomints\.com/assets/([^#?]*) file://${{ github.workspace }}/site/assets/$1'
             --exclude-path site/_site
             README.md CONTRIBUTING.md CHANGELOG.md docs/*.md plugins/*/README.md
           fail: true
