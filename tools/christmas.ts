@@ -60,7 +60,6 @@ const shot = (kind: 'view' | 'card', scene: string, phase: Phase, weather = 'sno
   const rows = kind === 'view' ? 10 : 20
   const c = makeRoom(kind, columns, rows, season, { ...CLEAR, ...PRESETS[weather], phase }, { title: 'MERRY CHRISTMAS', now: () => EVE, scene })
   for (let i = 0; i < steps; i++) stepRoom(c, rand)
-  if (scene === 'visit') c.sleighX = c.win.x0 + (c.win.x1 - c.win.x0) * 0.25
   return frame(columns, rows, roomCells(c, paintRoom(c)))
 }
 const stack = (name: string, frames: string[]) =>
