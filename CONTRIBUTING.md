@@ -13,6 +13,7 @@ Ideas you don't want to build yourself are welcome as [issues](https://github.co
 - **Change something every theme shares**: [changing the shared engine](docs/development/shared-engine.md).
 - **Understand how the project is put together**: [how it fits together](docs/development/architecture.md).
 - **Write code that reads like the rest**: the [code standards](docs/development/code-standards.md).
+- **Look up a word** (cell, spec, conditions, drift, takeover): the [glossary](docs/development/glossary.md).
 
 ## Finding something to work on
 
@@ -31,6 +32,8 @@ Every open issue carries one `status:` label saying where it stands:
 Issues and pull requests that go quiet for 60 days get a nudge and `status: stale`, and close 14 days later unless something happens; anything accepting PRs, claimed, in progress or blocked is never nudged.
 
 ## The short version
+
+The whole path, from issue to release and who does each step, is in [the contributor workflow](docs/development/contributor-workflow.md).
 
 - There should be an [issue before a pull request](docs/development/commits-and-prs.md#issues-come-first); link it with `Closes #123`.
 - Work on a branch named `type/scope/subject`; the PR title is set from it automatically.
