@@ -6,6 +6,7 @@ A Claude Code plugin marketplace (`slavetomints-themes`) of pixel-art terminal t
 
 - `.claude-plugin/marketplace.json`: the marketplace; one entry per theme.
 - `shared/`: the engine (seasons, sun, weather, welcome card, skyline engine, pixels, font).
+- `spec.tsx`: a type stand-in for a theme's `hooks/spec.tsx`, so the root `shared/register.tsx` resolves `../spec` in editors and type checks. Never shipped.
 - `plugins/<theme>/`: each theme. `hooks/spec.tsx` is its spec (drawings, colors, place); `hooks/shared/` is a copy of `shared/`, and its `register.tsx` is the module every theme loads (`hooks/hooks.json` names it). Every engine call (`$`, `on`) lives in `shared/register.tsx`, written out at the call, so the Claude directory's scan can read it; `theme.tsx`, `info.ts` and the rest stay plain functions.
 - `docs/<theme>.md`: each theme's docs. `assets/<theme>/`: its previews. `assets/showcase/`: the README's animated showcase and gallery.
 - `site/`: the Jekyll promo site, live at claude-themes.slavetomints.com via `.github/workflows/site.yml`. Link its CSS and JS through the `versioned` filter (`site/_plugins/versioned.rb`), which adds a content hash so a deploy never serves a stale copy.

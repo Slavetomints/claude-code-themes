@@ -46,16 +46,20 @@ const assetsToCopy = new Set<string>()
 const missing: string[] = []
 const searchIndex: { title: string; url: string; group: string; text: string }[] = []
 
-/** Markdown to plain text for the client-side search index. */
+/**
+ * Markdown to plain text for the client-side search index: the whole page, so a word near
+ * the end of a long doc finds it. Code blocks, images, link targets and HTML tags are
+ * dropped; the docs are small, so the index stays small too.
+ */
 const plain = (md: string) =>
   md
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
     .replace(/[#>*_`|~-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 600)
 
 /** Rewrite one doc's body: pull the H1 as the title, fix image and inter-doc links. */
 const transform = (abs: string, body: string): { title: string; out: string } => {
