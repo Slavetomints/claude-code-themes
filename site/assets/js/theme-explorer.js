@@ -1,6 +1,7 @@
 // Generic theme playground. A theme's bundle sets window.ThemeEngine with a make(state)
-// that returns a drawing ({ columns, rows, step, cells }) and a list of controls; this script
-// runs it on a canvas with those controls. Progressive enhancement: with no engine or canvas,
+// that returns a drawing ({ columns, rows, step, cells }), a card(state) that returns the
+// welcome card's, and a list of controls; this script runs both on canvases with those
+// controls (the dropdown is cx-select.js). Progressive enhancement: with no engine or canvas,
 // the static banner is left in place. Shares the city explorer's cell decoding and cx-* styles.
 (function () {
   'use strict'
@@ -34,6 +35,7 @@
   function Explorer(root) {
     this.root = root
     this.state = {}
+    this.dropdowns = {}
     ;(E.controls || []).forEach(function (c) { this.state[c.key] = (E.defaults || {})[c.key] != null ? E.defaults[c.key] : c.values[0].v }, this)
     this.reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.last = 0
@@ -46,18 +48,32 @@
     }
   }
 
-  Explorer.prototype.build = function () {
-    var self = this
-    this.root.innerHTML = ''
+  // One canvas: the window above the prompt, or the welcome card.
+  Explorer.prototype.screen = function (caption, label, make) {
+    var fig = document.createElement('figure')
+    fig.className = 'cx-screen'
     var stage = document.createElement('div')
     stage.className = 'cx-stage'
     var canvas = document.createElement('canvas')
     canvas.className = 'cx-canvas'
     canvas.setAttribute('role', 'img')
-    canvas.setAttribute('aria-label', 'Live ' + (E.name || 'theme') + ' scene')
+    canvas.setAttribute('aria-label', label)
     stage.appendChild(canvas)
-    this.canvas = canvas
-    this.ctx = canvas.getContext('2d')
+    fig.appendChild(stage)
+    var cap = document.createElement('figcaption')
+    cap.className = 'cx-caption'
+    cap.textContent = caption
+    fig.appendChild(cap)
+    this.root.appendChild(fig)
+    return { fig: fig, canvas: canvas, ctx: canvas.getContext('2d'), make: make, visible: true }
+  }
+
+  Explorer.prototype.build = function () {
+    var self = this
+    this.root.innerHTML = ''
+    var name = E.name || 'theme'
+    this.screens = [this.screen('Above the prompt', 'Live ' + name + ' window above the prompt', E.make)]
+    if (E.card) this.screens.push(this.screen('The welcome card', 'Live ' + name + ' welcome card', E.card))
 
     var controls = document.createElement('div')
     controls.className = 'cx-controls'
@@ -71,8 +87,7 @@
       actions.appendChild(rnd)
       controls.appendChild(actions)
     }
-    this.root.appendChild(stage)
-    this.root.appendChild(controls)
+    this.root.insertBefore(controls, this.screens[1] ? this.screens[1].fig : null)
   }
 
   Explorer.prototype.group = function (c) {
@@ -83,18 +98,10 @@
     lab.className = 'cx-label'; lab.textContent = c.label
     wrap.appendChild(lab)
     // A long list of choices (the weather) is a dropdown rather than a wall of buttons.
-    if (c.values.length > 8) {
-      var sel = document.createElement('select')
-      sel.className = 'cx-select'; sel.dataset.field = c.key
-      sel.setAttribute('aria-label', c.label)
-      c.values.forEach(function (o) {
-        var opt = document.createElement('option')
-        opt.value = o.v; opt.textContent = o.label
-        sel.appendChild(opt)
-      })
-      sel.value = self.state[c.key]
-      sel.addEventListener('change', function () { self.state[c.key] = sel.value; self.rebuild() })
-      wrap.appendChild(sel)
+    if (c.values.length > 8 && window.cxSelect) {
+      var dd = window.cxSelect(c.label, c.values, self.state[c.key], function (v) { self.state[c.key] = v; self.rebuild() })
+      self.dropdowns[c.key] = dd
+      wrap.appendChild(dd.el)
       return wrap
     }
     var seg = document.createElement('div')
@@ -120,7 +127,7 @@
       var field = seg.dataset.field
       Array.prototype.forEach.call(seg.children, function (ch) { ch.className = ch.dataset.k === self.state[field] ? 'on' : '' })
     })
-    Array.prototype.forEach.call(this.root.querySelectorAll('.cx-select'), function (sel) { sel.value = self.state[sel.dataset.field] })
+    for (var key in this.dropdowns) this.dropdowns[key].set(this.state[key])
   }
 
   Explorer.prototype.randomize = function () {
@@ -131,20 +138,30 @@
   }
 
   Explorer.prototype.rebuild = function () {
-    this.drawing = E.make(this.state)
-    var cols = this.drawing.columns, rows = this.drawing.rows
-    if (this.canvas.width !== cols * CW || this.canvas.height !== rows * CH) {
-      this.canvas.width = cols * CW
-      this.canvas.height = rows * CH
-      this.image = this.ctx.createImageData(this.canvas.width, this.canvas.height)
-    }
-    this.cols = cols; this.rows = rows
-    this.draw()
+    var self = this
+    this.screens = this.screens.filter(function (sc, i) {
+      try { sc.drawing = sc.make(self.state) } catch (e) {
+        // A card that can't draw leaves the window on its own; a window that can't, the banner.
+        if (i === 0) throw e
+        sc.fig.remove()
+        return false
+      }
+      var cols = sc.drawing.columns, rows = sc.drawing.rows
+      if (sc.canvas.width !== cols * CW || sc.canvas.height !== rows * CH) {
+        sc.canvas.width = cols * CW
+        sc.canvas.height = rows * CH
+        sc.canvas.style.aspectRatio = sc.canvas.width + ' / ' + sc.canvas.height
+        sc.image = sc.ctx.createImageData(sc.canvas.width, sc.canvas.height)
+      }
+      sc.cols = cols; sc.rows = rows
+      self.draw(sc)
+      return true
+    })
   }
 
-  Explorer.prototype.draw = function () {
-    var words = decode(this.drawing.cells())
-    var data = this.image.data, W = this.canvas.width, cols = this.cols, rows = this.rows
+  Explorer.prototype.draw = function (sc) {
+    var words = decode(sc.drawing.cells())
+    var data = sc.image.data, W = sc.canvas.width, cols = sc.cols, rows = sc.rows
     for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
       var i = (r * cols + c) * 3, glyph = words[i], fg = words[i + 1], bg = words[i + 2]
       for (var y = 0; y < CH; y++) for (var x = 0; x < CW; x++) {
@@ -153,28 +170,33 @@
         data[o] = (color >> 16) & 0xff; data[o + 1] = (color >> 8) & 0xff; data[o + 2] = color & 0xff; data[o + 3] = 255
       }
     }
-    this.ctx.putImageData(this.image, 0, 0)
+    sc.ctx.putImageData(sc.image, 0, 0)
   }
 
   Explorer.prototype.loop = function (t) {
     this.raf = requestAnimationFrame(this.loop)
     if (t - this.last < 60) return
     this.last = t
-    if (this.visible === false) return
-    this.drawing.step()
-    this.draw()
+    var self = this
+    this.screens.forEach(function (sc) {
+      if (!sc.visible) return
+      sc.drawing.step()
+      self.draw(sc)
+    })
   }
 
   Explorer.prototype.observeVisibility = function () {
-    var self = this
-    this.visible = true
     if (!window.IntersectionObserver) return
-    new IntersectionObserver(function (es) { self.visible = es[0].isIntersecting }, { threshold: 0.05 }).observe(this.canvas)
+    this.screens.forEach(function (sc) {
+      new IntersectionObserver(function (es) { sc.visible = es[0].isIntersecting }, { threshold: 0.05 }).observe(sc.canvas)
+    })
   }
 
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('.theme-explorer'), function (el) {
-      try { new Explorer(el) } catch (e) { /* leave the fallback banner */ }
+      // The static banner comes back if the window itself can't draw.
+      var banner = el.innerHTML
+      try { new Explorer(el) } catch (e) { el.innerHTML = banner }
     })
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
