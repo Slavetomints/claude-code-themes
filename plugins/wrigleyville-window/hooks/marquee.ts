@@ -39,6 +39,8 @@ export type Marquee = {
   sky: Uint8Array
   /** Lit at night: the marquee, its letters, the light towers. */
   glowing: Uint8Array
+  /** The gate level under the awning's banner: its first and last pixel rows. */
+  gates: { top: number; bottom: number }
   /** The message board's lights, which shimmer. */
   led: number[]
   fans: { x: number; y: number; c: number; phase: number }[]
@@ -108,7 +110,8 @@ export const makeMarquee = (columns: number, rows: number, season: Season, cond:
   // tile awning over the gates with WELCOME TO THE FRIENDLY CONFINES on its green banner.
   const roof = Math.round(h * 0.12)
   const street = h - U(4)
-  const awning = Math.round(h * 0.77)
+  // Under the awning and its banner, the gate level: tall enough to read as doors.
+  const awning = Math.min(Math.round(h * 0.77), street - U(4) - 7 - Math.max(4, U(5)))
   const snow = season === 'winter' || isSnowy(cond)
   const green = 0x2a5a3a
   const greenDark = 0x1e4230
@@ -134,8 +137,23 @@ export const makeMarquee = (columns: number, rows: number, season: Season, cond:
   const banner = layout('WELCOME TO THE FRIENDLY CONFINES', 1, true)
   for (let y = awning + U(4); y < awning + U(4) + 7; y++) for (let x = 0; x < w; x++) put(x, y, y === awning + U(4) ? greenDark : green)
   banner.dots.forEach(([dx, dy]) => put(Math.round(w * 0.5) - Math.floor(banner.width / 2) + dx, awning + U(4) + 1 + dy, 0xf0f0ea, true))
-  for (let y = awning + U(4) + 7; y < street; y++)
-    for (let x = 0; x < w; x++) put(x, y, x % U(9) < U(1) ? green : (x + y) % 3 === 0 ? 0x2a4a34 : 0x16140f)
+  // The gates: green steel posts with a door between each pair. In season they stand open on
+  // the lit concourse (warm at night); the rest of the year, roll-up shutters are down.
+  const gateTop = awning + U(4) + 7
+  const bay = U(9)
+  for (let y = gateTop; y < street; y++)
+    for (let x = 0; x < w; x++) {
+      const inBay = x % bay
+      if (inBay < U(1)) { put(x, y, green); continue }
+      if (y === gateTop) { put(x, y, greenDark); continue }
+      // Each bay is a pair of doors: framed at its sides and split down the middle.
+      const edge = inBay === U(1) || inBay === bay - 1 || inBay === Math.floor((U(1) + bay) / 2)
+      if (edge) { put(x, y, mix(green, 0x000000, 0.25)); continue }
+      if (isGame) {
+        const lit = isNight || phase === 'dusk'
+        put(x, y, lit ? mix(0xffd890, 0x8a6a3a, (y - gateTop) / Math.max(1, street - gateTop)) : mix(0x3a3428, 0x5a5040, (y - gateTop) / Math.max(1, street - gateTop)), lit)
+      } else put(x, y, (y - gateTop) % 2 === 0 ? 0x4a6a52 : 0x3a5a44)
+    }
 
   // The marquee: red, an arched crown with scrolls at its shoulders and a cream line inset
   // round its edge. WRIGLEY FIELD rides the arch, HOME OF small beneath it, CHICAGO CUBS big;
@@ -237,6 +255,7 @@ export const makeMarquee = (columns: number, rows: number, season: Season, cond:
     base,
     sky,
     glowing,
+    gates: { top: gateTop, bottom: street - 1 },
     led,
     fans,
     fall: cond.precip !== 'none' || cond.isBlowing ? makeFall(season, cond, 0, 0, w, h, S, isNight, rng(37 + w)) : undefined,
