@@ -34,6 +34,7 @@ claude plugin validate --strict .                      # the marketplace
 claude plugin test plugins/<theme>                     # offline, no login needed
 tools/sync-shared.sh && tools/sync-shared.sh --check
 npx eslint .                                           # after npm ci
+tools/typecheck.sh                                     # tools/*.ts, after npm ci
 tools/preview.sh                                       # every theme's previews
 tools/site-heroes.sh                                   # showcase, gallery, icons, site hero
 cd site && bundle install && bundle exec jekyll serve --port 4000
@@ -41,7 +42,7 @@ cd site && bundle install && bundle exec jekyll serve --port 4000
 
 The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, every action pinned to a commit SHA:
 
-- `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all eleven; `test-other-os` reruns the tests on macOS and Windows.
+- `test.yml`: sync check, `tools/check-versions.sh`, `tools/typecheck.sh` (the tools' TypeScript), strict and directory validation, tests for all eleven; `test-other-os` reruns the tests on macOS and Windows.
 - `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
 - `linked-issue.yml`: fails a PR that doesn't link an issue it closes (a `Closes #N` or the sidebar) and comments how to add one; Dependabot and `status: no linked issue` skip it.
 - `lint.yml`: actionlint, shellcheck on `tools/*.sh`, ESLint (`eslint.config.mjs`), typos (`_typos.toml`), markdownlint (`.markdownlint-cli2.jsonc`), yamllint (`.yamllint.yml`), ruff on `tools/*.py` (`ruff.toml`).
