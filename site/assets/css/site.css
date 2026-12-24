@@ -35,6 +35,10 @@ body {
   overflow-x: hidden;
 }
 a { color: var(--violet); text-decoration: none; transition: color 160ms; }
+/* The first thing a keyboard reaches: hidden until focused, then a pill at the top left. */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: var(--accent); color: #120d1c; font-weight: 600; transition: top 160ms; }
+.skip-link:focus { top: 12px; outline: 2px solid var(--text); outline-offset: 2px; }
+main:focus { outline: none; }
 a:hover { color: var(--text); }
 img { display: block; max-width: 100%; image-rendering: pixelated; }
 code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.9em; }
@@ -94,7 +98,8 @@ h1, h2, h3 { font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; margi
 .copy.done { background: var(--green); }
 
 /* HERO. */
-.hero { padding: 48px 0 24px; display: grid; gap: 36px; align-items: center; }
+/* minmax(0, 1fr): the column can shrink below its content (the unwrapped install command) on a phone. */
+.hero { padding: 48px 0 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-items: center; }
 .hero h1 { font-size: clamp(40px, 8vw, 86px); margin: 16px 0 18px; }
 .hero .lede { font-size: clamp(17px, 2.4vw, 21px); color: #d9d4e6; margin: 0 0 10px; max-width: 42ch; }
 .hero .sub { color: var(--dim); margin: 0 0 24px; max-width: 46ch; }
@@ -189,7 +194,7 @@ section { padding: 56px 0; }
   .stats { grid-template-columns: repeat(4, 1fr); }
 }
 @media (min-width: 900px) {
-  .hero { grid-template-columns: 1.1fr 1fr; padding-top: 72px; }
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); padding-top: 72px; }
   .gallery { grid-template-columns: repeat(3, 1fr); }
   .lanes { grid-template-columns: repeat(3, 1fr); }
 }
@@ -203,6 +208,8 @@ section { padding: 56px 0; }
 .post-crumb a:hover { color: var(--accent); }
 .post-title { font-family: Silkscreen, monospace; font-weight: 400; letter-spacing: 0; color: var(--accent);
   font-size: clamp(30px, 6vw, 56px); }
+/* The hero's 40px floor is too big for a long name ("Wrigleyville.") on a 320px phone. */
+.hero h1.post-title { font-size: clamp(24px, 8vw, 86px); }
 .post-dot { color: var(--text); }
 .post-banner { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line-2);
   box-shadow: 0 30px 70px -30px #000, 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent) inset; }
@@ -308,7 +315,7 @@ section { padding: 56px 0; }
 .random-theme { cursor: pointer; }
 
 /* Docs: a sidebar index beside the rendered markdown. */
-.docs-grid { display: grid; gap: 28px; grid-template-columns: 1fr; padding-top: 28px; padding-bottom: 40px; }
+.docs-grid { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); padding-top: 28px; padding-bottom: 40px; }
 @media (min-width: 900px) { .docs-grid { grid-template-columns: 210px minmax(0, 1fr); align-items: start; } }
 .docs-side { font-size: 0.92em; }
 @media (min-width: 900px) { .docs-side { position: sticky; top: 88px; max-height: calc(100vh - 110px); overflow: auto; } }
@@ -331,11 +338,13 @@ section { padding: 56px 0; }
 .docs-main img { max-width: 100%; height: auto; border-radius: 10px; margin: 8px 0 20px; border: 1px solid rgba(255, 255, 255, 0.07); image-rendering: pixelated; }
 .docs-main a { color: var(--accent); }
 .docs-main a:hover { text-decoration: underline; }
-.docs-main code { font-family: "JetBrains Mono", monospace; font-size: 0.86em; background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 5px; }
+.docs-main code { font-family: "JetBrains Mono", monospace; font-size: 0.86em; background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
 .docs-main pre { overflow: auto; background: rgba(0, 0, 0, 0.3); padding: 14px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.07); }
-.docs-main pre code { background: none; padding: 0; }
+.docs-main pre code { background: none; padding: 0; overflow-wrap: normal; }
 .docs-main table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 0.95em; }
-.docs-main th, .docs-main td { text-align: left; padding: 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.09); vertical-align: top; }
+.docs-main th, .docs-main td { text-align: left; padding: 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.09); vertical-align: top; overflow-wrap: anywhere; }
+/* On a phone, a table's cells get narrower padding so its columns fit. */
+@media (max-width: 520px) { .docs-main th, .docs-main td { padding: 6px 6px; } }
 .docs-main th { color: var(--dim); font-weight: 600; font-size: 0.86em; }
 .docs-main blockquote { margin: 0 0 18px; padding: 2px 16px; border-left: 3px solid rgba(255, 255, 255, 0.15); color: var(--dim); }
 .docs-source { margin: 36px 0 0; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.9em; }
