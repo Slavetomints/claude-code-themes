@@ -94,7 +94,7 @@ The portal lets you submit with these findings. The scan then refuses the versio
 
 The statement (the same for every theme; the README it points to is each theme's own):
 
-```
+```text
 Each refused finding is disclosed in this plugin's README, under "What it runs, reads, writes and sends":
 
 - Settings file: it writes one file, its terminal color theme at ~/.claude/themes/<slug>.json, which Claude Code's /theme lists. The path holds the user's home folder, so it can't be fixed text. It rewrites the file only when its contents change, and writes nothing else.

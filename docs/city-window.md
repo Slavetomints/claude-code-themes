@@ -29,7 +29,7 @@ A high-rise window above the [Claude Code](https://claude.com/claude-code) promp
 
 ## Install
 
-```
+```text
 /plugin marketplace add Slavetomints/claude-code-themes
 /plugin install city-window@slavetomints-themes
 /plugin configure city-window@slavetomints-themes

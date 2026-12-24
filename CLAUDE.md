@@ -42,7 +42,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 
 - `test.yml`: sync check, `tools/check-versions.sh`, strict and directory validation, tests for all eleven; `test-other-os` reruns the tests on macOS and Windows.
 - `commits.yml`: commitlint (`commitlint.config.mjs`) on each PR commit and the PR title.
-- `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`).
+- `lint.yml`: actionlint, shellcheck on `tools/*.sh`, typos (`_typos.toml`), markdownlint (`.markdownlint-cli2.jsonc`), yamllint (`.yamllint.yml`), ruff on `tools/*.py` (`ruff.toml`).
 - `codeql.yml`, `scorecard.yml`: code scanning and OpenSSF Scorecard.
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
 - `check-engine-bundles.yml`: each playground bundle (`site/assets/js/*-engine.js`) matches the engine it's built from.
@@ -85,7 +85,7 @@ Git tags: `v<version>` for a release (it triggers `release.yml`), and `<plugin>-
 
 ## Issues
 
-Every issue follows its form in `.github/ISSUE_TEMPLATE/` (theme idea, city request, bug, feature request, terminal report), including ones filed with `gh issue create`, which skips the forms. The body uses the form's field labels as `### <label>` sections in order, its preflight boxes ticked (`- [X] ...`), its dropdowns answered with one of their options, and the form's title prefix (`Theme idea: `, `Feature: `) and labels. Anything extra, like a starting point or a done-when checklist, goes in a section after the form's own. CI, tooling and docs work uses the feature request form.
+Every issue follows its form in `.github/ISSUE_TEMPLATE/` (theme idea, city request, bug, feature request, terminal report), including ones filed with `gh issue create`, which skips the forms. The body uses the form's field labels as `### <label>` sections in order, its preflight boxes ticked (`- [X] ...`), its dropdowns answered with one of their options, and the form's title prefix (`Theme idea:`, `Feature:`) and labels. Anything extra, like a starting point or a done-when checklist, goes in a section after the form's own. CI, tooling and docs work uses the feature request form.
 
 ## Privacy
 
