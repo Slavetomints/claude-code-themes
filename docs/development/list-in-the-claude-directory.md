@@ -36,16 +36,16 @@ Review time isn't fixed. A version passes, gets held for a reviewer (not a rejec
 
 | Plugin path | Listed as | Hosts | What it sends |
 | --- | --- | --- | --- |
-| `plugins/cabin-window` | Cabin | `api.weather.gov`, `api.open-meteo.com`, `geocoding-api.open-meteo.com` | The town you set, only if you set one |
+| `plugins/cabin-window` | Cabin Window | `api.weather.gov`, `api.open-meteo.com`, `geocoding-api.open-meteo.com` | The town you set, only if you set one |
 | `plugins/campfire-window` | Campfire | the same three | The town you set, only if you set one |
 | `plugins/christmas-window` | Christmas | the same three | The town you set, only if you set one |
 | `plugins/city-window` | City Skyline | `api.weather.gov`, `api.open-meteo.com` | The chosen city's own coordinates, never yours |
 | `plugins/garden-window` | Garden | the same three as Cabin | The town you set, only if you set one |
 | `plugins/lighthouse-window` | Lighthouse | the same three | The town you set, only if you set one |
-| `plugins/neon-window` | Halcyon | the same three | The town you set, only if you set one |
+| `plugins/neon-window` | Neon City | the same three | The town you set, only if you set one |
 | `plugins/newyear-window` | New Year | the same three | The town you set, only if you set one |
 | `plugins/space-window` | Space Station | `api.wheretheiss.at`, `services.swpc.noaa.gov`, `api.open-meteo.com`, `api.weather.gov`, `geocoding-api.open-meteo.com` | Nothing to the ISS and NOAA feeds. The point under the ISS to Open-Meteo. The town you set, if any |
-| `plugins/train-window` | Train | the same three as Cabin | The town you set, only if you set one |
+| `plugins/train-window` | Train Window | the same three as Cabin | The town you set, only if you set one |
 | `plugins/wrigleyville-window` | Wrigleyville | `api.weather.gov`, `api.open-meteo.com` | Wrigley Field's coordinates, never yours |
 
 **Order:** submit the first ten on day one. Leave Wrigleyville for day two, after reading the [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy). Its marquee shows real trademarks (WRIGLEY FIELD, HOME OF CHICAGO CUBS), and the submission pages don't say how brand use is treated. If you're new to the portal, submit one theme first (Campfire is a good one) to learn the form, then the rest.
