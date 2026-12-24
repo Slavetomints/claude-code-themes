@@ -4,10 +4,19 @@ What you need on your machine to work on the themes, and how to run them locally
 
 ## What you need
 
-- **Node 22.18 or newer** (`node --version`). The tools are TypeScript run directly by Node, no build step.
-- **ImageMagick 7** (`magick --version`), for rendering the preview images.
-- **Claude Code** (`claude --version`), to validate and test plugins. Testing is offline and needs no login.
-- **Ruby, Bundler and Jekyll**, only if you touch the promo site in `site/` (`cd site && bundle install`).
+- **Node 22.18 or newer**. The tools are TypeScript run directly by Node, no build step. `.nvmrc` names the major version CI uses, so `nvm use` (or `fnm use`) picks it; `package.json`'s `engines` names the minimum.
+- **ImageMagick 7**, for rendering the preview images.
+- **Claude Code**, to validate and test plugins. Testing is offline and needs no login. `npm ci` installs the version CI pins, as `npx claude`.
+- **Ruby, Bundler and Jekyll**, only if you touch the promo site in `site/` (`cd site && bundle install`). `site/.ruby-version` names the Ruby CI uses, which rbenv, asdf and chruby pick up inside `site/`.
+
+Check each:
+
+```sh
+node --version     # v22.18.0 or newer
+magick --version   # Version: ImageMagick 7.x
+claude --version   # any recent version; npx --no-install claude --version for CI's
+cd site && ruby --version   # ruby 3.4.x, only for the site
+```
 
 ## Clone and bootstrap
 
