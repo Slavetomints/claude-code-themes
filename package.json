@@ -23,11 +23,11 @@
     "globals": "17.15.1",
     "markdownlint-cli2": "0.25.0",
     "playwright": "1.66.1",
-    "typescript": "7.1.2",
+    "typescript": "5.8.3",
     "typescript-eslint": "8.77.0"
   },
   "allowScripts": {
-    "@anthropic-ai/claude-code@2.1.353": true
+    "@anthropic-ai/claude-code@2.1.354": true
   },
   "overrides": {
     "katex": "0.18.2"

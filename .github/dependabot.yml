@@ -21,6 +21,11 @@ updates:
       prefix: build
       include: scope
     labels: ['type: dependencies', 'area: ci']
+    # typescript-eslint supports TypeScript only below 6.1, so a newer major can't install
+    # with it. Drop this once typescript-eslint supports the next major.
+    ignore:
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     groups:
       ci-tools:
         patterns: ['*']
