@@ -70,7 +70,7 @@ By hand, matching the code around it. There is no formatter: the drawing code is
 
 ## Tests
 
-A testing guide is coming (**new**: [#170](https://github.com/Slavetomints/claude-code-themes/issues/170)). In short:
+The [testing guide](testing.md) has the detail. In short:
 
 - Each theme has `tests/module.test.tsx` (the module loads and draws) and tests for what it draws.
 - A drawing change adds or updates a test that would have failed before it: a pixel difference between two weathers, a feature that appears at night, a fish that stays in its pond.

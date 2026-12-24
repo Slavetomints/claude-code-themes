@@ -29,6 +29,8 @@ A Claude Code plugin marketplace (`slavetomints-themes`) of pixel-art terminal t
 ## Commands
 
 ```sh
+npm run check                                          # every check CI runs (after npm ci); -- --site adds the site
+npm run fix                                            # sync, ESLint and markdownlint fixes, ruff format
 claude plugin validate --strict plugins/<theme>        # also: --profile directory
 claude plugin validate --strict .                      # the marketplace
 claude plugin test plugins/<theme>                     # offline, no login needed
@@ -50,6 +52,7 @@ The renderers need Node 22.18+ and ImageMagick 7. CI in `.github/workflows/`, ev
 - `links.yml`: lychee over the Markdown. `site.yml`: builds and html-proofs on PRs, deploys from main.
 - `check-engine-bundles.yml`: each playground bundle (`site/assets/js/*-engine.js`) matches the engine it's built from.
 - `previews.yml`: renders every theme's previews on PRs that touch them, as a run artifact.
+- `stale.yml`: daily, marks an issue or PR quiet for 60 days `status: stale` with a comment and closes it 14 days later; never `status: accepting prs`, `claimed`, `blocked` or `in progress`, theme ideas, good first issues or help wanted.
 - `labeler.yml` (rules in `.github/labeler.yml`), `size.yml` (size labels, ignoring generated files and shared/ copies), `welcome.yml` (first issue or PR).
 - `release.yml`: on a `v1.2.3` tag, checks versions, publishes the release from CHANGELOG.md, tags each plugin.
 - Dependabot (`.github/dependabot.yml`) updates the actions, the npm tools and the site's gems weekly.
@@ -76,7 +79,7 @@ Follow `docs/development/add-a-city.md`: data file in `plugins/city-window/hooks
 
 ## Versions and commits
 
-Every theme shares one version. On each release, bump all eleven `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so.
+Every theme shares one version. On each release, bump all eleven `plugin.json` versions together and add a CHANGELOG entry, unless told otherwise; `tools/check-versions.sh` checks both. Releasing is pushing a `v<version>` tag, only when the owner says so. The steps, triage, merging and Dependabot are in `docs/development/maintaining.md`.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, like `feat(campfire): draw meteors from their shower's radiant`. Types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional; when given it's a theme (cabin, city, space, neon, train, campfire, christmas, newyear, lighthouse, garden, wrigleyville) or shared, site, tools, ci, deps, release. Subject lowercase and imperative, header at most 72 characters, no trailing period, blank line before the body. PR titles follow the same rule (they become the squash commit). Rules in `commitlint.config.mjs`; commits before 2026-12-15 predate the convention.
 

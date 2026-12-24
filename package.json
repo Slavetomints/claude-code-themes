@@ -6,6 +6,10 @@
   "engines": {
     "node": ">=22.18"
   },
+  "scripts": {
+    "check": "tools/check.sh",
+    "fix": "tools/fix.sh"
+  },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.353",
     "@commitlint/cli": "21.3.0",
@@ -15,6 +19,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-jsdoc": "65.9.3",
     "globals": "17.15.1",
+    "markdownlint-cli2": "0.24.2",
     "typescript": "5.8.3",
     "typescript-eslint": "8.77.0"
   },

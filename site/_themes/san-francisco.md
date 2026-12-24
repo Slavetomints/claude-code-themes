@@ -17,7 +17,7 @@ The **Transamerica Pyramid** narrows to its white needle, the tapering
 **Salesforce Tower** stands tallest over the skyline, **Coit Tower** sits round on
 its hill, and the bank towers of the Financial District fill in between.
 
-### The bridge, built for the bridge
+## The bridge, built for the bridge
 
 The **Golden Gate Bridge** crosses the strait in international orange, drawn with
 its own engine primitive: two towers, the main cable swooping between them and down

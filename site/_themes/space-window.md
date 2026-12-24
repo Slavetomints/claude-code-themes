@@ -21,7 +21,7 @@ Because the real station circles the Earth every ninety minutes, you get a
 **lightning** flicker on the dark Earth below, and **aurora** glows as bright as
 tonight's real K index.
 
-### The real weather, from orbit
+## The real weather, from orbit
 
 The **weather below is the live weather under the station**, wherever it is:
 the clouds, rain, snow and storms on the ground beneath it right now. The welcome
