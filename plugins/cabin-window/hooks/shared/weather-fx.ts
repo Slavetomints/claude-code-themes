@@ -1,11 +1,13 @@
 // The things that make each weather look like itself in a still frame, not only in motion:
 // a cloud deck, a thunderhead on the horizon, lightning bolts, drops and trickles on the
-// glass, icicles, snow and hail piled in the pane corners, wind lines, and a tornado's
-// debris. Pure pixel work on a `w * h` buffer; the scenes decide where and when.
+// glass, icicles, snow and hail piled in the pane corners, wind lines, and a tornado with
+// its debris. Pure pixel work on a `w * h` buffer; the scenes decide where and when.
 // Shared by every theme: edit shared/ at the repo root, then run tools/sync-shared.sh.
 
 import { mixColor as mix } from './conditions'
 import type { Conditions } from './conditions'
+import { makeClouds, paintClouds } from './season'
+import type { Cloud } from './season'
 
 type Rand = () => number
 
@@ -208,6 +210,57 @@ export const paintGusts = (px: Uint32Array, w: number, gusts: Gust[], color: num
   }
 }
 
+/** A tornado out on the horizon: its middle, its top and foot, and the air it shows in. */
+export type Funnel = { x: number; top: number; bottom: number; air: Uint8Array }
+
+/**
+ * Where a tornado shows: every pixel nothing was drawn over since `before` was copied from
+ * `base`. Copy it once the sky and its cloud deck are down and check once the land, trees
+ * and buildings are drawn, and the funnel passes in front of the clouds but behind them.
+ */
+export const openAir = (base: Uint32Array, before: Uint32Array) => {
+  const air = new Uint8Array(base.length)
+  for (let i = 0; i < base.length; i++) if (base[i] === before[i]) air[i] = 1
+  return air
+}
+
+/** A tornado's color: green-gray by day, near black at night. */
+export const funnelColor = (isNight: boolean) => (isNight ? 0x10140e : 0x3a4238)
+
+/**
+ * A tornado, drawn fresh each frame: a dark column from the cloud base at `top` down to the
+ * ground at `bottom`, narrowing as it drops and twisting more the lower it gets, so its foot
+ * whips from side to side. It only covers open sky (`isSky`), so whatever stands in front
+ * hides it. `width` is its half-width at the top, in old pixels. Returns where its foot is,
+ * for the debris.
+ */
+export const paintFunnel = (
+  px: Uint32Array,
+  w: number,
+  cx: number,
+  top: number,
+  bottom: number,
+  S: number,
+  tick: number,
+  color: number,
+  isSky: (i: number) => boolean,
+  width = 5,
+) => {
+  const span = Math.max(1, bottom - top)
+  let foot = cx
+  for (let y = top; y <= bottom; y++) {
+    const t = (y - top) / span
+    const half = (1 - t) * width * S + 1
+    const off = Math.sin(((y - top) / S) * 0.5 + tick * 0.2) * 2 * t * S
+    for (let x = Math.floor(cx + off - half); x <= cx + off + half; x++) {
+      const i = y * w + x
+      if (x >= 0 && x < w && y >= 0 && i < px.length && isSky(i)) px[i] = mix(px[i]!, color, 0.85)
+    }
+    foot = cx + off
+  }
+  return { x: Math.round(foot), y: bottom }
+}
+
 /** Debris whirling around a tornado's foot. */
 export const paintDebris = (px: Uint32Array, w: number, cx: number, cy: number, S: number, tick: number, isOpen: (x: number, y: number) => boolean) => {
   for (let k = 0; k < 14; k++) {
@@ -224,5 +277,114 @@ export const paintRipples = (px: Uint32Array, water: readonly number[], tick: nu
   for (const i of water) {
     const h = (Math.imul(i, 2654435761) ^ Math.imul(tick, 40503)) >>> 0
     if (h % 1000 < chance * 1000) px[i] = mix(px[i]!, color, 0.6)
+  }
+}
+
+/**
+ * The sky's own weather, for a scene without a weather engine: clouds when it's partly
+ * cloudy or overcast, wind lines on a windy day, a thunderhead off on the horizon for a
+ * distant storm, and a tornado. The sky spans `x0` to `x1` and `top` to `horizon`.
+ */
+export type SkyWeather = {
+  clouds: Cloud[]
+  cloud: number
+  shade: number
+  gusts: Gust[]
+  gust: number
+  funnel: { x: number; top: number; bottom: number } | undefined
+  /** The sky's left and right edges: clouds and gusts drift across and come round again. */
+  x0: number
+  x1: number
+  S: number
+}
+
+/**
+ * Makes a scene's `SkyWeather`. Call it once the scene's `sky` mask is final: a distant
+ * storm's thunderhead is drawn straight into `base` there, and cleared out of `sky`.
+ */
+export const makeSkyWeather = (
+  c: Conditions,
+  base: Uint32Array,
+  sky: Uint8Array,
+  w: number,
+  x0: number,
+  x1: number,
+  top: number,
+  horizon: number,
+  S: number,
+  isNight: boolean,
+  rand: Rand,
+): SkyWeather => {
+  const span = Math.max(1, horizon - top)
+  const wide = Math.max(1, x1 - x0)
+  const isWindy = c.wind === 'windy'
+  const isStorm = c.lightning === 'near' || c.isFunnel
+  const isOvercast = c.cloud === 'overcast'
+  const count = c.cloud === 'clear' ? 0 : Math.max(2, Math.round((wide / (30 * S)) * (isOvercast ? 2.5 : 1.6) * (isWindy ? 1.5 : 1)))
+  const clouds = makeClouds(
+    rand,
+    count,
+    w,
+    top + (isOvercast ? Math.round(span * 0.3) : 2 * S),
+    top + Math.round(span * (isOvercast ? 0.6 : 0.45)),
+    (isWindy ? 14 : 8) * S,
+    (isWindy ? 30 : isOvercast ? 20 : 22) * S,
+    S,
+    isWindy ? 0.25 : isOvercast ? 0.45 : 1.1,
+  )
+  for (const cl of clouds) cl.x = x0 + ((cl.x - x0 + wide) % wide)
+  const [cloud, shade] = isOvercast
+    ? isNight
+      ? [isStorm ? 0x22262e : 0x2e333e, isStorm ? 0x14171c : 0x1c2028]
+      : [isStorm ? 0x6a707a : 0xa4aab4, isStorm ? 0x4a4f58 : 0x80868f]
+    : isNight
+      ? [0x4a5468, 0x2a3040]
+      : [0xf6f8fc, 0xc8d0dc]
+  if (c.lightning === 'distant') {
+    drawThunderhead(base, sky, w, Math.round(x0 + wide * 0.15), top + Math.round(span * 0.05), horizon, isNight ? 0x262a36 : 0x5a6070, isNight ? 0x4a5062 : 0xe8ecf2, S)
+  }
+  return {
+    clouds,
+    cloud,
+    shade,
+    gusts: isWindy ? makeGusts(Math.max(3, Math.round(wide / (18 * S))), rand, wide, top, horizon, S).map(g => ({ ...g, x: g.x + x0 })) : [],
+    gust: isNight ? 0x9aa4b8 : 0xffffff,
+    funnel: c.isFunnel ? { x: Math.round(x0 + wide * 0.7), top, bottom: horizon } : undefined,
+    x0,
+    x1,
+    S,
+  }
+}
+
+export const stepSkyWeather = (s: SkyWeather) => {
+  for (const c of s.clouds) {
+    c.x += c.speed
+    if (c.x > s.x1) c.x = s.x0 - c.len
+  }
+  for (const g of s.gusts) {
+    g.x += g.speed
+    if (g.x - g.len > s.x1) g.x = s.x0 - g.len * Math.random()
+  }
+}
+
+/** Paints a scene's `SkyWeather` onto `px`, only on its open `sky`. */
+export const paintSkyWeather = (px: Uint32Array, w: number, s: SkyWeather, sky: Uint8Array, tick: number, isNight: boolean) => {
+  paintClouds(px, sky, w, s.clouds, s.cloud, s.shade, mix, s.S)
+  if (s.funnel) paintFunnel(px, w, s.funnel.x, s.funnel.top, s.funnel.bottom, s.S, tick, funnelColor(isNight), i => sky[i] === 1)
+  if (s.gusts.length) paintGusts(px, w, s.gusts, s.gust, (x, y) => x >= 0 && x < w && y >= 0 && sky[y * w + x] === 1)
+}
+
+/**
+ * Freezing rain glazes whatever it lands on: a cold sheen over every pixel `isSurface`
+ * allows, and here and there a glint of ice catching the light.
+ */
+export const paintGlaze = (px: Uint32Array, tick: number, isSurface: (i: number) => boolean, isNight: boolean) => {
+  const sheen = isNight ? 0x6a8aa8 : 0xd4ecfa
+  for (let i = 0; i < px.length; i++) {
+    if (!isSurface(i)) continue
+    let c = mix(px[i]!, sheen, 0.16)
+    const glint = (Math.imul(i, 2654435761) ^ Math.imul(tick >> 2, 40503)) >>> 0
+    if (glint % 1000 < 6) c = mix(c, 0xffffff, 0.85)
+    px[i] = c
   }
 }

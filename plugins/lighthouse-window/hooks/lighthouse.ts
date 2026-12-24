@@ -3,16 +3,17 @@
 // the real wind and crashes white on the rocks in a storm, fog rolls in off the water, and at
 // night the beam sweeps out across the sky and sea. The grass and sky follow the season.
 
-import { CLEAR, mixColor } from './shared/conditions'
+import { CLEAR, mixColor, windPush } from './shared/conditions'
 import type { Conditions } from './shared/conditions'
 import { glyph } from './shared/font'
 import { mix, rng, SCALE, toCellsFine } from './shared/pixels'
-import type { Season } from './shared/season'
-import { isSnowy } from './shared/weather-fx'
+import { makeFall, paintFall, stepFall } from './shared/season'
+import type { Fall, Season } from './shared/season'
+import { isSnowy, makeSkyWeather, openAir, paintGlaze, paintSkyWeather, stepSkyWeather } from './shared/weather-fx'
+import type { SkyWeather } from './shared/weather-fx'
 
 export type Kind = 'view' | 'card'
 
-type Flake = { x: number; y: number; vy: number; phase: number }
 type Spray = { x: number; y: number; vx: number; vy: number; age: number; life: number }
 
 export type Scene = {
@@ -41,7 +42,11 @@ export type Scene = {
   rockTop: number
   isNight: boolean
   light: number
-  flakes: Flake[]
+  /** What falls past: rain, snow, sleet, hail and the rest. */
+  fall: Fall | undefined
+  /** Clouds, wind, a distant thunderhead or a tornado, and the open sky they show in. */
+  skyWx: SkyWeather | undefined
+  open: Uint8Array
   spray: Spray[]
   flash: number
   hasTitle: boolean
@@ -74,7 +79,9 @@ export const makeScene = (kind: Kind, columns: number, rows: number, season: Sea
     rockTop: 0,
     isNight,
     light: isNight ? 0.6 : cond.phase === 'day' ? 0 : 0.3,
-    flakes: [],
+    fall: undefined,
+    skyWx: undefined,
+    open: new Uint8Array(0),
     spray: [],
     flash: 0,
     hasTitle: false,
@@ -170,6 +177,8 @@ const build = (r: Scene) => {
     r.orb = { x: ox, y: oy, color: orb }
   }
 
+  const beforeLand = base.slice()
+
   // The sea, horizon to the bottom: darker and greener with depth.
   let seaTop = night ? 0x0a1830 : phase === 'dusk' ? 0x33406a : phase === 'dawn' ? 0x33496e : 0x2f6a94
   let seaLow = night ? 0x05101f : phase === 'dusk' ? 0x1e2746 : 0x1f4e6e
@@ -248,6 +257,11 @@ const build = (r: Scene) => {
   for (let x = Math.round(tx - topW / 2); x <= Math.round(tx + topW / 2); x++) put(x, lanternY - U(1), mixColor(0x403a34, 0x16213a, r.light * 0.4))
   r.lantern = { x: tx, y: Math.round((lanternY + towerTop) / 2) }
 
+  // The sky's weather, in whatever sky the rocks and the tower leave open.
+  r.open = openAir(base, beforeLand)
+  for (let i = 0; i < r.open.length; i++) if (!r.sky[i]) r.open[i] = 0
+  r.skyWx = makeSkyWeather(cond, base, r.open, w, 0, w, 0, horizon, S, night, rng(41 + w))
+
   // The card's title across the sky, in gold.
   if (isCard && r.title) {
     const f = fitTitle(r.title, w * 0.6, h * 0.17, S)
@@ -255,9 +269,8 @@ const build = (r: Scene) => {
   }
 
   // Falling weather.
-  const count = Math.round((w * horizon) / (cond.intensity === 'heavy' ? 1000 : cond.intensity === 'light' ? 3400 : 1800))
   const frand = rng(27 + w)
-  r.flakes = cond.precip === 'none' && !cond.isBlowing ? [] : Array.from({ length: count }, () => ({ x: frand() * w, y: frand() * h, vy: 0.2 + frand() * 0.3, phase: frand() * 6 }))
+  r.fall = makeFall(season, cond, 0, 0, w, h, S, r.isNight, frand)
 }
 
 export const stepScene = (r: Scene, rand: () => number = Math.random) => {
@@ -273,15 +286,8 @@ export const stepScene = (r: Scene, rand: () => number = Math.random) => {
   for (const s of r.spray) { s.x += s.vx; s.y += s.vy; s.vy += 0.16 * r.S; s.age++ }
   r.spray = r.spray.filter(s => s.age < s.life)
   // Falling weather.
-  const push = r.cond.wind === 'windy' ? 0.7 : r.cond.wind === 'breezy' ? 0.3 : 0
-  const isFast = r.cond.precip === 'rain' || r.cond.precip === 'freezing' || r.cond.precip === 'sleet' || r.cond.precip === 'hail' || r.cond.precip === 'drizzle'
-  for (const f of r.flakes) {
-    f.y += isFast ? f.vy * 4 : f.vy
-    f.x += isFast ? push * 2.4 : Math.sin(r.tick * 0.07 + f.phase) * 0.2 + push
-    if (f.y > r.h) f.y = 0
-    if (f.x > r.w) f.x = 0
-    if (f.x < 0) f.x = r.w
-  }
+  if (r.skyWx) stepSkyWeather(r.skyWx)
+  if (r.fall) stepFall(r.fall, r.tick, windPush(r.cond.wind), rand)
   if (r.flash > 0) r.flash--
   else if (r.cond.lightning !== 'none' && rand() < (r.cond.lightning === 'near' ? 0.02 : 0.008)) r.flash = r.cond.lightning === 'near' ? 4 : 2
 }
@@ -290,6 +296,7 @@ export const paintScene = (r: Scene): Uint32Array => {
   const { w, h } = r
   const px = r.base.slice()
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
+  if (r.skyWx) paintSkyWeather(px, w, r.skyWx, r.open, r.tick, r.isNight)
   const windAmp = r.cond.wind === 'windy' ? 2.2 : r.cond.wind === 'breezy' ? 1.4 : 0.8
   const whiteCap = r.cond.wind === 'windy' ? 0.1 : r.cond.wind === 'breezy' ? 0.05 : 0.018
 
@@ -381,12 +388,9 @@ export const paintScene = (r: Scene): Uint32Array => {
   }
 
   // Falling weather.
-  const isFast = r.cond.precip === 'rain' || r.cond.precip === 'freezing' || r.cond.precip === 'drizzle'
-  for (const f of r.flakes) {
-    const x = Math.round(f.x), y = Math.round(f.y)
-    if (isFast) { for (let k = 0; k < 3; k++) if (isIn(x, y - k)) px[(y - k) * w + x] = mix(px[(y - k) * w + x]!, r.isNight ? 0x8a9ab8 : 0xd8e4f0, 0.5 - k * 0.14) }
-    else if (isIn(x, y)) px[y * w + x] = mix(px[y * w + x]!, 0xffffff, 0.8)
-  }
+  // Freezing rain glazes everything it lands on.
+  if (r.cond.precip === 'freezing') paintGlaze(px, r.tick, i => !r.sky[i] && !r.sea[i] && !r.letter[i], r.isNight)
+  if (r.fall) paintFall(px, w, r.fall, r.cond, windPush(r.cond.wind), isIn)
 
   // Lightning.
   if (r.flash > 0) for (let i = 0; i < px.length; i++) px[i] = mix(px[i]!, 0xe8ecff, (r.sky[i] || r.sea[i]) ? (r.flash >= 3 ? 0.4 : 0.18) : r.flash >= 3 ? 0.12 : 0.05)
