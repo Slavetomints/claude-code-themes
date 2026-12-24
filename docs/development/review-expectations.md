@@ -6,7 +6,7 @@ What happens to a pull request after you open it: the checks that run automatica
 
 A PR to `main` must pass all of these before it can merge. You can push fixes after opening it; green is a merge requirement, not a one-shot. The required checks are `test`, `commitlint`, `actionlint`, `shellcheck`, `typos` and `size`; the rest run and are worth keeping green, but don't block.
 
-- **test** (`test.yml`) - the main gate. Checks the shared engine is synced (`tools/sync-shared.sh --check`), that every plugin is on one version matching `CHANGELOG.md` (`tools/check-versions.sh`), runs strict and directory validation on each plugin, and runs every plugin's tests. Build and run it locally with `claude plugin test plugins/<theme>` and `claude plugin validate --strict plugins/<theme>`.
+- **test** (`test.yml`) - the main gate. Checks the shared engine is synced (`tools/sync-shared.sh --check`), that every plugin is on one version matching `CHANGELOG.md` (`tools/check-versions.sh`), runs strict and directory validation on each plugin, and runs every plugin's tests. Its `test-other-os` jobs run the tests again on macOS and Windows. Build and run it locally with `claude plugin test plugins/<theme>` and `claude plugin validate --strict plugins/<theme>`.
 - **commitlint** (`commits.yml`) - every commit in the PR and the PR title follow Conventional Commits (`type(scope): subject`, lowercase, at most 72 chars). Dependabot's bump commits are skipped.
 - **actionlint / shellcheck / typos** (`lint.yml`) - the workflow YAML is valid, `tools/*.sh` are clean, and there are no spelling mistakes. Generated files are excluded in `_typos.toml`.
 - **size** (`size.yml`) - labels the PR by size, ignoring generated files and the `shared/` copies.
