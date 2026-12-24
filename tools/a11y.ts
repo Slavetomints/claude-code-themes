@@ -4,10 +4,10 @@
 // than the phone. Reduced motion is on, so nothing is measured halfway through a fade.
 // Usage: node tools/a11y.ts [site/_site]. Needs `npm ci` and `npx playwright install chromium-headless-shell`.
 /// <reference lib="dom" />
-import { readFileSync, readdirSync, statSync, existsSync, createReadStream } from 'node:fs'
+import { readFileSync, readdirSync, createReadStream } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
-import { extname, join, relative, resolve, sep } from 'node:path'
+import { extname, join, relative, sep } from 'node:path'
 import type { AddressInfo } from 'node:net'
 
 import { chromium } from 'playwright'
@@ -21,7 +21,23 @@ const TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
 }
-const root = resolve(site)
+// Every file in the built site, by the URL path it's served at: requests are looked up here,
+// so nothing a request says ever reaches the filesystem.
+const files = new Map<string, string>()
+const pages: string[] = []
+const walk = (dir: string) => {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name)
+    if (e.isDirectory()) walk(p)
+    else {
+      const url = '/' + relative(site, p).split(sep).join('/')
+      files.set(url, p)
+      if (e.name === 'index.html') files.set(url.slice(0, -'index.html'.length), p)
+      if (e.name.endsWith('.html')) pages.push(url.replace(/index\.html$/, ''))
+    }
+  }
+}
+walk(site)
 
 const server = createServer((req, res) => {
   let path: string
@@ -31,14 +47,8 @@ const server = createServer((req, res) => {
     res.writeHead(400).end()
     return
   }
-  let file = resolve(root, '.' + path)
-  // Only files inside the site.
-  if (file !== root && !file.startsWith(root + sep)) {
-    res.writeHead(403).end()
-    return
-  }
-  if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
-  if (!existsSync(file)) {
+  const file = files.get(path) ?? files.get(path + '/')
+  if (!file) {
     res.writeHead(404).end()
     return
   }
@@ -47,15 +57,6 @@ const server = createServer((req, res) => {
 }).listen(0)
 const base = `http://localhost:${(server.address() as AddressInfo).port}`
 
-const pages: string[] = []
-const walk = (dir: string) => {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, e.name)
-    if (e.isDirectory()) walk(p)
-    else if (e.name.endsWith('.html')) pages.push('/' + relative(site, p).replace(/index\.html$/, ''))
-  }
-}
-walk(site)
 
 type Finding = { rule: string; impact: string; page: string; width: number; nodes: number; target: string; help: string }
 const findings: Finding[] = []
