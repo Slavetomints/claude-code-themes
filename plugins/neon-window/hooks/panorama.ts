@@ -426,7 +426,7 @@ export const stepPanorama = (p: Panorama, rand: () => number = Math.random) => {
 // The two passes over the most pixels are functions of their own: kept small, the runtime
 // plugins run in optimizes them, where inside the long paint function it doesn't.
 
-/** The channel: everything above the water, mirrored and broken up by ripples (more in rain). */
+/** The channel: everything above the water, mirrored and broken up by ripples (more in any rain or snow). */
 const reflect = (px: Uint32Array, p: Panorama) => {
   const { w, h } = p
   const amp = p.cond.precip !== 'none' ? 2 : 1
