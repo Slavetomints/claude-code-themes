@@ -25,6 +25,7 @@ const FRAME_DARK = 0x5a5e66
 const BOLT = 0xc8ccd4
 const PANEL = 0x24272e
 
+/** The ISS cupola's state: the window frames, the Earth below where the station is, and the sky beyond. */
 export type Cupola = {
   columns: number
   rows: number
@@ -64,6 +65,7 @@ const hash = (n: number) => {
   return ((x ^ (x >>> 13)) >>> 0) / 4294967296
 }
 
+/** The cupola at a size, for the conditions below, with a title for the card. */
 export const makeCupola = (
   columns: number,
   rows: number,
@@ -379,4 +381,5 @@ const drawStation = (px: Uint32Array, c: Cupola, isLit: boolean) => {
 /** The Earth and its clouds, for tests and previews. */
 export { cloudAt }
 
+/** The cupola's pixels as the terminal's cells. */
 export const cupolaCells = (c: Cupola, px: Uint32Array) => toCellsFine(c.columns, c.rows, px)

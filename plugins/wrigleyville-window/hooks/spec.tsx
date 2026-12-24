@@ -36,4 +36,5 @@ const WRIGLEYVILLE: ThemeSpec = {
   },
 }
 
+/** Wrigleyville's spec; it takes no options of its own. */
 export const specFor: SpecFor = () => WRIGLEYVILLE

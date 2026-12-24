@@ -6,6 +6,7 @@
 import { makeRoom, paintRoom, roomCells, stepRoom } from './room'
 import type { SpecFor, ThemeSpec } from './shared/theme'
 
+/** The Christmas spec, with the night's stage pinned by the `scene` option if it's set. */
 export const specFor: SpecFor = options => {
   const scene = options.scene
   const spec: ThemeSpec = {

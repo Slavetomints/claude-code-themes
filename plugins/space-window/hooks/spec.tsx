@@ -42,4 +42,5 @@ const SPACE: ThemeSpec = {
   },
 }
 
+/** The Space Station's spec; it takes no options of its own. */
 export const specFor: SpecFor = () => SPACE

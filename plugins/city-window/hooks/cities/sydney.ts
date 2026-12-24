@@ -5,6 +5,7 @@
 
 import type { City } from '../shared/city'
 
+/** Sydney's skyline on the harbour, with Sydney Tower. */
 export const SYDNEY: City = {
   name: 'Sydney',
   title: 'SYDNEY',

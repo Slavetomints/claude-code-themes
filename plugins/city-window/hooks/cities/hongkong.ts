@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** Hong Kong: ICC, Two IFC and the Bank of China Tower across the harbour. */
 export const HONG_KONG: City = {
   name: 'Hong Kong',
   title: 'HONG KONG',

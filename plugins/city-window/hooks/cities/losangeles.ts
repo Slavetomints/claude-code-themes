@@ -4,6 +4,7 @@
 
 import type { City } from '../shared/city'
 
+/** Los Angeles: downtown's towers, the Wilshire Grand and the US Bank Tower among them. */
 export const LOS_ANGELES: City = {
   name: 'Los Angeles',
   title: 'LOS ANGELES',
