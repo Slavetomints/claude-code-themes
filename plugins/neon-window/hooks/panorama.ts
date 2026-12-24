@@ -60,6 +60,10 @@ export type Panorama = {
   flash: number
   bolt: Bolt
   tick: number
+  /** The pixels with any bloom, worked out on the first paint: everywhere else it adds nothing. */
+  glowAt?: Int32Array
+  /** The vignette's strength at each pixel, worked out on the first paint: it never changes. */
+  vignette?: Float64Array
 }
 
 const hash = (a: number, b: number) => (Math.imul(a ^ Math.imul(b, 40503), 2654435761) >>> 0) / 4294967296
@@ -546,14 +550,24 @@ export const paintPanorama = (p: Panorama): Uint32Array => {
     } else if (!paintSpeck(p.drift, f, x, y, look, putSpeck) && p.drift !== 'none') px[at(x, y)] = mix(px[at(x, y)]!, f.color, f.isNear ? 0.95 : 0.6)
   }
 
-  // Bloom over everything that glows.
-  for (let i = 0; i < px.length; i++) {
+  // Bloom over everything that glows. Most pixels have none, so only the ones that do are
+  // visited (the list is made once; the bloom is fixed when the panorama is made).
+  if (!p.glowAt) {
+    const at: number[] = []
+    for (let i = 0; i < px.length; i++) if (p.bloom[i * 3]! || p.bloom[i * 3 + 1]! || p.bloom[i * 3 + 2]!) at.push(i)
+    p.glowAt = Int32Array.from(at)
+  }
+  const glow = p.glowAt
+  const bloom = p.bloom
+  for (let n = 0; n < glow.length; n++) {
+    const i = glow[n]!
     const c = px[i]!
     const k = i * 3
-    const r = Math.min(255, ((c >> 16) & 0xff) + p.bloom[k]! * night)
-    const g = Math.min(255, ((c >> 8) & 0xff) + p.bloom[k + 1]! * night)
-    const b = Math.min(255, (c & 0xff) + p.bloom[k + 2]! * night)
-    px[i] = (r << 16) | (g << 8) | b
+    // A comparison rather than Math.min, three times a pixel: the same value, cheaper here.
+    const r0 = ((c >> 16) & 0xff) + bloom[k]! * night
+    const g0 = ((c >> 8) & 0xff) + bloom[k + 1]! * night
+    const b0 = (c & 0xff) + bloom[k + 2]! * night
+    px[i] = ((r0 > 255 ? 255 : r0) << 16) | ((g0 > 255 ? 255 : g0) << 8) | (b0 > 255 ? 255 : b0)
   }
 
   // Lightning: the bolt, and the clouds lit from inside.
@@ -580,14 +594,23 @@ export const paintPanorama = (p: Panorama): Uint32Array => {
     }
   }
 
-  // A soft vignette and faint scanlines.
-  for (let y = 0; y < h; y++) {
-    const vy = Math.abs(y - h / 2) / (h / 2)
-    for (let x = 0; x < w; x++) {
-      const vx = Math.abs(x - w / 2) / (w / 2)
-      const v = Math.max(0, Math.hypot(vx * 0.9, vy) - 0.7) * 0.45 + (y % 2 ? 0.04 : 0)
-      if (v > 0) px[at(x, y)] = mix(px[at(x, y)]!, 0x000000, Math.min(0.5, v))
+  // A soft vignette and faint scanlines. Their strength at each pixel never changes, so it's
+  // worked out once, on the first paint, rather than every frame.
+  if (!p.vignette) {
+    const vig = new Float64Array(w * h)
+    for (let y = 0; y < h; y++) {
+      const vy = Math.abs(y - h / 2) / (h / 2)
+      for (let x = 0; x < w; x++) {
+        const vx = Math.abs(x - w / 2) / (w / 2)
+        vig[at(x, y)] = Math.max(0, Math.hypot(vx * 0.9, vy) - 0.7) * 0.45 + (y % 2 ? 0.04 : 0)
+      }
     }
+    p.vignette = vig
+  }
+  const vig = p.vignette
+  for (let i = 0; i < px.length; i++) {
+    const v = vig[i]!
+    if (v > 0) px[i] = mix(px[i]!, 0x000000, Math.min(0.5, v))
   }
   return px
 }

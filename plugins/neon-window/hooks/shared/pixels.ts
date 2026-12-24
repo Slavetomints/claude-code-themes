@@ -12,12 +12,11 @@ export const rng = (seed: number) => () => {
 /** Two 0xRRGGBB colors mixed: t = 0 gives a, 1 gives b. */
 export const mix = (a: number, b: number, t: number) => {
   const k = Math.max(0, Math.min(1, t))
-  const ch = (s: number) => {
-    const x = (a >> s) & 0xff
-    const y = (b >> s) & 0xff
-    return Math.round(x + (y - x) * k) << s
-  }
-  return ch(16) | ch(8) | ch(0)
+  // Written out per channel, with no closure: scenes call this hundreds of thousands of times
+  // a frame, and a function made on every call is slow in the runtime plugins run in.
+  const ar = (a >> 16) & 0xff, ag = (a >> 8) & 0xff, ab = a & 0xff
+  const br = (b >> 16) & 0xff, bg = (b >> 8) & 0xff, bb = b & 0xff
+  return (Math.round(ar + (br - ar) * k) << 16) | (Math.round(ag + (bg - ag) * k) << 8) | Math.round(ab + (bb - ab) * k)
 }
 
 /** How much finer than one half block per pixel the band draws. See toCellsFine. */
