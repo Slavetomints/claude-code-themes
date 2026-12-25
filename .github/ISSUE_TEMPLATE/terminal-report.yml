@@ -39,7 +39,7 @@ body:
     id: theme
     attributes:
       label: Theme
-      options: [Cabin, City, Space Station, Halcyon, Train, Starlit Camp, Christmas, New Year, Lighthouse, Garden, Wrigleyville, Several]
+      options: [Cabin, City, Space Station, Halcyon, Train, Starlit Camp, Christmas, New Year, Lighthouse, Garden, Wrigleyville, Workstation, Diner, Several]
     validations:
       required: true
   - type: dropdown

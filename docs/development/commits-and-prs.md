@@ -8,7 +8,7 @@ Before you open a pull request, there should be an issue, and the PR should link
 
 ## Commit messages
 
-Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, lowercase subject, at most 72 characters, no trailing period. For a new city that's `feat(city): add seattle`. The types are feat, fix, docs, style, refactor, perf, test, build, ci, chore and revert. The scope, when given, is a theme (`cabin`, `city`, `space`, `neon`, `train`, `campfire`, `christmas`, `newyear`, `lighthouse`, `garden`, `wrigleyville`) or `shared`, `site`, `tools`, `ci`, `deps` or `release`. A commitlint check on every PR says exactly what to fix.
+Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, lowercase subject, at most 72 characters, no trailing period. For a new city that's `feat(city): add seattle`. The types are feat, fix, docs, style, refactor, perf, test, build, ci, chore and revert. The scope, when given, is a theme (`cabin`, `city`, `space`, `neon`, `train`, `campfire`, `christmas`, `newyear`, `lighthouse`, `garden`, `wrigleyville`, `workstation`, `diner`) or `shared`, `site`, `tools`, `ci`, `deps` or `release`. A commitlint check on every PR says exactly what to fix.
 
 ## Branches and pull requests
 

@@ -142,6 +142,20 @@ Then pick **Starlit Camp** in `/theme`, and set your town with `/plugin configur
 <p>A box at Wrigley Field: the ivy on the outfield wall turning with the seasons, the old green scoreboard, the video boards, the bleachers and the rooftops across Waveland. A game is on from April to September, with the lights on at night and the tarp out in a rain delay; the welcome card is the red marquee at Clark and Addison.</p>
 <p><code>wrigleyville-window</code> · <a href="docs/wrigleyville-window.md">docs</a></p>
 </td>
+<td width="50%" valign="top">
+<a href="docs/workstation-window.md"><img src="assets/showcase/workstation-window.png" alt="A desk by a rainy window at night, a beige CRT glowing green text over the keyboard" width="100%"></a>
+<h3>Workstation</h3>
+<p>A desk by a window, in your pick of two: a beige tower and a CRT glowing green text, or a power user's three monitors of code, RGB tower and mechanical keyboard. The screens type and scroll, the window shows your real weather with rain beading on the glass, and at night the room goes dark but for the screens and the lamp.</p>
+<p><code>workstation-window</code> · <a href="docs/workstation-window.md">docs</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/diner-window.md"><img src="assets/showcase/diner-window.png" alt="A diner at night in the rain, its pink neon sign backwards in the window over a booth" width="100%"></a>
+<h3>Diner</h3>
+<p>A booth by the window of an all-night diner, its neon sign backwards in the glass. Coffee and a slice of the season's pie on the table, a waitress walking the counter, traffic going by in your real weather with the neon smeared across the wet road, and at night the room dark but for the sign, the kitchen and the lamps.</p>
+<p><code>diner-window</code> · <a href="docs/diner-window.md">docs</a></p>
+</td>
 <td width="50%" valign="top"></td>
 </tr>
 </table>
@@ -232,17 +246,19 @@ Or inside Claude Code:
 | Lighthouse | `lighthouse-window@slavetomints-themes` | **Lighthouse** |
 | Garden | `garden-window@slavetomints-themes` | **Garden** |
 | Wrigleyville | `wrigleyville-window@slavetomints-themes` | **Wrigleyville** |
+| Workstation | `workstation-window@slavetomints-themes` | **Workstation** |
+| Diner | `diner-window@slavetomints-themes` | **Diner** |
 
 Want them all?
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window wrigleyville-window; do claude plugin install $t@slavetomints-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window wrigleyville-window workstation-window diner-window; do claude plugin install $t@slavetomints-themes; done
 ```
 
 In PowerShell:
 
 ```powershell
-claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window','lighthouse-window','garden-window','wrigleyville-window') { claude plugin install "$t@slavetomints-themes" }
+claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window','lighthouse-window','garden-window','wrigleyville-window','workstation-window','diner-window') { claude plugin install "$t@slavetomints-themes" }
 ```
 
 A theme starts drawing in your next session, or right away after `/reload-plugins`.
@@ -419,14 +435,14 @@ What does leave your machine, host by host:
 | `api.open-meteo.com` | Space Station | the coordinates of the point under the ISS (never yours) | every 5 minutes, **with or without a location** |
 | `services.swpc.noaa.gov` | Space Station | nothing but the request | every 30 minutes, **with or without a location** |
 
-- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas, New Year, the Lighthouse and the Garden send nothing at all. The Space Station, the city and Wrigleyville still do: the station asks where the ISS is and the weather under it, the city asks the weather services about its own city, and Wrigleyville about Wrigley Field (their coordinates, never yours). A location set on one theme applies to every installed theme except the city and Wrigleyville.
+- With no location set on any theme, the cabin, Halcyon, the train, the campfire, Christmas, New Year, the Lighthouse, the Garden, the Workstation and the Diner send nothing at all. The Space Station, the city and Wrigleyville still do: the station asks where the ISS is and the weather under it, the city asks the weather services about its own city, and Wrigleyville about Wrigley Field (their coordinates, never yours). A location set on one theme applies to every installed theme except the city and Wrigleyville.
 - Every installed theme keeps its own weather up to date, including while another theme is the one showing in `/theme`. Uninstall or disable themes you don't use to stop their requests.
 - The site's Space Station playground asks `api.wheretheiss.at` and `api.open-meteo.com` the same from your browser while its weather is set to Live; no other page on the site makes a third-party request.
 - Every request a theme makes, to each host above, carries a User-Agent naming this project (`claude-code-themes (a Claude Code plugin)`). The site playground's requests come from your browser, with its own User-Agent. Nothing about you is in any request beyond the place you chose.
 
 ## Roadmap
 
-Shipped since this list started: the **Lighthouse**, the **Japanese garden**, **Wrigleyville**, and ten more cities for the city theme (New York, London, Tokyo, Paris, Toronto, Hong Kong, Los Angeles, Seattle, San Francisco and Sydney).
+Shipped since this list started: the **Lighthouse**, the **Japanese garden**, **Wrigleyville**, the **Workstation**, the **Diner**, and ten more cities for the city theme (New York, London, Tokyo, Paris, Toronto, Hong Kong, Los Angeles, Seattle, San Francisco and Sydney).
 
 Still ahead:
 

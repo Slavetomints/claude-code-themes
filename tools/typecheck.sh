@@ -38,7 +38,8 @@ trap 'rm -rf "$here/.build" "$here/.heroes" "$here/.tsconfig.check.json"' EXIT
 for pair in render.ts:cabin-window gallery.ts:cabin-window city.ts:city-window space.ts:space-window \
   neon.ts:neon-window train.ts:train-window train-frames.ts:train-window campfire.ts:campfire-window \
   christmas.ts:christmas-window newyear.ts:newyear-window lighthouse.ts:lighthouse-window \
-  garden.ts:garden-window wrigleyville.ts:wrigleyville-window; do
+  garden.ts:garden-window wrigleyville.ts:wrigleyville-window workstation.ts:workstation-window \
+  diner.ts:diner-window; do
   rm -rf "$here/.build"
   copy "${pair#*:}" "$here/.build"
   check "${pair%%:*}"

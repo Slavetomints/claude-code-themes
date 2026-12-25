@@ -32,6 +32,8 @@ body:
         - Lighthouse
         - Garden
         - Wrigleyville
+        - Workstation
+        - Diner
         - Several / not sure
     validations:
       required: true
