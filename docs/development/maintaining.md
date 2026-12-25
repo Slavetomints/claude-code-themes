@@ -34,7 +34,7 @@ Merge with **squash**. The squash commit takes the PR title (or, for a single-co
 
 A release ships every theme together at one version ([settled decisions](decisions.md#every-theme-shares-one-version)).
 
-1. On a branch, bump `version` in all eleven `plugins/*/.claude-plugin/plugin.json` to the new number.
+1. On a branch, bump `version` in all twelve `plugins/*/.claude-plugin/plugin.json` to the new number.
 2. In `CHANGELOG.md`, turn the **Unreleased** section into the release: rename its heading to `## [1.5.0](https://github.com/Slavetomints/claude-code-themes/compare/v1.4.0...v1.5.0) - <date>`, add a fresh empty `## [Unreleased](.../compare/v1.5.0...main)` above it, and list anyone whose first pull request is in the release under `### New contributors`. `tools/check-versions.sh` checks that the versions agree and match the newest released entry.
 3. Open the PR (`chore(release): v1.5.0`), and merge it once it's green.
 4. Tag the merge commit on `main` and push the tag:

@@ -332,6 +332,45 @@ const pull = async () => {
 }
 TS
     ;;
+  workstation-window)
+    cat > "$entry" <<'TS'
+import { makeDesk, stepDesk, paintDesk, deskCells } from './workstation'
+import { CLEAR, PRESETS } from './shared/conditions'
+import type { Phase } from './shared/conditions'
+import { rng } from './shared/pixels'
+import type { Season } from './shared/season'
+const COLS = 120, ROWS = 12
+const CARD_COLS = 130, CARD_ROWS = 19
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
+const condOf = (state: Record<string, string>) => ({ ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time as Phase })
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Workstation', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'style', label: 'Desk', values: [{ v: 'retro', label: 'Retro' }, { v: 'modern', label: 'Modern' }] },
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { style: 'retro', season: 'summer', time: 'night', weather: 'rain' },
+  make(state: Record<string, string>) {
+    const d = makeDesk('view', COLS, ROWS, state.season as Season, condOf(state), { style: state.style })
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepDesk(d, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepDesk(d, rand), cells: () => deskCells(d, paintDesk(d)) }
+  },
+  // The card follows the desk control too, so the modern card shows with the modern desk.
+  card(state: Record<string, string>) {
+    const d = makeDesk('card', CARD_COLS, CARD_ROWS, state.season as Season, condOf(state), { title: 'WORKSTATION', style: state.style })
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepDesk(d, rand)
+    return { columns: CARD_COLS, rows: CARD_ROWS, step: () => stepDesk(d, rand), cells: () => deskCells(d, paintDesk(d)) }
+  },
+}
+TS
+    ;;
   *)
     echo "no web entry defined for $plugin yet" >&2; exit 2 ;;
 esac

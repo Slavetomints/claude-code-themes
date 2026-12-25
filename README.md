@@ -142,7 +142,12 @@ Then pick **Starlit Camp** in `/theme`, and set your town with `/plugin configur
 <p>A box at Wrigley Field: the ivy on the outfield wall turning with the seasons, the old green scoreboard, the video boards, the bleachers and the rooftops across Waveland. A game is on from April to September, with the lights on at night and the tarp out in a rain delay; the welcome card is the red marquee at Clark and Addison.</p>
 <p><code>wrigleyville-window</code> · <a href="docs/wrigleyville-window.md">docs</a></p>
 </td>
-<td width="50%" valign="top"></td>
+<td width="50%" valign="top">
+<a href="docs/workstation-window.md"><img src="assets/showcase/workstation-window.png" alt="A desk by a rainy window at night, a beige CRT glowing green text over the keyboard" width="100%"></a>
+<h3>Workstation</h3>
+<p>A desk by a window, in your pick of two: a beige tower and a CRT glowing green text, or a power user's three monitors of code, RGB tower and mechanical keyboard. The screens type and scroll, the window shows your real weather with rain beading on the glass, and at night the room goes dark but for the screens and the lamp.</p>
+<p><code>workstation-window</code> · <a href="docs/workstation-window.md">docs</a></p>
+</td>
 </tr>
 </table>
 
@@ -232,17 +237,18 @@ Or inside Claude Code:
 | Lighthouse | `lighthouse-window@slavetomints-themes` | **Lighthouse** |
 | Garden | `garden-window@slavetomints-themes` | **Garden** |
 | Wrigleyville | `wrigleyville-window@slavetomints-themes` | **Wrigleyville** |
+| Workstation | `workstation-window@slavetomints-themes` | **Workstation** |
 
 Want them all?
 
 ```sh
-claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window wrigleyville-window; do claude plugin install $t@slavetomints-themes; done
+claude plugin marketplace add Slavetomints/claude-code-themes && for t in cabin-window city-window space-window neon-window train-window campfire-window christmas-window newyear-window lighthouse-window garden-window wrigleyville-window workstation-window; do claude plugin install $t@slavetomints-themes; done
 ```
 
 In PowerShell:
 
 ```powershell
-claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window','lighthouse-window','garden-window','wrigleyville-window') { claude plugin install "$t@slavetomints-themes" }
+claude plugin marketplace add Slavetomints/claude-code-themes; foreach ($t in 'cabin-window','city-window','space-window','neon-window','train-window','campfire-window','christmas-window','newyear-window','lighthouse-window','garden-window','wrigleyville-window','workstation-window') { claude plugin install "$t@slavetomints-themes" }
 ```
 
 A theme starts drawing in your next session, or right away after `/reload-plugins`.

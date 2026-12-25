@@ -33,6 +33,9 @@
 'theme: wrigleyville':
   - changed-files:
       - any-glob-to-any-file: [plugins/wrigleyville-window/**, docs/wrigleyville-window.md, assets/wrigleyville-window/**]
+'theme: workstation':
+  - changed-files:
+      - any-glob-to-any-file: [plugins/workstation-window/**, docs/workstation-window.md, assets/workstation-window/**]
 'area: shared engine':
   - changed-files:
       - any-glob-to-any-file: shared/**

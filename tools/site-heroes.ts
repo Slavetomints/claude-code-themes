@@ -23,6 +23,7 @@ import { makeScene, paintScene, sceneCells, stepScene } from './.heroes/newyear-
 import { makeScene as makeLighthouse, paintScene as paintLighthouse, sceneCells as lighthouseCells, stepScene as stepLighthouse } from './.heroes/lighthouse-window/lighthouse.ts'
 import { makeScene as makeGarden, paintScene as paintGarden, sceneCells as gardenCells, stepScene as stepGarden } from './.heroes/garden-window/garden.ts'
 import { makeMarquee, marqueeCells, paintMarquee, stepMarquee } from './.heroes/wrigleyville-window/marquee.ts'
+import { deskCells, makeDesk, paintDesk, stepDesk } from './.heroes/workstation-window/workstation.ts'
 
 /** The day the cards are drawn on, for anything that reads the date. */
 const FIXED_DAY = Date.parse('2026-10-14T21:00:00')
@@ -161,6 +162,12 @@ const wrigley = makeMarquee(COLS, ROWS, 'summer', { ...CLEAR, phase: 'day' }, { 
 for (let i = 0; i < 20; i++) stepMarquee(wrigley, rand)
 save('wrigleyville-window', () => marqueeCells(wrigley, paintMarquee(wrigley)), () => stepMarquee(wrigley, rand))
 
+// The workstation at night: the CRT glowing green over the keyboard, rain on the window.
+const june = () => Date.parse('2026-06-10T23:00:00')
+const desk = makeDesk('card', COLS, ROWS, 'summer', { ...CLEAR, ...PRESETS['rain'], phase: 'night' }, { title: 'WORKSTATION', now: june })
+for (let i = 0; i < 40; i++) stepDesk(desk, rand)
+save('workstation-window', () => deskCells(desk, paintDesk(desk)), () => stepDesk(desk, rand))
+
 // Each plugin's icon: a focused crop of its welcome card, so one thing you'd recognize fills
 // the square instead of the whole wide scene squeezed in. Each card is drawn wide (four
 // columns a row), at a height chosen so its subject fits a 256-pixel square; that square,
@@ -190,6 +197,8 @@ const ICONS: Record<string, IconSpec> = {
   'lighthouse-window': { rows: 22, x: 0.72, y: 0.42, cells: (c, r) => { const k = makeLighthouse('card', c, r, 'summer', { ...CLEAR, phase: 'night' }, { title: '' }); const g = rng(11); for (let i = 0; i < 55; i++) stepLighthouse(k, g); return lighthouseCells(k, paintLighthouse(k)) } },
   // The marquee's red crown: WRIGLEY FIELD, HOME OF CHICAGO CUBS.
   'wrigleyville-window': { rows: 40, cols: 140, crop: 640, x: 0.5, y: 0.5, cells: (c, r) => { const k = makeMarquee(c, r, 'summer', { ...CLEAR, phase: 'day' }, { title: 'WRIGLEYVILLE', now: gameDay }); const g = rng(11); for (let i = 0; i < 20; i++) stepMarquee(k, g); return marqueeCells(k, paintMarquee(k)) } },
+  // The CRT glowing green text at night.
+  'workstation-window': { rows: 20, x: 0.57, y: 0.45, cells: (c, r) => { const k = makeDesk('card', c, r, 'summer', { ...CLEAR, phase: 'night' }, { title: '', now: june }); const g = rng(11); for (let i = 0; i < 40; i++) stepDesk(k, g); return deskCells(k, paintDesk(k)) } },
   // The cherry tree in blossom over the bridge.
   'garden-window': { rows: 20, x: 0.25, y: 0.32, cells: (c, r) => { const k = makeGarden('card', c, r, 'spring', { ...CLEAR, phase: 'day' }, { title: '' }); const g = rng(11); for (let i = 0; i < 40; i++) stepGarden(k, g); return gardenCells(k, paintGarden(k)) } },
 }

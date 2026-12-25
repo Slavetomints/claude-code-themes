@@ -306,3 +306,16 @@
     - The ivy on the outfield wall, the old green scoreboard, the video boards and the rooftops across Waveland
     - A game on from April to September, the lights on at night and the tarp out in a rain delay
     - The red marquee at Clark and Addison on the welcome card, in Chicago's own weather
+
+- name: Workstation
+  plugin: workstation-window
+  color: Workstation
+  accent: "#5ae87a"
+  tagline: A desk by a window, a CRT glowing green or a power user's rig.
+  hero: workstation-hero.png
+  shot: workstation-window.png
+  shot_alt: The retro desk through the seasons, the beige tower and the green CRT by the window
+  points:
+    - Pick the desk, a beige tower and a CRT glowing green text, or a power user's three monitors, RGB tower and mechanical keyboard
+    - The screens type, scroll and graph, and the window beside the desk shows your real weather, rain beading on the glass and snow piling up
+    - At night the room goes dark but for the screens and the lamp, and in October a pumpkin sits on the desk, in December a little tree

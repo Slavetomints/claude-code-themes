@@ -2,7 +2,13 @@
 
 Every theme shares one version, so each release lists what changed across all of them. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): changes collect under **Unreleased** as they merge, and a release turns that section into its version. Each entry links the pull requests behind it, and each version's heading links everything that went into it.
 
-## [Unreleased](https://github.com/Slavetomints/claude-code-themes/compare/v1.4.0...main)
+## [Unreleased](https://github.com/Slavetomints/claude-code-themes/compare/v1.5.0...main)
+
+## [1.5.0](https://github.com/Slavetomints/claude-code-themes/compare/v1.4.0...v1.5.0) - 2026-12-24
+
+### Added
+
+- **Workstation** (`workstation-window`): a desk by a window, in your pick of two (the `style` option). `retro` is a beige tower and a CRT glowing green text; `modern` is a power user's desk with three monitors of code on one arm, an RGB tower, a mechanical keyboard lit key by key and bias lighting. The screens type, scroll and graph, the window shows your real weather with rain on the glass and snow piling up, the room goes dark at night but for the screens and the lamp, and a pumpkin or a little tree sits on the desk in October and December. ([#284](https://github.com/Slavetomints/claude-code-themes/pull/284))
 
 ### Changed
 
