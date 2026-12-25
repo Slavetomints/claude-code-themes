@@ -78,7 +78,7 @@ Validation of every theme (checked on Starlit Camp at 1807121) shows these, and 
 | Says which programs it runs and why | `date +%z` and `git status`, for the info box's clock and the branch, `*` and ↑↓ marks. Kept by choice: without `git status` the card loses the dirty mark and the arrows. |
 | Runs only fixed commands | Both commands are already fixed text in the call; the scan reports it anyway. |
 | Write the whole command as fixed text | The same two commands. |
-| A `command.run` hook must return `next(e)` unchanged | `/welcome` answers its own command with `{ text }`, the way the API's documentation says to serve a command a mod registers. It matches only `{ command: 'welcome' }`, and passes the command on when another theme is showing. |
+| A `command.run` hook must return `next(e)` unchanged | `/welcome` answers its own command with `{ text }`, the way the API's documentation says to serve a command a mod registers. It matches only `{ command: 'welcome' }`, and passes the command on when another theme is showing, answering itself only if none of them does. |
 
 The 2 warnings (`icon` is read only by the directory; `network` is unknown to Claude Code) need nothing.
 
@@ -100,7 +100,7 @@ Each refused finding is disclosed in this plugin's README, under "What it runs, 
 - Settings file: it writes one file, its terminal color theme at ~/.claude/themes/<slug>.json, which Claude Code's /theme lists. The path holds the user's home folder, so it can't be fixed text. It rewrites the file only when its contents change, and writes nothing else.
 - What it sends and where, and its hosts: only to the https hosts in plugin.json network.hosts, listed in the README with what each request carries and how often. Requests carry the User-Agent "claude-code-themes (a Claude Code plugin)" and nothing that identifies the user. The weather fetches go to fixed hosts and paths, with only the place filled in: its name for the geocoder, its coordinates for Open-Meteo and the National Weather Service, then the NWS forecast office, grid square and station id that come back. The one fetch that takes its whole address from the theme is the live-feed fetch, which only the Space Station theme uses; every other theme lists no live feeds, so it never runs.
 - Programs: two fixed commands, written as fixed text at the call, each with a 5-second limit: `date +%z` (the time zone, for the clock) and `git status --porcelain=v1 --branch` in the current repository (the branch and changes in the info box). Their output stays on the machine.
-- command.run: the hook matches only the plugin's own `/welcome` command, registered with $.command.register, and answers it with { text } as the API documentation describes. It passes /welcome on with next(e) when another theme is showing, and never sees another command.
+- command.run: the hook matches only the plugin's own `/welcome` command, registered with $.command.register, and answers it with { text } as the API documentation describes. It passes /welcome on with next(e) when another theme is showing, answers only if none does, and never sees another command.
 
 The source is readable TypeScript, every engine call is in hooks/shared/register.tsx, and CI runs strict and directory-profile validation on every change.
 ```

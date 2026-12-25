@@ -375,6 +375,12 @@ Your terminal needs true color. Most modern terminals have it; inside tmux, add 
 </details>
 
 <details>
+<summary><b>I switched a theme on and now nothing draws in a session that was already open.</b></summary>
+
+A session only has the plugins that were on when it started. Run `/reload-plugins` there, and it loads the new one.
+</details>
+
+<details>
 <summary><b>My changes (or a <code>git pull</code>) don't show.</b></summary>
 
 Run `/reload-plugins`. Claude Code can keep using its cached copy until then.

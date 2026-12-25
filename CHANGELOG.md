@@ -13,6 +13,7 @@ Every theme shares one version, so each release lists what changed across all of
 ### Fixed
 
 - **Fires, snow and rain move at their right speed again** in Claude Code 2.1.353 and later, which run a theme's code about ten times slower. A late frame now makes up the steps it missed, and a frame only works out the cells that changed, so in clear weather most take a tenth of the time or less, with every picture the same. ([#290](https://github.com/Slavetomints/claude-code-themes/pull/290))
+- **`/welcome`** says to run `/reload-plugins` when the theme that should be showing was switched on after the session started, instead of failing with a message for plugin authors. ([#292](https://github.com/Slavetomints/claude-code-themes/pull/292))
 - **Wrigleyville**: the tarp comes out for a delay in any wet weather, sleet, hail and storms included ([#272](https://github.com/Slavetomints/claude-code-themes/pull/272)), and the marquee on the welcome card has its entrance gates, open and lit in season and shuttered after it ([#273](https://github.com/Slavetomints/claude-code-themes/pull/273)).
 - **Space Station**: its live feeds start once per session instead of stacking up timers. ([#208](https://github.com/Slavetomints/claude-code-themes/pull/208))
 - **City**: a city's fireworks night follows the city's own weekday, not the viewer's. ([#286](https://github.com/Slavetomints/claude-code-themes/pull/286))
