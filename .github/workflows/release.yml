@@ -42,7 +42,7 @@ jobs:
           claude plugin install campfire-window@slavetomints-themes
           ```
 
-          Swap in any theme: cabin-window, city-window, space-window, neon-window, train-window, campfire-window, christmas-window, newyear-window, lighthouse-window, garden-window or wrigleyville-window, workstation-window (the city theme also needs its city: `/plugin configure city-window@slavetomints-themes`). Then pick it in `/theme`.
+          Swap in any theme: cabin-window, city-window, space-window, neon-window, train-window, campfire-window, christmas-window, newyear-window, lighthouse-window, garden-window, wrigleyville-window, workstation-window or diner-window (the city theme also needs its city: `/plugin configure city-window@slavetomints-themes`). Then pick it in `/theme`.
 
           More on the site: https://claude-themes.slavetomints.com
           NOTES

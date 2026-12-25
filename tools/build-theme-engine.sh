@@ -371,6 +371,36 @@ const condOf = (state: Record<string, string>) => ({ ...CLEAR, ...(PRESETS[state
 }
 TS
     ;;
+  diner-window)
+    cat > "$entry" <<'TS'
+import { makeDiner, stepDiner, paintDiner, dinerCells } from './diner'
+import { CLEAR, PRESETS } from './shared/conditions'
+import type { Phase } from './shared/conditions'
+import { rng } from './shared/pixels'
+import type { Season } from './shared/season'
+const COLS = 120, ROWS = 12
+const cap = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/-/g, ' ')
+const weather = Object.keys(PRESETS).map((k) => ({ v: k, label: cap(k) }))
+const seasons = [{ v: 'spring', label: 'Spring' }, { v: 'summer', label: 'Summer' }, { v: 'autumn', label: 'Autumn' }, { v: 'winter', label: 'Winter' }]
+const times = [{ v: 'dawn', label: 'Dawn' }, { v: 'day', label: 'Day' }, { v: 'dusk', label: 'Dusk' }, { v: 'night', label: 'Night' }]
+;(globalThis as Record<string, unknown>).ThemeEngine = {
+  name: 'Diner', columns: COLS, rows: ROWS,
+  controls: [
+    { key: 'season', label: 'Season', values: seasons },
+    { key: 'time', label: 'Time', values: times },
+    { key: 'weather', label: 'Weather', values: weather },
+  ],
+  defaults: { season: 'summer', time: 'night', weather: 'rain' },
+  make(state: Record<string, string>) {
+    const cond = { ...CLEAR, ...(PRESETS[state.weather] || {}), phase: state.time as Phase }
+    const d = makeDiner('view', COLS, ROWS, state.season as Season, cond)
+    const rand = rng(7)
+    for (let i = 0; i < 60; i++) stepDiner(d, rand)
+    return { columns: COLS, rows: ROWS, step: () => stepDiner(d, rand), cells: () => dinerCells(d, paintDiner(d)) }
+  },
+}
+TS
+    ;;
   *)
     echo "no web entry defined for $plugin yet" >&2; exit 2 ;;
 esac

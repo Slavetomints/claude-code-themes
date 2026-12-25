@@ -24,6 +24,7 @@ import { makeScene as makeLighthouse, paintScene as paintLighthouse, sceneCells 
 import { makeScene as makeGarden, paintScene as paintGarden, sceneCells as gardenCells, stepScene as stepGarden } from './.heroes/garden-window/garden.ts'
 import { makeMarquee, marqueeCells, paintMarquee, stepMarquee } from './.heroes/wrigleyville-window/marquee.ts'
 import { deskCells, makeDesk, paintDesk, stepDesk } from './.heroes/workstation-window/workstation.ts'
+import { dinerCells, makeDiner, paintDiner, stepDiner } from './.heroes/diner-window/diner.ts'
 
 /** The day the cards are drawn on, for anything that reads the date. */
 const FIXED_DAY = Date.parse('2026-10-14T21:00:00')
@@ -168,6 +169,11 @@ const desk = makeDesk('card', COLS, ROWS, 'summer', { ...CLEAR, ...PRESETS['rain
 for (let i = 0; i < 40; i++) stepDesk(desk, rand)
 save('workstation-window', () => deskCells(desk, paintDesk(desk)), () => stepDesk(desk, rand))
 
+// The diner at night in the rain: the sign backwards in the window, its pink on the wet road.
+const diner = makeDiner('card', COLS, ROWS, 'summer', { ...CLEAR, ...PRESETS['rain'], phase: 'night' }, { title: 'DINER' })
+for (let i = 0; i < 50; i++) stepDiner(diner, rand)
+save('diner-window', () => dinerCells(diner, paintDiner(diner)), () => stepDiner(diner, rand))
+
 // Each plugin's icon: a focused crop of its welcome card, so one thing you'd recognize fills
 // the square instead of the whole wide scene squeezed in. Each card is drawn wide (four
 // columns a row), at a height chosen so its subject fits a 256-pixel square; that square,
@@ -199,6 +205,8 @@ const ICONS: Record<string, IconSpec> = {
   'wrigleyville-window': { rows: 40, cols: 140, crop: 640, x: 0.5, y: 0.5, cells: (c, r) => { const k = makeMarquee(c, r, 'summer', { ...CLEAR, phase: 'day' }, { title: 'WRIGLEYVILLE', now: gameDay }); const g = rng(11); for (let i = 0; i < 20; i++) stepMarquee(k, g); return marqueeCells(k, paintMarquee(k)) } },
   // The CRT glowing green text at night.
   'workstation-window': { rows: 20, x: 0.57, y: 0.45, cells: (c, r) => { const k = makeDesk('card', c, r, 'summer', { ...CLEAR, phase: 'night' }, { title: '', now: june }); const g = rng(11); for (let i = 0; i < 40; i++) stepDesk(k, g); return deskCells(k, paintDesk(k)) } },
+  // The pink sign backwards in the window, the coffee and the pie under it.
+  'diner-window': { rows: 20, x: 0.3, y: 0.4, cells: (c, r) => { const k = makeDiner('card', c, r, 'summer', { ...CLEAR, phase: 'night' }, { title: '' }); const g = rng(11); for (let i = 0; i < 40; i++) stepDiner(k, g); return dinerCells(k, paintDiner(k)) } },
   // The cherry tree in blossom over the bridge.
   'garden-window': { rows: 20, x: 0.25, y: 0.32, cells: (c, r) => { const k = makeGarden('card', c, r, 'spring', { ...CLEAR, phase: 'day' }, { title: '' }); const g = rng(11); for (let i = 0; i < 40; i++) stepGarden(k, g); return gardenCells(k, paintGarden(k)) } },
 }

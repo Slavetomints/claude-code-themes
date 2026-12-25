@@ -319,3 +319,16 @@
     - Pick the desk, a beige tower and a CRT glowing green text, or a power user's three monitors, RGB tower and mechanical keyboard
     - The screens type, scroll and graph, and the window beside the desk shows your real weather, rain beading on the glass and snow piling up
     - At night the room goes dark but for the screens and the lamp, and in October a pumpkin sits on the desk, in December a little tree
+
+- name: Diner
+  plugin: diner-window
+  color: Diner
+  accent: "#ff7aa8"
+  tagline: A booth by the window, the neon sign backwards in the glass.
+  hero: diner-hero.png
+  shot: diner-window.png
+  shot_alt: The diner by day through the four seasons, the street trees and the slice of pie changing
+  points:
+    - The diner's own neon sign in the window, backwards from inside, buzzing out a letter now and then and lighting the booth pink
+    - Coffee and a slice of the season's pie on the table, a waitress and a cook at work, and one regular in a hat late at night
+    - Traffic going by in your real weather, the neon and the headlights smeared across the road when it rains
