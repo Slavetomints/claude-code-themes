@@ -22,6 +22,7 @@ New to how the drawing works? Read [how a scene is drawn](how-a-scene-is-drawn.m
 
 - A renderer in `tools/` called from `tools/preview.sh`; run it to produce `assets/<theme>/*.png`.
 - Add the theme to `tools/site-heroes.ts` (showcase, rotating hero, icon) and run `tools/site-heroes.sh`.
+- In both, draw the same pixels on any run: give every scene a fixed `now` if it reads the clock, and pass a seeded `rng` to every step and paint (a step or paint left to `Math.random` changes the images each run). Then a rerun with no code change leaves the working tree clean.
 - **Website**: a `site/_data/themes.yml` entry, a `site/_themes/<theme>.md` page with its gallery, the preview images copied into `site/assets/img/`, and removal from `site/_data/coming.yml` and the README roadmap if it was listed. Build the site and run htmlproofer.
 - **A live playground**: add the theme's entry to `tools/build-theme-engine.sh` (map its scene's make/step/paint/cells into a `window.ThemeEngine` with the controls that fit it; the welcome card comes from the theme's spec on its own, or set `card(state)` in the entry when it needs more), run `tools/build-theme-engine.sh <theme>` to build `site/assets/js/<theme>-engine.js`, and set `playground: true` in the `site/_themes/<theme>.md` page so the explorer appears.
 - **Docs**: `docs/<theme>.md`, and the plugin's own `README.md` (80+ words of prose, install lines, the `/theme` step, a preview by absolute URL, a **Network** line naming every host, and a **What it runs, reads, writes and sends** section copied from another theme's README and fitted to this one's hosts, files and feeds). Running `tools/sync-site-docs.sh` renders the doc on the site.
@@ -29,7 +30,7 @@ New to how the drawing works? Read [how a scene is drawn](how-a-scene-is-drawn.m
 
 ## Version and changelog
 
-- Every theme shares one version. Bump all plugins' `plugin.json` versions together and add a `CHANGELOG.md` entry; `tools/check-versions.sh` checks both. (Adding a *city* does not bump the version; adding a *theme* does.)
+- Every theme shares one version. Bump all plugins' `plugin.json` versions together, and in `CHANGELOG.md` add the theme under Unreleased's **Added** and turn Unreleased into the new version (see [releasing](maintaining.md#releasing)); `tools/check-versions.sh` checks both. (Adding a *city* does not bump the version; adding a *theme* does.)
 
 When it is ready, open a pull request following [commits and pull requests](commits-and-prs.md).
 

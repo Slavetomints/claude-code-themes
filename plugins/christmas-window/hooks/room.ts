@@ -79,6 +79,9 @@ export type Room = {
   fireX: number
   fireBottom: number
   glowMap: Float32Array
+  /** The pixels of glass, and the ones the fire lights, listed so a frame doesn't go looking. */
+  panes: Int32Array
+  warm: Int32Array
   /** What falls past: rain, snow, sleet, hail and the rest. */
   fall: Fall | undefined
   /** Clouds, wind, a distant thunderhead or a tornado, and the open sky out the window they show in. */
@@ -132,6 +135,8 @@ export const makeRoom = (kind: Kind, columns: number, rows: number, season: Seas
     fireX: 0,
     fireBottom: 0,
     glowMap: new Float32Array(w * h),
+    panes: new Int32Array(0),
+    warm: new Int32Array(0),
     fall: undefined,
     skyWx: undefined,
     open: new Uint8Array(0),
@@ -425,6 +430,15 @@ const build = (r: Room) => {
   const rand = rng(17 + w)
   // The window is small, so snow falls thicker past it than the engine's usual.
   r.fall = makeFall(season, cond, wx0, wy0, wx1, wy1, S, r.isNight, rand, 4)
+
+  const panes: number[] = []
+  const warm: number[] = []
+  for (let i = 0; i < r.glass.length; i++) {
+    if (r.glass[i]) panes.push(i)
+    else if (r.glowMap[i]! > 0) warm.push(i)
+  }
+  r.panes = Int32Array.from(panes)
+  r.warm = Int32Array.from(warm)
 }
 
 /** The view through the window, drawn once per build. */
@@ -529,7 +543,7 @@ export const paintRoom = (r: Room): Uint32Array => {
   const px = r.base.slice()
   const isIn = (x: number, y: number) => x >= 0 && x < w && y >= 0 && y < h
   // The outdoors, snow or rain falling past, a flash of lightning.
-  for (let i = 0; i < px.length; i++) if (r.glass[i]) px[i] = r.outdoors[i]!
+  for (const i of r.panes) px[i] = r.outdoors[i]!
   if (r.skyWx) paintSkyWeather(px, w, r.skyWx, r.open, r.tick, r.cond.phase === 'night')
   const glassAt = (x: number, y: number) => isIn(x, y) && r.glass[y * w + x] === 1
   // Freezing rain glazes everything it lands on.
@@ -541,9 +555,14 @@ export const paintRoom = (r: Room): Uint32Array => {
 
   // Firelight and the tree's glow on the room, the fire itself.
   const glow = (r.isNight ? 0.45 : 0.18) * r.fire.glow
-  for (let i = 0; i < px.length; i++) {
-    const g = r.glowMap[i]!
-    if (g > 0 && !r.glass[i]) px[i] = mix(px[i]!, 0xffa04a, g * glow)
+  // 0xffa04a mixed in, written out: this runs for every pixel the fire lights, every frame.
+  for (const i of r.warm) {
+    const k = r.glowMap[i]! * glow
+    const p = px[i]!
+    const red = (p >> 16) & 0xff
+    const green = (p >> 8) & 0xff
+    const blue = p & 0xff
+    px[i] = (Math.round(red + (0xff - red) * k) << 16) | (Math.round(green + (0xa0 - green) * k) << 8) | Math.round(blue + (0x4a - blue) * k)
   }
   paintFire(px, w, r.fire, r.fireX, r.fireBottom, r.isNight ? 0x3a3034 : 0x8a8a90)
 

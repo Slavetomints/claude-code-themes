@@ -30,7 +30,9 @@ jobs:
       - name: Write the release notes
         run: |
           version="${GITHUB_REF_NAME#v}"
-          awk -v v="## $version" '$0 == v {on = 1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
+          # The entry under "## [<version>](compare link) - <date>", up to the next version.
+          awk -v v="## [$version]" 'index($0, v) == 1 {on = 1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "CHANGELOG.md has no entry for $version" >&2; exit 1; fi
           cat >> notes.md <<'NOTES'
 
           ## Install

@@ -35,6 +35,7 @@ import {
   zoneOffset,
 } from './info'
 import type { Info, Weather } from './info'
+import { makePace } from './pace'
 import { resolveSeason } from './season'
 import type { Season } from './season'
 import { isShowing, sharedOption } from './theme'
@@ -99,23 +100,26 @@ async function checkShowing($: EngineInterface, st: State) {
   $.ui.invalidate('ui.render')
 }
 
-// One timer drives both the window band and the welcome card.
+// One timer drives both the window band and the welcome card. The next tick is only counted from
+// the end of this one, so a slow frame comes late; the pace makes up its steps.
 function startClock($: EngineInterface, st: State) {
   if (st.isAnimating) return
   st.isAnimating = true
   let frames = 0
+  const pace = makePace(FRAME_MS)
   $.clock.every(FRAME_MS, () => {
+    const steps = pace(Date.now())
     // Every couple of seconds: has /theme picked another theme, or this one?
     if (++frames % 16 === 0) void checkShowing($, st)
     if (st.isStill || !st.isActive) return
     const view = st.view
     if (view && !st.isBandHidden) {
-      view.drawing.step()
+      for (let i = 0; i < steps; i++) view.drawing.step()
       view.cells = view.drawing.cells()
       void $.ui.blit({ requestId: view.requestId, key: 'view', cells: view.cells })
     }
     if (st.card && st.cardRequestId && st.isCardOnScreen) {
-      st.card.step()
+      for (let i = 0; i < steps; i++) st.card.step()
       st.cardCells = st.card.cells()
       void $.ui.blit({ requestId: st.cardRequestId, key: 'card', cells: st.cardCells })
     }

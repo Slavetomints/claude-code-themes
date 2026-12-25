@@ -15,6 +15,8 @@ import { rng } from './.build/shared/pixels.ts'
 import type { Season } from './.build/shared/season.ts'
 import { makeSkyline, paintSkyline, skylineCells, stepSkyline, strikeSkyline } from './.build/shared/skyline.ts'
 
+/** The day the previews are drawn on (a city's fireworks follow the weekday), so reruns match. */
+const FIXED_DAY = Date.parse('2026-07-04T21:00:00')
 const ROOT = join(import.meta.dirname, '..', 'assets', 'city-window')
 const TMP = join(import.meta.dirname, '.build', 'frames')
 const CW = 8
@@ -58,7 +60,7 @@ const frame = (columns: number, rows: number, cells: string) => {
 }
 const view = (city: City, season: Season, phase: Phase, weather = 'clear', columns = 100) => {
   const rand = rng(5)
-  const s = makeSkyline(city, columns, 10, season, { ...CLEAR, ...PRESETS[weather], phase })
+  const s = makeSkyline(city, columns, 10, season, { ...CLEAR, ...PRESETS[weather], phase }, { now: () => FIXED_DAY })
   for (let i = 0; i < 120; i++) stepSkyline(s, rand)
   s.flash = 0
   if (s.cond.lightning !== 'none') strikeSkyline(s, rand)
@@ -73,7 +75,7 @@ const view = (city: City, season: Season, phase: Phase, weather = 'clear', colum
 const card = (city: City, season: Season, phase: Phase, weather = 'clear', columns = 120) => {
   const rows = 17
   const rand = rng(5)
-  const s = makeSkyline(city, columns, rows, season, { ...CLEAR, ...PRESETS[weather], phase }, { title: city.title })
+  const s = makeSkyline(city, columns, rows, season, { ...CLEAR, ...PRESETS[weather], phase }, { title: city.title, now: () => FIXED_DAY })
   for (let i = 0; i < 120; i++) stepSkyline(s, rand)
   if (s.train) {
     s.train.wait = 0

@@ -35,7 +35,7 @@ Merge with **squash**. The squash commit takes the PR title (or, for a single-co
 A release ships every theme together at one version ([settled decisions](decisions.md#every-theme-shares-one-version)).
 
 1. On a branch, bump `version` in all twelve `plugins/*/.claude-plugin/plugin.json` to the new number.
-2. Add a `## <version>` entry at the top of `CHANGELOG.md`, a line per theme that changed. `tools/check-versions.sh` checks that the versions agree and match the newest entry.
+2. In `CHANGELOG.md`, turn the **Unreleased** section into the release: rename its heading to `## [1.5.0](https://github.com/Slavetomints/claude-code-themes/compare/v1.4.0...v1.5.0) - <date>`, add a fresh empty `## [Unreleased](.../compare/v1.5.0...main)` above it, and list anyone whose first pull request is in the release under `### New contributors`. `tools/check-versions.sh` checks that the versions agree and match the newest released entry.
 3. Open the PR (`chore(release): v1.5.0`), and merge it once it's green.
 4. Tag the merge commit on `main` and push the tag:
 
@@ -46,6 +46,10 @@ A release ships every theme together at one version ([settled decisions](decisio
 `release.yml` then checks the tag against the versions and the CHANGELOG, publishes the GitHub release with that CHANGELOG entry and the install lines, and adds each plugin's own `<plugin>--v<version>` tag with `claude plugin tag`. Those are the only tags this repo uses.
 
 Adding a city doesn't need a release on its own; it ships with the next one.
+
+### Keeping the changelog
+
+`CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each merged pull request that changes what people see adds a line under **Unreleased**, in its section (Added, Changed, Fixed, Security, or Docs and tooling), with a link to the pull request. Write what changed for someone using the themes, not the commit subject. A pull request that adds a theme moves every version up, so it does the release's rename too.
 
 ## Dependencies
 

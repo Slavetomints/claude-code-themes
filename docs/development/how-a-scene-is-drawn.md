@@ -44,7 +44,7 @@ A terminal cell is one character, 8 by 16 screen pixels, in two colors. The scen
   └───┴───┘
 ```
 
-`toCellsFine` (in `shared/pixels.ts`) tries the block characters and picks the one, and the two colors, that come closest to each cell's eight pixels. So a straight edge on a cell boundary is crisp, an edge inside a cell becomes a half or quarter block, and anything finer than that blurs into an average. Put the edges that should read sharp, a roofline, a wall top, on whole cells.
+`toCellsFine` (in `shared/pixels.ts`) tries the block characters and picks the one, and the two colors, that come closest to each cell's eight pixels. So a straight edge on a cell boundary is crisp, an edge inside a cell becomes a half or quarter block, and anything finer than that blurs into an average. Put the edges that should read sharp, a roofline, a wall top, on whole cells. It remembers the last frame at each size and only fits the cells whose pixels changed, so a scene that mostly holds still costs little to draw: leave a pixel exactly as it was when nothing happened to it.
 
 ## A worked example: the stone lantern
 
@@ -81,7 +81,7 @@ The lantern doesn't move, so `stepScene` has nothing to do for it except what it
 r.tick++
 ```
 
-The tick is the scene's clock. The fish swim by it, and the lantern's reflection will waver by it.
+The tick is the scene's clock. The fish swim by it, and the lantern's reflection will waver by it. When a frame comes late, the engine takes more than one step before painting (`shared/pace.ts`), so things move at the same speed on a slow machine. Keep `step` cheap and leave the drawing to `paint`.
 
 ### paint: the glow, every frame
 

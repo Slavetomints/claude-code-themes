@@ -23,6 +23,11 @@ import type { Bolt } from './shared/weather-fx'
 type Screen = { x0: number; y0: number; x1: number; y1: number; c0: number; c1: number; phase: number }
 type Lane = { y: number; size: number; speed: number; cars: number[] }
 
+/** How much a scanline darkens a pixel. */
+const SCANLINE = 0.04
+/** Each channel value darkened by a scanline: mix's own arithmetic, worked out once. */
+const SCANLINE_LUT = Uint8Array.from({ length: 256 }, (_, x) => Math.round(x + (0 - x) * SCANLINE))
+
 /** Halcyon's welcome card: the whole megacity, its signs and screens, flying cars and searchlights. */
 export type Panorama = {
   columns: number
@@ -62,8 +67,11 @@ export type Panorama = {
   tick: number
   /** The pixels with any bloom: everywhere else it adds nothing, so painting skips them. */
   glowing: Int32Array
-  /** The vignette and scanlines' strength at each pixel: it never changes. */
-  vignette: Float64Array
+  /**
+   * What the vignette and scanlines darken, worked out once: the scanline rows darkened by
+   * their fixed share alone, and the pixels toward the corners with a share of their own.
+   */
+  vignette: { lines: Int32Array; at: Int32Array; k: Float64Array }
 }
 
 const hash = (a: number, b: number) => (Math.imul(a ^ Math.imul(b, 40503), 2654435761) >>> 0) / 4294967296
@@ -294,14 +302,26 @@ export const makePanorama = (city: City, columns: number, rows: number, title: s
   const glowing = Int32Array.from(glowingAt)
 
   // A soft vignette and faint scanlines, darkening each pixel by a fixed amount.
-  const vignette = new Float64Array(w * h)
+  // Only the pixels it darkens are listed. Most are on a scanline with no vignette, all
+  // darkened by the scanline's share alone; the rest each have a share of their own.
+  const lineAt: number[] = []
+  const darkAt: number[] = []
+  const darkBy: number[] = []
   for (let y = 0; y < h; y++) {
     const vy = Math.abs(y - h / 2) / (h / 2)
     for (let x = 0; x < w; x++) {
       const vx = Math.abs(x - w / 2) / (w / 2)
-      vignette[at(x, y)] = Math.max(0, Math.hypot(vx * 0.9, vy) - 0.7) * 0.45 + (y % 2 ? 0.04 : 0)
+      const edge = Math.max(0, Math.hypot(vx * 0.9, vy) - 0.7) * 0.45
+      const v = edge + (y % 2 ? SCANLINE : 0)
+      if (v <= 0) continue
+      if (edge === 0) lineAt.push(at(x, y))
+      else {
+        darkAt.push(at(x, y))
+        darkBy.push(Math.min(0.5, v))
+      }
     }
   }
+  const vignette = { lines: Int32Array.from(lineAt), at: Int32Array.from(darkAt), k: Float64Array.from(darkBy) }
 
   // The title: a huge neon sign in the sky.
   const titleCells: Panorama['title'] = []
@@ -400,6 +420,52 @@ export const stepPanorama = (p: Panorama, rand: () => number = Math.random) => {
     p.flash = p.cond.lightning === 'near' ? 4 : 2
     const x = Math.floor(rand() * p.w)
     p.bolt = makeBolt(p.w, x, 0, Math.round(p.h * (p.cond.lightning === 'near' ? 0.55 : 0.35)), p.S, rand, (bx, by) => bx >= 0 && bx < p.w && by >= 0 && p.sky[by * p.w + bx] === 1)
+  }
+}
+
+// The two passes over the most pixels are functions of their own: kept small, the runtime
+// plugins run in optimizes them, where inside the long paint function it doesn't.
+
+/** The channel: everything above the water, mirrored and broken up by ripples (more in any rain or snow). */
+const reflect = (px: Uint32Array, p: Panorama) => {
+  const { w, h } = p
+  const amp = p.cond.precip !== 'none' ? 2 : 1
+  for (let y = p.waterY; y < h; y++) {
+    const my = 2 * p.waterY - y - 1
+    if (my < 0) break
+    // mix(dark water, reflection, k) written out, the same arithmetic, k fixed along a row.
+    const k = Math.max(0, Math.min(1, 0.55 - ((y - p.waterY) / (h - p.waterY)) * 0.25))
+    const phase = y * 1.7 + p.tick * 0.18
+    for (let x = 0; x < w; x++) {
+      const ripple = Math.round(Math.sin(phase + x * 0.04) * amp)
+      const src = px[my * w + Math.min(w - 1, Math.max(0, x + ripple))]!
+      const r = (src >> 16) & 0xff
+      const g = (src >> 8) & 0xff
+      const b = src & 0xff
+      px[y * w + x] = (Math.round(0x05 + (r - 0x05) * k) << 16) | (Math.round(0x03 + (g - 0x03) * k) << 8) | Math.round(0x0c + (b - 0x0c) * k)
+    }
+  }
+}
+
+/**
+ * The vignette and scanlines: each pixel is mix(c, black, k) written out, the same
+ * arithmetic, the plain scanlines through a table of every channel value, the rest one by one.
+ */
+const darken = (px: Uint32Array, v: Panorama['vignette']) => {
+  const { lines, at: darkAt, k: darkBy } = v
+  for (let n = 0; n < lines.length; n++) {
+    const i = lines[n]!
+    const c = px[i]!
+    px[i] = (SCANLINE_LUT[(c >> 16) & 0xff]! << 16) | (SCANLINE_LUT[(c >> 8) & 0xff]! << 8) | SCANLINE_LUT[c & 0xff]!
+  }
+  for (let n = 0; n < darkAt.length; n++) {
+    const i = darkAt[n]!
+    const k = darkBy[n]!
+    const c = px[i]!
+    const r = (c >> 16) & 0xff
+    const g = (c >> 8) & 0xff
+    const b = c & 0xff
+    px[i] = (Math.round(r + (0 - r) * k) << 16) | (Math.round(g + (0 - g) * k) << 8) | Math.round(b + (0 - b) * k)
   }
 }
 
@@ -593,22 +659,10 @@ export const paintPanorama = (p: Panorama): Uint32Array => {
   }
 
   // The channel: everything above, mirrored and broken up by ripples (and rain).
-  for (let y = p.waterY; y < h; y++) {
-    const my = 2 * p.waterY - y - 1
-    if (my < 0) break
-    for (let x = 0; x < w; x++) {
-      const ripple = Math.round(Math.sin(y * 1.7 + p.tick * 0.18 + x * 0.04) * (p.cond.precip !== 'none' ? 2 : 1))
-      const src = px[at(Math.min(w - 1, Math.max(0, x + ripple)), my)]!
-      px[at(x, y)] = mix(0x05030c, src, 0.55 - ((y - p.waterY) / (h - p.waterY)) * 0.25)
-    }
-  }
+  reflect(px, p)
 
   // The vignette and scanlines, worked out when the panorama is made.
-  const vig = p.vignette
-  for (let i = 0; i < px.length; i++) {
-    const v = vig[i]!
-    if (v > 0) px[i] = mix(px[i]!, 0x000000, Math.min(0.5, v))
-  }
+  darken(px, p.vignette)
   return px
 }
 
