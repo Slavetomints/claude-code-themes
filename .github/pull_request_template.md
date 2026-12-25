@@ -38,6 +38,7 @@ Closes #<!-- the issue this closes. Every pull request closes one; the Linked Is
 - [ ] A bug fix has a test that fails without the fix ([testing guide](https://github.com/Slavetomints/claude-code-themes/blob/main/docs/development/testing.md))
 - [ ] Tests use a seeded `rng` and a fixed time, and mocks match the real reply's shape
 - [ ] I edited `shared/` only at the root, then ran `tools/sync-shared.sh`
+- [ ] A change people will notice has a line under **Unreleased** in `CHANGELOG.md`, linking this pull request
 
 <!-- What you checked by hand, and how: "Ran the cabin with weatherLocation set to Portland, ME; the card showed Maine." -->
 
