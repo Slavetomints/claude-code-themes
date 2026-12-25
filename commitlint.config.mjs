@@ -17,6 +17,6 @@ export default {
   ignores: [message => /^(build|chore|ci)\(deps(-dev)?\): Bump /.test(message)],
   rules: {
     'header-max-length': [2, 'always', 72],
-    'scope-enum': [2, 'always', ['cabin', 'city', 'space', 'neon', 'train', 'campfire', 'christmas', 'newyear', 'lighthouse', 'garden', 'wrigleyville', 'workstation', 'shared', 'site', 'tools', 'ci', 'deps', 'deps-dev', 'release']],
+    'scope-enum': [2, 'always', ['cabin', 'city', 'space', 'neon', 'train', 'campfire', 'christmas', 'newyear', 'lighthouse', 'garden', 'wrigleyville', 'workstation', 'diner', 'shared', 'site', 'tools', 'ci', 'deps', 'deps-dev', 'release']],
   },
 }

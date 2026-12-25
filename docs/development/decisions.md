@@ -22,7 +22,7 @@ Choices that have been made on purpose, with the reason, so they don't get reope
 
 ## Every theme shares one version
 
-**2026-12-15.** All twelve `plugin.json` versions move together, with one CHANGELOG entry per release; `tools/check-versions.sh` enforces it. A release is a `v<version>` tag.
+**2026-12-15.** All thirteen `plugin.json` versions move together, with one CHANGELOG entry per release; `tools/check-versions.sh` enforces it. A release is a `v<version>` tag.
 
 **Why:** they share one engine, so a change to it is a change to all of them. One number says which engine you have.
 

@@ -36,6 +36,9 @@
 'theme: workstation':
   - changed-files:
       - any-glob-to-any-file: [plugins/workstation-window/**, docs/workstation-window.md, assets/workstation-window/**]
+'theme: diner':
+  - changed-files:
+      - any-glob-to-any-file: [plugins/diner-window/**, docs/diner-window.md, assets/diner-window/**]
 'area: shared engine':
   - changed-files:
       - any-glob-to-any-file: shared/**

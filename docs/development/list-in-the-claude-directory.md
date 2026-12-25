@@ -8,9 +8,9 @@ Sources: [submit a plugin](https://claude.com/docs/plugins/submit.md), [publish 
 
 - **A Verified organization.** The directory takes mods (a `modules` entry in `hooks/hooks.json`), their `.ts` and `.tsx` source, and `plugin.json` fields it doesn't list (like `network`) only from Verified organizations, and every theme is a mod. Request it in the portal: **Submissions**, **Help and appeals**, **Request verified**. It needs a paid plan and a proven domain (`slavetomints.com`), and a person at Anthropic decides it.
 - A claude.ai account on Pro, Max, Ultra, Team or Enterprise (free accounts can't submit), with GitHub connected on claude.ai through an account that can push to `Slavetomints/claude-code-themes`.
-- **One submission per plugin folder.** This repo has twelve plugins, so twelve submissions. All the cities are one plugin, `city-window`.
+- **One submission per plugin folder.** This repo has thirteen plugins, so thirteen submissions. All the cities are one plugin, `city-window`.
 - **Release first.** Each listing follows a release tag, not `main` (see below), so push the `v<version>` tag before submitting. `release.yml` then adds each plugin's `<plugin>--v<version>` tag.
-- **At most 10 submissions a day** per organization, drafts and withdrawn ones included. Twelve takes two days.
+- **At most 10 submissions a day** per organization, drafts and withdrawn ones included. Thirteen takes two days.
 - Each theme already passes the checklist's hard rules, and `claude plugin validate --profile directory --strict plugins/<theme>` checks them locally:
   - a valid name, plus a version, description, author and license
   - a README of at least 40 words outside code blocks
@@ -41,17 +41,19 @@ Review time isn't fixed. A version passes, gets held for a reviewer (not a rejec
 | `plugins/campfire-window` | Starlit Camp | the same three | The town you set, only if you set one |
 | `plugins/christmas-window` | Christmas | the same three | The town you set, only if you set one |
 | `plugins/city-window` | City Skyline | `api.weather.gov`, `api.open-meteo.com` | The chosen city's own coordinates, never yours |
+| `plugins/diner-window` | Diner | the same three as Cabin | The town you set, only if you set one |
 | `plugins/garden-window` | Garden | the same three as Cabin | The town you set, only if you set one |
 | `plugins/lighthouse-window` | Lighthouse | the same three | The town you set, only if you set one |
 | `plugins/neon-window` | Neon City | the same three | The town you set, only if you set one |
 | `plugins/newyear-window` | New Year | the same three | The town you set, only if you set one |
 | `plugins/space-window` | Space Station | `api.wheretheiss.at`, `services.swpc.noaa.gov`, `api.open-meteo.com`, `api.weather.gov`, `geocoding-api.open-meteo.com` | Nothing to the ISS and NOAA feeds. The point under the ISS to Open-Meteo. The town you set, if any |
 | `plugins/train-window` | Train Window | the same three as Cabin | The town you set, only if you set one |
+| `plugins/workstation-window` | Workstation | the same three | The town you set, only if you set one |
 | `plugins/wrigleyville-window` | Wrigleyville | `api.weather.gov`, `api.open-meteo.com` | Wrigley Field's coordinates, never yours |
 
 **Names:** the directory refuses a display name another listing owns. Campfire was renamed Starlit Camp for that reason (a connector owns "Campfire"); its plugin name stays `campfire-window`.
 
-**Order:** submit the first ten on day one. Leave Wrigleyville for day two, after reading the [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy). Its marquee shows real trademarks (WRIGLEY FIELD, HOME OF CHICAGO CUBS), and the submission pages don't say how brand use is treated. If you're new to the portal, submit one theme first (Starlit Camp, `plugins/campfire-window`, is a good one) to learn the form, then the rest.
+**Order:** submit the first ten on day one. Leave Wrigleyville and any two others for day two, Wrigleyville after reading the [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy). Its marquee shows real trademarks (WRIGLEY FIELD, HOME OF CHICAGO CUBS), and the submission pages don't say how brand use is treated. If you're new to the portal, submit one theme first (Starlit Camp, `plugins/campfire-window`, is a good one) to learn the form, then the rest.
 
 ## Data-handling answers
 
@@ -89,7 +91,7 @@ The portal lets you submit with these findings. The scan then refuses the versio
 1. Open the plugin from **Submissions**, select **Appeal this decision**, paste the statement below, and select **Send appeal**. Replies show on the appeal's case page.
 2. A member who can edit the plugin can appeal each decision once, by the deadline the plugin's page shows.
 3. **Appeal before you change anything.** A new commit replaces the version, and its appeal no longer applies.
-4. **Every release needs its own appeal**, for each theme, since each release is a new version. Twelve per release. The statement is the same each time.
+4. **Every release needs its own appeal**, for each theme, since each release is a new version. Thirteen per release. The statement is the same each time.
 5. If the page offers no appeal, write to `directory@anthropic.com`.
 
 The statement (the same for every theme; the README it points to is each theme's own):
@@ -108,7 +110,7 @@ The source is readable TypeScript, every engine call is in hooks/shared/register
 ## After approval
 
 - Merges to `main` don't reach the directory. Only a release does.
-- On each release, after `release.yml` adds the new `<plugin>--v<version>` tags, change each listing's tag on its **Settings** tab, then **Check for new commits**. That's twelve edits a release, and it's the gate that keeps unreviewed work out.
+- On each release, after `release.yml` adds the new `<plugin>--v<version>` tags, change each listing's tag on its **Settings** tab, then **Check for new commits**. That's thirteen edits a release, and it's the gate that keeps unreviewed work out.
 - Raise `version` with every release, as `tools/check-versions.sh` already requires. Keep publishing manual, so each passing version also waits for your publish.
 - Each release's new versions are refused again until appealed: send the [appeal](#appealing) for each theme once its new tag is in.
 - A plugin's repository and folder can't change after submission. Renaming a theme's folder means a new submission.

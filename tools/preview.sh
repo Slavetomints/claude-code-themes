@@ -56,3 +56,6 @@ rm -rf "$build"
 copy workstation-window
 node "$here/workstation.ts"
 rm -rf "$build"
+copy diner-window
+node "$here/diner.ts"
+rm -rf "$build"

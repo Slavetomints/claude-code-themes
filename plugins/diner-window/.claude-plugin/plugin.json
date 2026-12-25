@@ -1,0 +1,114 @@
+{
+  "name": "diner-window",
+  "version": "1.5.0",
+  "displayName": "Diner",
+  "description": "A booth by the window of an all-night diner above your Claude Code prompt in the terminal: the neon sign backwards in the glass, coffee and a slice of the season's pie, traffic going by in your real weather, a waitress behind the counter, and the room going dark at night but for the neon and the lamps",
+  "author": {
+    "name": "Slavetomints"
+  },
+  "homepage": "https://claude-themes.slavetomints.com/#diner-window",
+  "repository": "https://github.com/Slavetomints/claude-code-themes",
+  "license": "MIT",
+  "keywords": [
+    "theme",
+    "diner",
+    "neon",
+    "city",
+    "night",
+    "retro",
+    "weather",
+    "pixel-art",
+    "terminal"
+  ],
+  "userConfig": {
+    "weatherLocation": {
+      "type": "string",
+      "title": "Weather location",
+      "description": "Town for the weather out the window, like \"Bozeman, Montana\", or \"lat,lon\". Looked up with Open-Meteo's geocoder, then the weather comes from the National Weather Service (Open-Meteo outside the US); no account, no key. Empty hides the weather. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
+      "default": ""
+    },
+    "temperatureUnit": {
+      "type": "string",
+      "title": "Temperature unit",
+      "description": "F or C. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
+      "options": [
+        "F",
+        "C"
+      ],
+      "default": "F"
+    },
+    "season": {
+      "type": "string",
+      "title": "Season",
+      "description": "auto follows the calendar (Dec to Feb winter, Mar to May spring, Jun to Aug summer, Sep to Nov autumn). Pick a season to pin the view and its color theme to it.",
+      "options": [
+        "auto",
+        "winter",
+        "spring",
+        "summer",
+        "autumn"
+      ],
+      "default": "auto"
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "description": "Drawn in neon letters above the welcome card's window. A to Z, digits, spaces and hyphens. Set it once, on any theme of the collection, and the others use it too unless they set their own.",
+      "default": "DINER"
+    },
+    "weather": {
+      "type": "string",
+      "title": "Weather",
+      "description": "auto shows the weather the National Weather Service last reported for your location (Open-Meteo outside the US). Pick one to preview it.",
+      "options": [
+        "auto",
+        "clear",
+        "partly",
+        "overcast",
+        "drizzle",
+        "rain",
+        "heavy-rain",
+        "freezing-rain",
+        "sleet",
+        "hail",
+        "snow",
+        "heavy-snow",
+        "blizzard",
+        "blowing-snow",
+        "mix",
+        "thunderstorm",
+        "distant-storm",
+        "fog",
+        "mist",
+        "haze",
+        "smoke",
+        "dust",
+        "ash",
+        "windy",
+        "tornado"
+      ],
+      "default": "auto"
+    },
+    "timeOfDay": {
+      "type": "string",
+      "title": "Time of day",
+      "description": "auto follows the sun at your location (or the clock, with no location set). Pick one to preview it.",
+      "options": [
+        "auto",
+        "night",
+        "dawn",
+        "day",
+        "dusk"
+      ],
+      "default": "auto"
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "api.weather.gov",
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ]
+  }
+}
