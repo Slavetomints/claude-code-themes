@@ -143,6 +143,23 @@ export const takingOver = (settings: Record<string, unknown>, enabled: readonly 
   return Object.entries(TAKEOVERS).find(([plugin, isDay]) => enabled.includes(plugin) && isDay(now) && configs[`${plugin}${MARKETPLACE}`]?.options?.takeOver !== 'off')?.[0]
 }
 
+/** This collection's themes that are switched on in the settings, in order. */
+const enabledThemes = (settings: Record<string, unknown>) =>
+  Object.entries((settings.enabledPlugins ?? {}) as Record<string, unknown>)
+    .filter(([id, on]) => on === true && id.endsWith(MARKETPLACE))
+    .map(([id]) => id.slice(0, -MARKETPLACE.length))
+    .sort()
+
+/**
+ * The plugin the settings say should be showing. A session only has the plugins that were on
+ * when it started, so one switched on since may be due here and not loaded.
+ */
+export const dueToShow = (settings: Record<string, unknown>, now: Date = new Date()): string | undefined => {
+  const enabled = enabledThemes(settings)
+  const picked = Object.entries(COLOR_THEMES).find(([, slugs]) => slugs.some(slug => settings.theme === `custom:${slug}`))?.[0]
+  return takingOver(settings, enabled, now) ?? (picked && enabled.includes(picked) ? picked : enabled[0])
+}
+
 /**
  * Whether `spec`'s theme should show. Its own color theme picked: yes. Another enabled
  * theme's: no. A color theme from anywhere else (or from a theme that isn't enabled): the
@@ -150,10 +167,7 @@ export const takingOver = (settings: Record<string, unknown>, enabled: readonly 
  */
 export const isShowing = (settings: Record<string, unknown>, spec: ThemeSpec, now: Date = new Date()) => {
   const theme = settings.theme
-  const enabled = Object.entries((settings.enabledPlugins ?? {}) as Record<string, unknown>)
-    .filter(([id, on]) => on === true && id.endsWith(MARKETPLACE))
-    .map(([id]) => id.slice(0, -MARKETPLACE.length))
-    .sort()
+  const enabled = enabledThemes(settings)
   // A holiday on its days shows instead of whatever is picked.
   const holiday = takingOver(settings, enabled, now)
   if (holiday) return holiday === spec.plugin

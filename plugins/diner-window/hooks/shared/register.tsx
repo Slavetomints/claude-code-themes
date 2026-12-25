@@ -38,7 +38,7 @@ import type { Info, Weather } from './info'
 import { makePace } from './pace'
 import { resolveSeason } from './season'
 import type { Season } from './season'
-import { isShowing, sharedOption } from './theme'
+import { dueToShow, isShowing, sharedOption } from './theme'
 import type { Drawing, Home, Live, ThemeSpec, Where } from './theme'
 
 const FRAME_MS = 120
@@ -474,7 +474,13 @@ export const register: Register = (on, options) => {
   // /welcome puts a fresh card at the end of the conversation, for after a /clear or a long scroll.
   let shown = 0
   on('command.run', { command: 'welcome' }, async ($, e, next) => {
-    if (!st.isActive) return next(e)
+    if (!st.isActive) {
+      const answer = await next(e).catch(() => undefined)
+      if (answer) return answer
+      // Nobody did: the theme that should be showing isn't loaded in this session.
+      const due = dueToShow(await $.settings.read())
+      return { text: `${due ?? 'Another theme'} should be showing, but it isn't loaded in this session. Run /reload-plugins to load it.` }
+    }
     shown++
     await $.ui.place({ id: `${CARD_ID}-${shown}` })
     return { text: 'Welcome card below.' }

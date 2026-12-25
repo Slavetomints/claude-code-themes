@@ -193,6 +193,28 @@ test('places a welcome card with the art, title and session info', async ($, on)
   expect(await ui.find({ type: 'Text', text: '~/code/yarlint' })).toBeDefined()
 })
 
+/** /welcome, typed at the prompt. */
+const typedWelcome = { command: 'welcome', args: '', origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } } as const
+
+test('/welcome says what to do when the theme that should show is on but not loaded', async ($, on) => {
+  mock.clock(on)
+  // Switched on and picked after this session started, so the cabin steps back for a theme that isn't here.
+  engine(on, { theme: 'custom:lighthouse', enabledPlugins: { 'cabin-window@slavetomints-themes': true, 'lighthouse-window@slavetomints-themes': true } })
+  const places = await startSession($, on)
+  expect(places).toEqual([])
+  const answer = await $.command.run(typedWelcome)
+  expect(answer).toMatchObject({ text: "lighthouse-window should be showing, but it isn't loaded in this session. Run /reload-plugins to load it." })
+  expect(places).toEqual([])
+})
+
+test('/welcome places another card when this theme is showing', async ($, on) => {
+  mock.clock(on)
+  engine(on, { theme: 'custom:cabin', enabledPlugins: { 'cabin-window@slavetomints-themes': true } })
+  const places = await startSession($, on)
+  expect(await $.command.run(typedWelcome)).toMatchObject({ text: 'Welcome card below.' })
+  expect(places).toEqual(['welcome', 'welcome-1'])
+})
+
 test('a big terminal gets a taller card', async ($, on) => {
   mock.clock(on)
   engine(on)
