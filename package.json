@@ -12,14 +12,14 @@
     "hooks": "git config core.hooksPath .githooks && echo \"pre-commit hook on (git config --unset core.hooksPath to turn it off)\""
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "2.1.354",
+    "@anthropic-ai/claude-code": "2.1.358",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
     "axe-core": "4.14.1",
     "eslint": "10.17.0",
-    "eslint-plugin-jsdoc": "65.9.3",
+    "eslint-plugin-jsdoc": "65.10.3",
     "globals": "17.15.1",
     "markdownlint-cli2": "0.25.0",
     "playwright": "1.66.1",
